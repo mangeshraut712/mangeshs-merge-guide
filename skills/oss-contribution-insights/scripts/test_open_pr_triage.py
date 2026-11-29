@@ -190,6 +190,45 @@ class CollectionTests(unittest.TestCase):
                 triage.fetch_open_prs("me", include_own=False)
 
 
+class HostedCiTests(unittest.TestCase):
+    sha = "a" * 40
+
+    def report(self, runs=(), error=None):
+        pr = node(headRefOid=self.sha, isCrossRepository=True, commits={"nodes": []})
+        with patch.object(triage, "pages", return_value=runs, side_effect=error) as pages:
+            report = triage.build_report([pr], NOW, 30)
+        pages.assert_called_once_with(f"repos/owner/repo/actions/runs?head_sha={self.sha}", "workflow_runs")
+        return report
+
+    def run_record(self, **changes):
+        return {"head_sha": self.sha, "event": "pull_request", "workflow_id": 3,
+                "id": 4, "conclusion": "action_required", **changes}
+
+    def test_fork_workflow_waiting_for_approval(self):
+        report = self.report([self.run_record()])
+        self.assertEqual(report["pull_requests"][0]["hosted_ci"]["state"], "approval_required")
+        self.assertIn("CI: maintainer approval required", triage.render(report))
+
+    def test_no_run_is_distinct_from_missing_access(self):
+        empty = self.report()
+        unknown = self.report(error=triage.CollectionError("HTTP 403"))
+        self.assertIn("CI: no hosted run found", triage.render(empty))
+        self.assertIn("CI: exact-head workflow status unavailable", triage.render(unknown))
+
+    def test_other_head_or_pull_request_does_not_supply_a_receipt(self):
+        report = self.report([self.run_record(head_sha="b" * 40),
+                              self.run_record(pull_requests=[{"number": 8}])])
+        self.assertEqual(report["pull_requests"][0]["hosted_ci"]["state"], "no_run")
+
+    def test_older_approval_gate_does_not_override_newer_success(self):
+        report = self.report([self.run_record(id=7, conclusion="success"), self.run_record()])
+        self.assertEqual(report["pull_requests"][0]["hosted_ci"]["state"], "runs_found")
+
+    def test_non_pr_run_does_not_report_maintainer_approval(self):
+        report = self.report([self.run_record(event="push")])
+        self.assertEqual(report["pull_requests"][0]["hosted_ci"]["state"], "runs_found")
+
+
 class CliTests(unittest.TestCase):
     def run_cli(self, argv, nodes):
         stdout = io.StringIO()

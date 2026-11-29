@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Sort your open pull requests by who has to act next, using read-only gh GraphQL queries."""
+"""Sort your open pull requests by who has to act next, using read-only GitHub queries."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import datetime as dt
 import json
 import os
@@ -9,6 +10,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+from collect_pr_evidence import CollectionError, pages
 from noise_check import is_base_merge
 
 QUERY = """
@@ -17,7 +19,7 @@ query($q: String!, $after: String) {
     pageInfo { hasNextPage endCursor }
     nodes {
       ... on PullRequest {
-        url number title isDraft createdAt updatedAt baseRefName
+        url number title isDraft createdAt updatedAt baseRefName headRefOid isCrossRepository
         repository { nameWithOwner }
         author { login }
         reviewDecision mergeable
@@ -74,8 +76,10 @@ def graphql(variables):
     return body["data"]["search"]
 
 
-def fetch_open_prs(author, include_own):
+def fetch_open_prs(author, include_own, owner=None):
     query = f"is:pr is:open author:{author}" + ("" if include_own else f" -user:{author}") + " archived:false"
+    if owner:
+        query += f" org:{owner}"
     nodes, after = [], None
     while True:
         variables = {"q": query}
@@ -129,6 +133,9 @@ def normalize(n):
         "draft": bool(n.get("isDraft")),
         "review_decision": decision,
         "mergeable": n.get("mergeable"),
+        "head_sha": n.get("headRefOid"),
+        "cross_repository": bool(n.get("isCrossRepository")),
+        "has_check_contexts": bool(contexts),
         "checks_state": (rollup or {}).get("state"),
         "failing_checks": failing,
         "updated_at": _time(n.get("updatedAt")),
@@ -174,13 +181,51 @@ def classify(pr, now, stale_days):
     return {"bucket": bucket, "stale": stale, "failing_checks": pr["failing_checks"], "noise": noise}
 
 
+def hosted_ci(pr):
+    if pr["has_check_contexts"]:
+        return {"state": "checks_reported"}
+    sha = pr["head_sha"]
+    if not isinstance(sha, str) or not re.fullmatch(r"[0-9a-fA-F]{40,64}", sha):
+        return {"state": "unknown", "reason": "Exact head SHA unavailable"}
+    try:
+        runs = pages(f"repos/{pr['repository']}/actions/runs?head_sha={sha}", "workflow_runs")
+    except CollectionError as exc:
+        return {"state": "unknown", "reason": str(exc)}
+
+    latest = {}
+    for run in runs:
+        if run.get("head_sha") != sha:
+            continue
+        related = run.get("pull_requests") or []
+        if related and not any(p.get("number") == pr["number"] for p in related):
+            continue
+        key = (run.get("workflow_id") or run.get("id"), run.get("event"))
+        if key not in latest or run.get("id", 0) > latest[key].get("id", 0):
+            latest[key] = run
+    receipts = [
+        {k: run.get(k) for k in ("name", "status", "conclusion", "html_url")}
+        for run in latest.values()
+    ]
+    if pr["cross_repository"] and any(
+        run.get("event") == "pull_request" and run.get("conclusion") == "action_required"
+        for run in latest.values()
+    ):
+        state = "approval_required"
+    else:
+        state = "runs_found" if receipts else "no_run"
+    return {"state": state, "runs": receipts}
+
+
 def build_report(nodes, now, stale_days):
     rows = []
-    for n in nodes:
-        pr = normalize(n)
+    prs = [normalize(n) for n in nodes]
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        ci_results = list(pool.map(hosted_ci, prs))
+    for pr, ci in zip(prs, ci_results):
         verdict = classify(pr, now, stale_days)
         rows.append({"repository": pr["repository"], "number": pr["number"], "title": pr["title"], "url": pr["url"],
-                     "updated_at": pr["updated_at"].isoformat() if pr["updated_at"] else None, **verdict})
+                     "updated_at": pr["updated_at"].isoformat() if pr["updated_at"] else None,
+                     "head_sha": pr["head_sha"], "hosted_ci": ci, **verdict})
     counts = {key: sum(r["bucket"] == key for r in rows) for key in BUCKETS}
     return {"schema_version": 1, "generated_at": now, "stale_days": stale_days, "counts": counts, "pull_requests": rows}
 
@@ -196,7 +241,13 @@ def render(report):
             extra = f" [failing: {', '.join(r['failing_checks'])}]" if r["failing_checks"] else ""
             stale = " [stale]" if r["stale"] else ""
             noise = f" [noise: {'; '.join(r['noise'])}]" if r["noise"] else ""
-            lines.append(f"  {r['repository']}#{r['number']} {r['title'][:70]}{extra}{stale}{noise}")
+            ci = {
+                "approval_required": " [CI: maintainer approval required]",
+                "no_run": " [CI: no hosted run found]",
+                "runs_found": " [CI: hosted runs found, no check rollup]",
+                "unknown": " [CI: exact-head workflow status unavailable]",
+            }.get(r["hosted_ci"]["state"], "")
+            lines.append(f"  {r['repository']}#{r['number']} {r['title'][:70]}{extra}{ci}{stale}{noise}")
     if any(r["noise"] for r in report["pull_requests"]):
         lines += ["", "[noise] means repeated merges from the base branch or comments nobody has answered yet. "
                   "Don't add another until a maintainer replies, unless there is a conflict or new information."]
@@ -206,6 +257,7 @@ def render(report):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--author", required=True, help="GitHub login whose open PRs to sort")
+    parser.add_argument("--owner", help="Limit results to a GitHub organization")
     parser.add_argument("--include-own", action="store_true", help="Also include PRs to repositories the author owns")
     parser.add_argument("--stale-days", type=int, default=30, help="Mark PRs with no update for this many days")
     parser.add_argument("--output", type=Path, help="Also save the report as a new private JSON file")
@@ -213,6 +265,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if not LOGIN.fullmatch(args.author):
         parser.error("Provide a valid GitHub login")
+    if args.owner and not LOGIN.fullmatch(args.owner):
+        parser.error("Provide a valid GitHub organization")
     if args.stale_days < 1:
         parser.error("--stale-days must be positive")
     if args.output and not args.output.parent.is_dir():
@@ -221,7 +275,7 @@ def main(argv=None):
         parser.error("Output already exists; choose a new file")
     now = args.now or dt.datetime.now(dt.timezone.utc).isoformat()
     try:
-        report = build_report(fetch_open_prs(args.author, args.include_own), now, args.stale_days)
+        report = build_report(fetch_open_prs(args.author, args.include_own, args.owner), now, args.stale_days)
         if args.output:
             with os.fdopen(os.open(args.output, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w", encoding="utf-8") as out:
                 json.dump(report, out, ensure_ascii=False, indent=2)
