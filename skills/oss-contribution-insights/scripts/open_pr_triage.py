@@ -181,14 +181,21 @@ def classify(pr, now, stale_days):
     return {"bucket": bucket, "stale": stale, "failing_checks": pr["failing_checks"], "noise": noise}
 
 
-def hosted_ci(pr):
+def workflow_endpoint(pr):
+    sha = pr["head_sha"]
+    if not pr["has_check_contexts"] and isinstance(sha, str) and re.fullmatch(r"[0-9a-fA-F]{40,64}", sha):
+        return f"repos/{pr['repository']}/actions/runs?head_sha={sha}"
+    return None
+
+
+def hosted_ci(pr, lookup):
     if pr["has_check_contexts"]:
         return {"state": "checks_reported"}
-    sha = pr["head_sha"]
-    if not isinstance(sha, str) or not re.fullmatch(r"[0-9a-fA-F]{40,64}", sha):
+    if lookup is None:
         return {"state": "unknown", "reason": "Exact head SHA unavailable"}
+    sha = pr["head_sha"]
     try:
-        runs = pages(f"repos/{pr['repository']}/actions/runs?head_sha={sha}", "workflow_runs")
+        runs = lookup.result()
     except CollectionError as exc:
         return {"state": "unknown", "reason": str(exc)}
 
@@ -219,9 +226,12 @@ def hosted_ci(pr):
 def build_report(nodes, now, stale_days):
     rows = []
     prs = [normalize(n) for n in nodes]
+    endpoints = [workflow_endpoint(pr) for pr in prs]
     with ThreadPoolExecutor(max_workers=8) as pool:
-        ci_results = list(pool.map(hosted_ci, prs))
-    for pr, ci in zip(prs, ci_results):
+        lookups = {endpoint: pool.submit(pages, endpoint, "workflow_runs")
+                   for endpoint in dict.fromkeys(endpoints) if endpoint is not None}
+    for pr, endpoint in zip(prs, endpoints):
+        ci = hosted_ci(pr, lookups.get(endpoint))
         verdict = classify(pr, now, stale_days)
         rows.append({"repository": pr["repository"], "number": pr["number"], "title": pr["title"], "url": pr["url"],
                      "updated_at": pr["updated_at"].isoformat() if pr["updated_at"] else None,

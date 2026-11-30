@@ -224,6 +224,23 @@ class HostedCiTests(unittest.TestCase):
         report = self.report([self.run_record(id=7, conclusion="success"), self.run_record()])
         self.assertEqual(report["pull_requests"][0]["hosted_ci"]["state"], "runs_found")
 
+    def test_shared_head_uses_one_lookup_but_keeps_pr_receipts_separate(self):
+        from itertools import permutations
+
+        prs = [node(number=n, headRefOid=self.sha, isCrossRepository=True, commits={"nodes": []})
+               for n in (7, 8, 9)]
+        runs = [
+            self.run_record(id=4, pull_requests=[{"number": 7}]),
+            self.run_record(id=7, conclusion="success", pull_requests=[{"number": 7}]),
+            self.run_record(id=9, pull_requests=[{"number": 8}]),
+        ]
+        for order in permutations(runs):
+            with patch.object(triage, "pages", return_value=order) as pages:
+                report = triage.build_report(prs, NOW, 30)
+            self.assertEqual([row["hosted_ci"]["state"] for row in report["pull_requests"]],
+                             ["runs_found", "approval_required", "no_run"])
+            pages.assert_called_once()
+
     def test_non_pr_run_does_not_report_maintainer_approval(self):
         report = self.report([self.run_record(event="push")])
         self.assertEqual(report["pull_requests"][0]["hosted_ci"]["state"], "runs_found")
