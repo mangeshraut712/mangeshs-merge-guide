@@ -80,6 +80,16 @@ class AssessTests(unittest.TestCase):
         result = claims.assess(dict(ISSUE, labels=[{"name": "needs-triage"}]), [], [], me="me")
         self.assertIn("needs-triage", result["notes"][0])
 
+    def test_offers_typed_with_a_curly_apostrophe_are_still_claims(self):
+        for text in ("I\u2019ll take this", "I\u2019d like to work on this", "I\u2019m working on it"):
+            result = claims.assess(ISSUE, [comment("helper", "2026-11-28T02:48:01Z", text)], [], me="me")
+            self.assertEqual(result["verdict"], "ask_first", text)
+
+    def test_a_pr_mentioning_the_issue_in_body_and_comment_is_listed_once(self):
+        event = {"event": "cross-referenced", "source": {"issue": {"number": 9, "state": "open", "user": user("other"),
+                 "pull_request": {}, "repository": {"full_name": "o/r"}, "body": "Fixes #656."}}}
+        self.assertEqual(len(claims.linked_prs([event, dict(event)], 656, "o/r")), 1)
+
     def test_linked_prs_come_from_cross_reference_events(self):
         timeline = [{"event": "cross-referenced", "source": {"issue": {"number": 9, "state": "open", "user": user("other"),
                      "pull_request": {}, "repository": {"full_name": "o/r"}, "body": "Fixes #656."}}},
