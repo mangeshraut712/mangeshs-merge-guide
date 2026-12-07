@@ -110,7 +110,10 @@ def render(s):
         low, high = s["by_comment_count"]["0-2"], s["by_comment_count"]["3+"]
         lines.append(f"0-2 comments: {low['count']} PRs, median {low['median_days']} days; 3+ comments: {high['count']} PRs, median {high['median_days']} days.")
     if "open" in s:
-        lines.append(f"Open now: {s['open']}, of which {s['open_older_than_slowest_merge']} are older than the slowest merge.")
+        older = s["open_older_than_slowest_merge"]
+        # No merges yet (a first-time contributor) means there is no slowest merge to compare with.
+        lines.append(f"Open now: {s['open']}." if older is None
+                     else f"Open now: {s['open']}, of which {older} are older than the slowest merge.")
         if s.get("oldest_open"):
             more = s["open_older_than_slowest_merge"] - len(s["oldest_open"])
             lines.append("Oldest: " + ", ".join(f"{p['pr']} ({p['days_open']}d)" for p in s["oldest_open"]) + (f", and {more} more" if more > 0 else "") + ".")

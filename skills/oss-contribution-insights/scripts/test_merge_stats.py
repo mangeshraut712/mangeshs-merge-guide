@@ -48,6 +48,14 @@ class SummaryTests(unittest.TestCase):
         self.assertEqual(s["open"], 2)
         self.assertEqual(s["open_older_than_slowest_merge"], 1)
 
+    def test_open_prs_without_any_merge_do_not_print_none(self):
+        s = stats.summarize([], exclude_owners=set(), open_items=[
+            {"created_at": "2026-11-01T00:00:00Z", "repository_url": "https://api.github.com/repos/o/r", "number": 1}],
+            now="2026-11-28T00:00:00Z")
+        text = stats.render(s)
+        self.assertNotIn("None", text)
+        self.assertIn("Open now: 1.", text)
+
 
 class SearchTests(unittest.TestCase):
     def test_pages_through_read_only_search(self):
