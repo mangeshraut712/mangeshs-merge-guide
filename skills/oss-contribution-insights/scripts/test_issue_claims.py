@@ -35,6 +35,57 @@ class AssessTests(unittest.TestCase):
         self.assertIn("https://github.com/helper/sdk/compare/", rendered)
         self.assertNotIn("offered to work", rendered)
 
+    def test_prepared_fix_with_labeled_shorthand_branch_is_a_candidate_patch(self):
+        text = "I have prepared a fix. Branch and tests are ready at `helper/widget:fix/scroll-region`."
+        result = claims.assess(ISSUE, [comment("helper", "2026-12-07T00:00:00Z", text)], [], me="me")
+        self.assertEqual(result["verdict"], "ask_first")
+        self.assertEqual(result["offers"][0]["kind"], "candidate_patch")
+        self.assertEqual(result["offers"][0]["url"], "https://github.com/helper/widget/tree/fix/scroll-region")
+
+    def test_shorthand_preserves_complete_refs_with_url_special_characters(self):
+        for ref, encoded in [("fix/c++", "fix/c%2B%2B"), ("fix/(c++)", "fix/%28c%2B%2B%29"),
+                             ("fix/type#2", "fix/type%232")]:
+            with self.subTest(ref=ref):
+                text = f"I have prepared a fix. Branch: `helper/widget:{ref}`."
+                result = claims.assess(ISSUE, [comment("helper", "2026-12-07T00:00:00Z", text)], [], me="me")
+                self.assertEqual(result["offers"][0]["url"], f"https://github.com/helper/widget/tree/{encoded}")
+
+    def test_prepared_patch_with_tree_and_compare_urls_is_a_candidate_patch(self):
+        text = "I've put together a fix. Branch: `https://github.com/helper/widget/tree/fix/scroll` Compare: https://github.com/upstream/widget/compare/main...helper:widget:fix/scroll"
+        result = claims.assess(ISSUE, [comment("helper", "2026-12-07T00:00:00Z", text)], [], me="me")
+        self.assertEqual(result["verdict"], "ask_first")
+        self.assertEqual(result["offers"][0]["kind"], "candidate_patch")
+        self.assertEqual(result["offers"][0]["url"], "https://github.com/helper/widget/tree/fix/scroll")
+
+    def test_prepared_patch_description_preserves_source_and_unknown_date(self):
+        issue = dict(ISSUE, body="I have prepared a fix. Branch: `helper/widget:fix/name`.")
+        result = claims.assess(issue, [], [], me="me")
+        self.assertEqual(result["verdict"], "ask_first")
+        self.assertEqual(result["offers"][0]["source"], "issue_body")
+        self.assertIsNone(result["offers"][0]["at"])
+        self.assertIn("issue description", claims.render("o/r", 1, result))
+
+    def test_prepared_patch_references_still_ignore_own_and_bot_work(self):
+        texts = ["I have prepared a fix. Branch: `helper/widget:fix/name`.",
+                 "I've put together a fix. Branch: https://github.com/helper/widget/tree/fix/name"]
+        for text in texts:
+            for login, kind in [("ME", "User"), ("bot", "Bot")]:
+                with self.subTest(text=text, login=login):
+                    issue = dict(ISSUE, user=user(login, kind), body=text)
+                    result = claims.assess(issue, [], [], me="me")
+                    self.assertEqual(result["verdict"], "clear")
+                    result = claims.assess(ISSUE, [comment(login, "2026-12-07T00:00:00Z", text, kind=kind)], [], me="me")
+                    self.assertEqual(result["verdict"], "clear")
+
+    def test_diagnostic_or_unlabeled_references_are_not_prepared_patches(self):
+        for text in ["I have prepared diagnostic logs. Branch: `helper/widget:repro`.",
+                     "Branch and tests are ready at `helper/widget:repro`.",
+                     "I have prepared a fix. See src/file.py:123.",
+                     "A fix on a branch would help: `helper/widget:repro`."]:
+            with self.subTest(text=text):
+                result = claims.assess(ISSUE, [comment("helper", "2026-12-07T00:00:00Z", text)], [], me="me")
+                self.assertEqual(result["verdict"], "clear")
+
     def test_patch_in_description_has_no_inferred_offer_date(self):
         issue = dict(ISSUE, body="Patch is in my branch: https://github.com/helper/sdk/tree/fix/words")
         result = claims.assess(issue, [], [], me="me")

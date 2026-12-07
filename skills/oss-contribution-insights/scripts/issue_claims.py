@@ -3,6 +3,7 @@
 import argparse
 import re
 import sys
+from urllib.parse import quote
 
 from collect_pr_evidence import CollectionError, api
 
@@ -20,14 +21,30 @@ OFFER = re.compile(
     re.I,
 )
 PATCH_BRANCH = re.compile(r"\b(?:fix|patch|implementation)(?:\s+(?:is|available))?\s+(?:on|in)\s+(?:a|my|the)\s+branch\b", re.I)
-BRANCH_LINK = re.compile(r"https://github\.com/[\w.-]+/[\w.-]+/(?:compare|tree)/[^\s<>()]+", re.I)
+PATCH_REPORT = re.compile(
+    r"\bi(?:['\u2019]ve| have)?\s+(?:prepared|put together)\s+(?:a|the)\s+(?:fix|patch|implementation)\b", re.I
+)
+BRANCH_LINK = re.compile(r"https://github\.com/[\w.-]+/[\w.-]+/(?:compare|tree)/[^\s<>()`]+", re.I)
+SHORTHAND_BRANCH = re.compile(
+    r"\bbranch(?:\s+and\s+tests)?(?:\s+(?:is|are)\s+ready\s+at)?\s*:?\s*`?"
+    r"([\w.-]+/[\w.-]+):([^\s`]+)", re.I
+)
 TRIAGE = re.compile(r"triage|needs[- ]?(?:info|discussion|design|decision)|blocked|wontfix|duplicate", re.I)
 
 
 def _candidate_patch_url(body):
     """A reported branch patch is a soft claim, not proof the patch works."""
-    link = BRANCH_LINK.search(body or "")
-    return link.group(0) if link and PATCH_BRANCH.search(body or "") else None
+    body = body or ""
+    if not (PATCH_BRANCH.search(body) or PATCH_REPORT.search(body)):
+        return None
+    link = BRANCH_LINK.search(body)
+    if link:
+        return link.group(0)
+    shorthand = SHORTHAND_BRANCH.search(body)
+    if shorthand:
+        ref = quote(shorthand.group(2).rstrip("."), safe="/")
+        return f"https://github.com/{shorthand.group(1)}/tree/{ref}"
+    return None
 
 
 def _is_bot(account):
@@ -138,7 +155,7 @@ def render(repo, number, result):
                 reply = ("maintainer comments are present; read whether they address the patch"
                          if offer["maintainer_comments_present"] else "no maintainer comment found")
             else:
-                location = " on " + offer["at"][:10] if offer.get("at") else " in a comment"
+                location = f" on {offer['at'][:10]}" if offer.get("at") else " in a comment"
                 reply = ("a maintainer commented later; read whether it addresses the patch"
                          if offer["maintainer_replied"] else "no maintainer comment since")
             lines.append(f"  {offer['login'] or 'An unknown account'} reported a candidate patch{location}: {offer['url']} ({reply}).")
