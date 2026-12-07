@@ -12,6 +12,8 @@ OFFER = re.compile(
     r"|i(?:['\u2019]d| would) like to (?:work on|take|fix|pick up|submit|open)"
     r"|i(?:['\u2019]m| am) (?:working on|on) (?:this|it)"
     r"|i(?:['\u2019]ll| will) (?:take|open a pr|submit a pr|send a pr|work on)"
+    r"|i can (?:send|submit|open) (?:(?:a|the) (?:pr|pull request)\b"
+    r"|[^.!?\r\n]{1,160}\bas a (?:pr|pull request)\b)"
     r"|(?:assign|assigning) (?:this|it) to me"
     r"|happy to (?:work on|take|submit|open|send)"
     r"|let me (?:take|work on))",
@@ -77,6 +79,17 @@ def assess(issue, comments, prs, me, sidebar_links=0):
     mentions = [p for p in others if not p.get("fixes")]
     humans = [c for c in comments if not _is_bot(c.get("user"))]
     offers = []
+    reporter = (issue.get("user") or {}).get("login")
+    if not _is_bot(issue.get("user")) and not _same(reporter, me) and OFFER.search(issue.get("body") or ""):
+        # REST's updated_at includes comment activity, not just body edits. Do not
+        # infer the date of this offer or whether any comment was a later reply.
+        maintainer_comments = any(
+            not _same((c.get("user") or {}).get("login"), reporter)
+            and not _same((c.get("user") or {}).get("login"), me)
+            and c.get("author_association") in MAINTAINERS for c in humans
+        )
+        offers.append({"login": reporter, "at": None, "source": "issue_body",
+                       "maintainer_replied": False, "maintainer_comments_present": maintainer_comments})
     for i, c in enumerate(humans):
         login = (c.get("user") or {}).get("login")
         if _same(login, me) or not OFFER.search(c.get("body") or ""):
@@ -103,6 +116,11 @@ def render(repo, number, result):
     if result.get("sidebar_links"):
         lines.append("  A PR is linked from the issue's Development sidebar; open the issue to see which one.")
     for offer in result["offers"]:
+        if offer.get("source") == "issue_body":
+            reply = ("maintainer comments are present; read whether they address the offer"
+                     if offer["maintainer_comments_present"] else "no maintainer comment found")
+            lines.append(f"  {offer['login'] or 'An unknown account'} offered to work on it in the issue description ({reply}).")
+            continue
         reply = "a maintainer commented later; read whether it answers the offer" if offer["maintainer_replied"] else "no maintainer comment since"
         lines.append(f"  {offer['login']} offered to work on it on {offer['at'][:10]} ({reply}).")
     lines += [f"  {note}" for note in result["notes"]]
@@ -111,7 +129,7 @@ def render(repo, number, result):
     elif result["verdict"] == "ask_first":
         lines.append("  Read the offer and any reply. If it is still open, ask the person or the maintainers before starting.")
     elif result["verdict"] == "clear":
-        lines.append("  No one else is assigned, has an open PR, or has offered to take it.")
+        lines.append("  No competing assignment, linked PR or recognized offer was found. Read the issue and discussion before starting.")
     return "\n".join(lines)
 
 
