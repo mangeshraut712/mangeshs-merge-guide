@@ -23,3 +23,15 @@ test('plugin root keeps the layout claude.ai can install', () => {
   assert.ok(fs.existsSync(new URL('../skills/oss-contribution-insights/SKILL.md', import.meta.url)));
   assert.equal(plugin.license, pkg.license);
 });
+
+test('docs name the package version that npm pack and the registry use', () => {
+  for (const file of ['../README.md', '../docs/installer.md', '../SECURITY.md']) {
+    const text = fs.readFileSync(new URL(file, import.meta.url), 'utf8');
+    const pins = [
+      ...text.matchAll(/merge-guide@(\d+\.\d+\.\d+)/g),
+      ...text.matchAll(/merge-guide-(\d+\.\d+\.\d+)\.tgz/g),
+      ...text.matchAll(/targets version (\d+\.\d+\.\d+)/g),
+    ].map((match) => match[1]);
+    for (const version of pins) assert.equal(version, pkg.version, `${file} names ${version}`);
+  }
+});
