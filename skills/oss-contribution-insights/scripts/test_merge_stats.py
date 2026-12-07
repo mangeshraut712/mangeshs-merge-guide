@@ -38,6 +38,10 @@ class SummaryTests(unittest.TestCase):
         self.assertEqual(s["by_comment_count"]["0-2"]["count"], 2)
         self.assertEqual(s["by_comment_count"]["3+"]["median_days"], 10.0)
 
+    def test_owner_exclusions_are_case_insensitive(self):
+        s = stats.summarize([item("Skip/Repo", 9, "2026-11-01T00:00:00Z", "2026-11-02T00:00:00Z")], {"skip"})
+        self.assertEqual(s["merged"], 0)
+
     def test_open_prs_older_than_every_merge_are_counted(self):
         s = stats.summarize(ITEMS, exclude_owners=set(), open_items=[
             {"created_at": "2026-10-01T00:00:00Z"}, {"created_at": "2026-11-27T00:00:00Z"}], now="2026-11-28T00:00:00Z")
@@ -59,6 +63,20 @@ class SearchTests(unittest.TestCase):
         self.assertEqual(len(found), 3)
         self.assertEqual(calls[0][:6], ["gh", "api", "--hostname", "github.com", "--method", "GET"])
         self.assertIn("page=2", calls[1])
+
+    def test_duplicate_identity_across_pages_is_not_complete(self):
+        pages = [{"total_count": 3, "items": ITEMS[:2]},
+                 {"total_count": 3, "items": [ITEMS[1]]}]
+        with patch.object(stats.subprocess, "run", side_effect=[subprocess.CompletedProcess(["gh"], 0, json.dumps(p), "") for p in pages]):
+            with self.assertRaisesRegex(stats.StatsError, "duplicate"):
+                stats.search("q")
+
+    def test_changed_total_during_pagination_is_not_complete(self):
+        pages = [{"total_count": 3, "items": ITEMS[:2]},
+                 {"total_count": 2, "items": []}]
+        with patch.object(stats.subprocess, "run", side_effect=[subprocess.CompletedProcess(["gh"], 0, json.dumps(p), "") for p in pages]):
+            with self.assertRaisesRegex(stats.StatsError, "changed"):
+                stats.search("q")
 
     def test_incomplete_results_are_refused(self):
         body = json.dumps({"total_count": 5, "incomplete_results": True, "items": ITEMS[:2]})
@@ -95,7 +113,14 @@ class CliTests(unittest.TestCase):
         out = io.StringIO()
         old = [{"created_at": "2026-01-01T00:00:00Z", "repository_url": "https://api.github.com/repos/c/old", "number": 9},
                {"created_at": "2026-11-27T00:00:00Z", "repository_url": "https://api.github.com/repos/c/new", "number": 5}]
-        with patch.object(stats, "search", side_effect=[ITEMS, old]), contextlib.redirect_stdout(out):
+        real_datetime = stats.dt.datetime
+
+        class FixedDateTime(real_datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return real_datetime(2026, 11, 28, tzinfo=stats.dt.timezone.utc)
+
+        with patch.object(stats, "search", side_effect=[ITEMS, old]), patch.object(stats.dt, "datetime", FixedDateTime), contextlib.redirect_stdout(out):
             stats.main(["--author", "me", "--exclude-owner", "skip"])
         text = out.getvalue()
         self.assertIn("c/old#9", text)

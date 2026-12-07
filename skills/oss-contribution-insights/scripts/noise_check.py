@@ -11,7 +11,7 @@ UNANSWERED_THRESHOLD = 2
 NUDGE = re.compile(r"\b(ping|bump|any update|gentle reminder|friendly reminder|following up|could (someone|you) (take a look|review))\b", re.I)
 ADVICE = {
     "base_merges": "Stop merging the base branch to keep the PR fresh. Update it only when there is a conflict, a failing check caused by the base, or a maintainer asks.",
-    "foreign_authors": "GitHub links these commits to a different account or to none, usually because of a placeholder or unregistered email. CLA checks and deployment previews often refuse them. Check with `git log --format='%an <%ae>'`, set your real email with `git config user.email`, and ask before rewriting history the maintainers have already reviewed.",
+    "foreign_authors": "GitHub links these commits to a different account or to none. Check whether they are legitimate collaborator commits or an identity/configuration problem; the flag alone does not establish the cause. A project may require a recognized commit email for CLA or preview checks. Check with `git log --format='%an <%ae>'`, set your real email with `git config user.email`, and ask before rewriting history the maintainers have already reviewed.",
     "unanswered_comments": "Several of your comments have no reply yet. Wait for a maintainer before posting again, and put new information in one edited comment.",
 }
 

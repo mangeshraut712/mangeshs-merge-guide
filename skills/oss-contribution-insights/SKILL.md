@@ -14,21 +14,21 @@ For C or C++ repositories, use [the C/C++ contribution track](references/c-cpp-c
 1. Establish the requested outcome and exact authorization. Resume existing owned work before starting another fix. Read current local/remote state and any outstanding review.
 2. Select a wanted, reproducible issue using the criteria below. If no target is given, produce a short ranked shortlist with maintainer need, duplicate risk, verification feasibility and the smallest next step; do not auto-claim issues.
 3. Reproduce on the supported base, identify the contract and real execution path, then implement the smallest sufficient fix within authorized local scope. Follow the validation steps below.
-4. Review the actual final diff and evidence. Prepare a truthful PR and reviewer handoff. Publish only when separately authorized; a polished draft is a useful result when publication is not authorized.
+4. Review the actual final diff and evidence. Prepare a truthful PR and reviewer handoff. Publish within the user’s existing authorization; do not ask again for an already authorized action. When publication is not authorized, prepare a reviewable local result.
 5. Address review substance with changes and evidence, preserving scope and human-involvement requirements. Revalidate the latest head and distinguish author work from maintainer-only gates.
 6. Verify the eventual outcome and retain a scoped lesson for the next contribution when supported by evidence. Consult historical evidence only when it can change the current decision; do not start an account-wide audit by default.
 
 Match the person you are helping; the evidence standard stays the same for everyone:
 
 - **First contribution:** explain each term the first time it appears (fork, branch, base, head, CI), give one next step at a time, and confirm the contributor can run the project's tests before choosing an issue.
-- **Returning contributor with open PRs:** start with `open_pr_triage.py` before looking for new work. Finish or close stalled PRs before opening more.
+- **Returning contributor with open PRs:** start with `open_pr_triage.py` before looking for new work. Prioritize author-actionable feedback and failures before opening more; a PR awaiting someone else does not require closure or block other authorized work.
 - **Experienced contributor or maintainer:** skip the explanations. Lead with the head SHA, check results, open blockers and who acts next.
 
 If you can't tell which applies, ask one short question.
 
 End each session with: target and head → completed change → exact test results → open feedback or blocker → next action and owner. Do not substitute a score or merge count for this deliverable.
 
-Read [the contributor playbook](references/contributor-playbook.md) for beginner onboarding, issue triage, review comments, communication and advanced maintenance. Adapt explanation to experience; keep the same evidence and permission standards. When choosing where to contribute or whether to keep waiting on a PR, read [lessons from 105 merged PRs](references/lessons-from-merges.md); it is one contributor's history, so treat it as guidance, not a forecast.
+Read [the contributor playbook](references/contributor-playbook.md) for beginner onboarding, issue triage, review comments, communication and advanced maintenance. Adapt explanation to experience; keep the same evidence and permission standards. When choosing where to contribute or whether to keep waiting on a PR, read [lessons from verified merged PRs](references/lessons-from-merges.md); it is one contributor's history, so treat it as guidance, not a forecast.
 
 ## Establish the task and evidence
 
@@ -44,7 +44,7 @@ Read [the contributor playbook](references/contributor-playbook.md) for beginner
 
 ## Choose a contribution that belongs
 
-Before substantial coding, establish a real problem on the current supported branch and a useful upstream owner or area. Check existing issues, required assignment/claim, competing PRs, recent fixes, release scope, and policy. Treat another person's comment offering to take the issue ("can I open a PR?", "I'd like to work on this") as a claim until they or a maintainer say otherwise: ask them or the maintainers before starting, even if nobody has replied yet. `python3 <skill-root>/scripts/issue_claims.py OWNER/REPO ISSUE --me LOGIN` lists assignees, open linked PRs and such offers. Recheck freshness before submission. Prioritize unresolved review requests and a few complete contributions over new volume; honor current per-project open-PR limits and explicit cadence constraints. Do not convert one project’s limit into a universal quota.
+Before substantial coding, establish a real problem on the current supported branch and a useful upstream owner or area. Check existing issues, required assignment/claim, competing PRs, recent fixes, release scope, and policy. Treat another person's comment offering to take the issue ("can I open a PR?", "I'd like to work on this") as a claim until they or a maintainer say otherwise: ask them or the maintainers before starting, even if nobody has replied yet. `python3 <skill-root>/scripts/issue_claims.py OWNER/REPO ISSUE --me LOGIN` lists assignees, open linked PRs and such offers. Recheck freshness before submission. An explicit repository or organization allowlist overrides discovery and historical recommendations; keep paused projects paused. Prioritize unresolved review requests and a few complete contributions over new volume; honor current per-project open-PR limits and explicit cadence constraints. Do not convert one project’s limit into a universal quota.
 
 Prefer bounded changes with an observable user or maintainer benefit and a credible test. A large diff can be justified; “small” alone is not evidence of value. If the current branch is unaffected, the change is already covered, the project forbids the proposed assistance, or the maintainer declines scope, stop that line of contribution and report the reason. Ask a concise scope question only when needed and when sending is authorized.
 
@@ -56,7 +56,7 @@ Read [reproduction and final validation](references/validation.md) when implemen
 
 Prepare the repository's requested PR format. Include the problem and reproducer, why the chosen change fixes it, concise before/after evidence, exact verification, compatibility or risk, and any known limits. Link the relevant issue accurately. Disclose AI assistance when required and preserve truthful authorship and provenance. Do not fabricate benchmark numbers, tests, manual inspection, or maintainer statements.
 
-When publication is authorized, default to a draft PR unless the user specifies otherwise. Follow repository-specific requirements that are compatible with platform policy. Do not publish just to increase counts.
+When publication is authorized, choose draft or ready-for-review from the user’s instructions, repository policy and actual verification. Do not impose a draft requirement on a project that requests ready submissions. Do not publish just to increase counts.
 
 Keep approved scope stable; explain necessary changes and seek renewed review rather than silently expanding it. For feedback, maintain a compact map: maintainer request → change or reasoned response → test or evidence. Address the substance before replying. Update stale branches only when needed and authorized, and recheck affected behavior afterward. Avoid empty progress comments, repeated review nudges, and automated “merged main” messages. Silence is not rejection; choose follow-up timing from explicit project expectations and the user's authorization, not a universal timer.
 

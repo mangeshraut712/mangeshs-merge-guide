@@ -7,7 +7,7 @@
 5. Keep the patch aligned with project conventions and feedback, including compatibility, ownership, naming, docs, changelog, and release notes when required. Avoid unrelated refactors, speculative hardening, and duplicate fixes.
 6. Run relevant tests, lint, type checks, formatting, and required aggregate checks against the final revision. Record commands, outcomes, scope, and head SHA. Distinguish pass, fail, blocked, not run, skipped, neutral, and pending. Green focused tests do not imply full CI success.
 7. Before each push, check what you are about to publish:
-   - The commits carry the contributor's real identity: `git log --format='%an <%ae>' BASE..HEAD` shows the name and an email linked to their GitHub account, not a placeholder or a machine default. Projects with a CLA or deployment previews often block commits from an unknown email.
+   - The commits carry the contributor's real identity: `git log --format='%an <%ae>' BASE..HEAD` shows the name and an email linked to their GitHub account, not a placeholder or a machine default. A project’s CLA or deployment checks may require a recognized commit email; inspect its actual policy and diagnostics.
    - Every commit has a sign-off (`git commit -s`) when the project requires a DCO.
    - `git diff --stat BASE..HEAD` lists only intended files, with no lockfile churn, generated output or local config.
    - While a PR is under review, add new commits rather than force-pushing, so reviewers can see what changed since they last looked. Rewrite history only when the project asks for it or before anyone has reviewed. Never force-push to a branch someone else is also pushing to.
@@ -16,7 +16,7 @@
 
 ## When local validation is blocked
 
-After diagnosing the local blocker, record the checks that ran and the checks that still need the supported environment. When a draft PR is authorized and repository policy allows it, use hosted CI to finish verification. Record the tested head and check links. Move the PR out of draft only after the applicable checks pass and the diff is ready for review. Follow the repository’s ordinary review and merge rules.
+After diagnosing the local blocker, record the checks that ran and the checks that still need the supported environment. When a draft PR is authorized and repository policy allows it, use hosted CI to finish verification. Record the tested head and check links. Where drafts are accepted, move the PR out of draft after the applicable checks pass and the diff is ready for review. Where the project requires ready submissions, follow that policy within existing authorization and disclose any allowed baseline failures; submission does not certify merge readiness. Follow the repository’s ordinary review and merge rules.
 
 For example, a dependency patch can pass lint and the lockfile audit while a local engine download stalls. A draft can exercise the supported CI job for installation, generation, build, and tests. If the job requires maintainer authorization, report that gate and keep the missing results pending. If CI passes on the same head, record the hosted results and the remaining review decision.
 
@@ -25,3 +25,9 @@ For example, a dependency patch can pass lint and the lockfile audit while a loc
 When a PR has no check rollup, inspect the snapshot's `sections.workflow_runs`. It contains upstream repository runs filtered by the sampled head SHA. Match the event and PR before attributing a run; two branches can point to the same commit. A run with `action_required` needs an upstream decision. Report its URL, the head and the next owner. An empty array means the search returned no runs for that SHA; PR merge-ref workflows or external CI may still exist. If the section is absent, check `errors` and the collector version.
 
 For a first contribution, ask “What can I verify locally on this PR?” Pick the changed behavior, run its focused test, then the project-prescribed suite. Report the runner, revision, passed and skipped counts, plus any hosted scenario left to exercise. A contributor with release experience can also compare the head with the last validated revision: changes to a dependency lockfile, package version or runner image may require a new consumer test even when the workflow file is identical.
+
+## Compare failures and classify gates before changing code
+
+If a full suite fails outside the changed behavior, reproduce the same failing cases on the untouched recorded base using the same environment and verify import/executable identity in both checkouts. Report base failures separately; do not quietly fix unrelated behavior or call the entire suite green because focused tests pass. For native/package changes, exercise the built artifact through its real consumer (load/link/runtime), not merely workflow syntax or package metadata.
+
+A failed hosted run with zero jobs or `startup_failure` does not establish a code regression. Inspect its available diagnostics and leave the cause unknown when no explanation is accessible. A successful CLA check and a failed CLA-named workflow can coexist: name the actual checks instead of flattening them into “CLA failed.” Team-only previews, workflow approval and legal acceptance need their respective owners. Verify an existing submission and any receipt separately before requesting duplicate paperwork; never publish private email or signed-document links.

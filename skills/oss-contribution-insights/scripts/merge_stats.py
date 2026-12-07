@@ -23,7 +23,7 @@ def _time(value):
 
 
 def search(query):
-    found, page = [], 1
+    found, page, seen, expected_total = [], 1, set(), None
     while True:
         command = ["gh", "api", "--hostname", "github.com", "--method", "GET", "search/issues",
                    "-f", f"q={query}", "-f", "per_page=100", "-f", f"page={page}"]
@@ -44,8 +44,18 @@ def search(query):
         if body.get("incomplete_results"):
             raise StatsError("GitHub returned incomplete search results (its search timed out). Try again, or narrow it with --since.")
         total, items = body.get("total_count", 0), body.get("items") or []
+        if expected_total is not None and total != expected_total:
+            raise StatsError("Search total changed during pagination; refresh before trusting the inventory.")
+        expected_total = total
+        for item in items:
+            identity = (item["repository_url"].casefold(), item["number"])
+            if identity in seen:
+                raise StatsError("Search returned a duplicate PR during pagination; coverage is not established.")
+            seen.add(identity)
         found += items
-        if len(found) >= total:
+        if len(found) > total:
+            raise StatsError("Search returned more records than its total; coverage is not established.")
+        if len(found) == total:
             return found
         if not items:
             raise StatsError(f"Search stopped at {len(found)} of {total} results. Try again before trusting the totals.")
@@ -54,10 +64,11 @@ def search(query):
 
 def summarize(items, exclude_owners, open_items=(), now=None):
     rows = []
+    excluded = {owner.casefold() for owner in exclude_owners}
     for i in items:
         repo = i["repository_url"].split("/repos/", 1)[1]
         merged = (i.get("pull_request") or {}).get("merged_at")
-        if repo.split("/")[0] in exclude_owners or not merged:
+        if repo.split("/")[0].casefold() in excluded or not merged:
             continue
         rows.append({"repo": repo, "days": (_time(merged) - _time(i["created_at"])).total_seconds() / 86400,
                      "comments": i.get("comments", 0)})
