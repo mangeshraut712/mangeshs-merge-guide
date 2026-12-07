@@ -25,6 +25,34 @@ ISSUE = {"state": "open", "assignees": [], "user": user("reporter"), "labels": [
 
 
 class AssessTests(unittest.TestCase):
+    def test_issue_description_offer_is_not_a_clear_issue(self):
+        issue = dict(ISSUE, body="I'd like to work on this.")
+        result = claims.assess(issue, [], [], me="me")
+        self.assertEqual(result["verdict"], "ask_first")
+        self.assertEqual(result["offers"][0]["login"], "reporter")
+        self.assertIn("issue description", claims.render("o/r", 1, result))
+
+    def test_offer_to_send_an_existing_change_as_a_pull_request(self):
+        text = "I can send the parser change as a pull request if helpful."
+        result = claims.assess(ISSUE, [comment("helper", "2026-11-28T02:48:01Z", text)], [], me="me")
+        self.assertEqual(result["verdict"], "ask_first")
+
+    def test_description_offer_does_not_assert_when_a_maintainer_replied(self):
+        issue = dict(ISSUE, body="Happy to send a fix.")
+        comments = [comment("maint", "2026-11-28T02:48:01Z", "Please provide a reproducer.", association="MEMBER")]
+        rendered = claims.render("o/r", 1, claims.assess(issue, comments, [], me="me"))
+        self.assertIn("issue description", rendered)
+        self.assertIn("maintainer comments are present", rendered)
+        self.assertNotIn("commented later", rendered)
+
+    def test_own_and_bot_descriptions_and_diagnostic_offers_are_not_claims(self):
+        for account, text in [(user("ME"), "I'd like to work on this."),
+                              (user("bot", "Bot"), "Happy to send a fix."),
+                              (user("reporter"), "I can send diagnostic logs if useful.")]:
+            with self.subTest(account=account, text=text):
+                result = claims.assess(dict(ISSUE, user=account, body=text), [], [], me="me")
+                self.assertEqual(result["verdict"], "clear")
+
     def test_unanswered_offer_to_work_is_a_soft_claim(self):
         comments = [comment("helper", "2026-11-28T02:48:01Z", "Could I open a PR with a regression test for this?")]
         result = claims.assess(ISSUE, comments, [], me="me")
@@ -133,7 +161,15 @@ class CliTests(unittest.TestCase):
     def test_clear_issue_exits_0(self):
         code, out = self.run_cli(["o/r", "656", "--me", "me"], ISSUE, [], [])
         self.assertEqual(code, 0)
-        self.assertIn("No one else", out)
+        self.assertIn("recognized offer", out)
+        self.assertIn("Read the issue and discussion", out)
+
+    def test_description_offer_exits_1_without_a_fabricated_date(self):
+        issue = dict(ISSUE, body="I can send the parser change as a pull request if helpful.")
+        code, out = self.run_cli(["o/r", "656", "--me", "me"], issue, [], [])
+        self.assertEqual(code, 1)
+        self.assertIn("reporter offered to work on it in the issue description", out)
+        self.assertNotIn(" on None", out)
 
     def test_rejects_bad_arguments(self):
         with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
