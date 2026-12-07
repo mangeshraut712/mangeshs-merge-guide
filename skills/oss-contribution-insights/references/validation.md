@@ -22,11 +22,15 @@ For example, a dependency patch can pass lint and the lockfile audit while a loc
 
 ## Read a hosted CI receipt
 
+Inspect the checkout log or tested Git revision before equating a workflow's event `head_sha` with the code it executed. A pull-request workflow may test a synthetic merge with a newer base. Record the standalone head, base and tested merge separately when they differ. Before calling different local and hosted test counts a coverage gap, compare the actual test trees, commands, selectors and dependency versions. A newer base can legitimately add tests; an identical revision with a narrower selector still needs its scope disclosed.
+
 When a PR has no check rollup, inspect the snapshot's `sections.workflow_runs`. It contains upstream repository runs filtered by the sampled head SHA. Match the event and PR before attributing a run; two branches can point to the same commit. A run with `action_required` needs an upstream decision. Report its URL, the head and the next owner. An empty array means the search returned no runs for that SHA; PR merge-ref workflows or external CI may still exist. If the section is absent, check `errors` and the collector version.
 
 For a first contribution, ask “What can I verify locally on this PR?” Pick the changed behavior, run its focused test, then the project-prescribed suite. Report the runner, revision, passed and skipped counts, plus any hosted scenario left to exercise. A contributor with release experience can also compare the head with the last validated revision: changes to a dependency lockfile, package version or runner image may require a new consumer test even when the workflow file is identical.
 
 ## Compare failures and classify gates before changing code
+
+For filename or path failures, inspect the producer's naming contract and actual directory entries. A successful read on a case-insensitive filesystem can hide incorrect casing that fails on Linux. If the producer deliberately normalizes paths, read its canonical output path while preserving mixed-case input and assertions about labels or content. Do not remove the input variation or change production naming merely to make the fixture pass. If the producer promises case preservation, investigate the producer instead.
 
 If a full suite fails outside the changed behavior, reproduce the same failing cases on the untouched recorded base using the same environment and verify import/executable identity in both checkouts. Report base failures separately; do not quietly fix unrelated behavior or call the entire suite green because focused tests pass. For native/package changes, exercise the built artifact through its real consumer (load/link/runtime), not merely workflow syntax or package metadata.
 
