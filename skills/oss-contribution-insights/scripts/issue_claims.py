@@ -9,9 +9,9 @@ from collect_pr_evidence import CollectionError, api
 MAINTAINERS = {"OWNER", "MEMBER", "COLLABORATOR"}
 OFFER = re.compile(
     r"\b(?:(?:can|could|may) i (?:take|work on|pick up|open a pr|submit a pr|send a pr|fix)"
-    r"|i(?:'d| would) like to (?:work on|take|fix|pick up|submit|open)"
-    r"|i(?:'m| am) (?:working on|on) (?:this|it)"
-    r"|i(?:'ll| will) (?:take|open a pr|submit a pr|send a pr|work on)"
+    r"|i(?:['\u2019]d| would) like to (?:work on|take|fix|pick up|submit|open)"
+    r"|i(?:['\u2019]m| am) (?:working on|on) (?:this|it)"
+    r"|i(?:['\u2019]ll| will) (?:take|open a pr|submit a pr|send a pr|work on)"
     r"|(?:assign|assigning) (?:this|it) to me"
     r"|happy to (?:work on|take|submit|open|send)"
     r"|let me (?:take|work on))",
@@ -41,10 +41,15 @@ def _closes(body, number, target, pr_repo):
 
 def linked_prs(timeline, number=None, target=None):
     """PRs that cross-reference the issue; `fixes` is true when the PR body uses a closing keyword for it."""
-    prs = []
+    prs, seen = [], set()
     for event in timeline:
         issue = (event.get("source") or {}).get("issue") or {}
         if event.get("event") == "cross-referenced" and "pull_request" in issue:
+            # GitHub emits one event per body or comment that mentions the issue; list each PR once.
+            key = ((issue.get("repository") or {}).get("full_name"), issue.get("number"))
+            if key in seen:
+                continue
+            seen.add(key)
             prs.append({"number": issue.get("number"), "user": (issue.get("user") or {}).get("login"),
                         "state": issue.get("state"), "repository": (issue.get("repository") or {}).get("full_name"),
                         "fixes": bool(number and target and _closes(issue.get("body"), number, target,
