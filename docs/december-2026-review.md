@@ -1,0 +1,17 @@
+# December 7, 2026 evidence refresh
+
+This refresh covers the 178-record `external_merge_evidence` inventory in [the profile scoreboard](https://github.com/mangeshraut712/mangeshraut712/blob/main/data/oss-scoreboard.json), observed December 7. It verifies 178 distinct live PR database IDs across 65 public non-fork upstream repositories, authored by `mangeshraut712` and merged. The declared exclusions are the contributor’s own repositories, `dayx61`, `huggingface` and `Roojool`. It is not an account contribution-calendar total or an independent search for all omitted merges.
+
+For every inventory entry, the private audit collected paginated PR metadata, conversation comments, reviews, inline comments, commits, exact-head checks, statuses, workflow runs and changed files, then compared ending lifecycle/head and file counts. Repository/number inventory keys matched; actual database IDs were unique. Only 92 source inventory records supplied IDs, so a full historical immutable-ID match is unavailable. There were no recorded collection errors or missing REST patches.
+
+Coverage: 389 conversation comments, 410 reviews, 271 inline comments and 669 changed files. Twenty-three PRs had nonempty post-merge discussion. The 511 nonempty review/inline text records include author replies and automation. These counts certify collection and systematic screening, not exhaustive semantic code review, CI log inspection, thread-resolution verification or runtime reproduction of all changes. Raw responses and per-PR coverage stay private.
+
+The [updated lessons](../skills/oss-contribution-insights/references/lessons-from-merges.md) include both positive evidence and counterexamples: direct destination validation after Apple #1784, assignment and credit after CUDA Python #3241, parser edge cases in Streamdown #786, update-channel preservation in Zana #725, attachment revocation in GAIA #9560 and post-merge repairs for docs-search #35. Neither merge timing nor approval proves enduring correctness. Historical analysis does not override current contribution scope or pauses.
+
+## Checks and limits
+
+Three synthetic statistics regressions failed before the production fix and pass after it: case-insensitive owner exclusions, duplicate search records and changing pagination totals. The pre-existing time-sensitive CLI test now freezes its clock instead of aging out as real time advances. The helper suite passes 112 tests on Python 3.10 and 3.13; repository utilities pass six tests, installer/plugin checks pass 22 tests, and packed Codex/Claude/Cursor installations pass parity, upgrade-backup and local-edit preservation checks. Skill structure validation passes.
+
+An independent read-only task scenario review checked restricted organization scope, old unanswered PRs, already-authorized ready publication, base-reproduced failures, post-merge defects and mixed CI/CLA gates. It found an overbroad “finish or close stalled PRs” instruction; the update now prioritizes author-actionable work without requiring closure of waiting PRs. It also clarified draft-policy precedence and removed unsupported frequency language from identity guidance. This is scenario validation, not a measured improvement in model quality or merge rate.
+
+No new release, API key, scheduled automation, permission changes or upstream merges are part of this refresh. Installation of this source revision is separate from npm publication.

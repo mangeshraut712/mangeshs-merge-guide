@@ -1,57 +1,33 @@
-# Lessons from 105 merged pull requests
+# Lessons from verified merged pull requests
 
-These patterns come from the maintainer's own history: 105 pull requests merged into 47 repositories they do not own, between July and November 2026. Personal and test repositories (`Roojool`, `dayx61`) are excluded. The numbers describe one contributor's history and show correlation, not cause. Use them to decide where to spend effort, not as promises about any project.
+## Dated evidence, not a merge forecast
 
-Reproduce or update them for any author:
+On 7 December 2026, a read-only refresh verified all **178 distinct public upstream PRs across 65 repositories** in the contributor’s profile inventory. Each sampled PR was authored by `mangeshraut712`, merged, public and based in a non-fork repository. Scope excludes repositories owned by `mangeshraut712`, `dayx61`, `huggingface` and `Roojool`. This is the profile inventory, not an independent enumeration of every GitHub contribution or a success rate.
+
+All 178 snapshots included paginated conversation comments, reviews, inline review comments, commits, exact-head check runs, commit statuses, workflow runs and changed files, with no reported collection errors. Every changed file had a REST patch. Collection coverage is not a line-by-line correctness review, CI log inspection, review-thread-resolution audit or evidence that merged work remains defect-free. Raw histories stay in the authorized private ledger; do not package them in this skill.
+
+Opening-to-merge median was **0.844 days**, maximum **28.398 days**; **97** merged within one day, **143** within seven days and **178** within thirty days. There were **511 review/inline-comment records with nonempty text**, including author replies and automated review; this is not 511 independent maintainer findings. Merge-only selection cannot estimate the chance an open PR will merge.
+
+The previous July–November snapshot contained 105 PRs across 47 repositories, with a 2.5-day median. Different scope dates and repository mix prevent attributing the new median to a better process. The old claim that four-week-old PRs are unlikely to merge is withdrawn: no closed/unmerged comparison established that prediction. The triage helper’s stale threshold is an attention marker, not a rejection or closure rule.
+
+## Decisions supported by concrete examples
+
+- **Test adjacent parser semantics, not just the reported string.** [Streamdown #786](https://github.com/vercel/streamdown/pull/786) received findings about an exclamation mark changing a link into an image and path/domain labels losing destinations. Author replies and subsequent automated resolution records identify commit `1550965`. Add behavioral cases for escaping and link classification rather than treating a bot’s initial pass as proof.
+- **Preserve the upstream contract while fixing an execution path.** [Zana #725](https://github.com/salesforce/zana/pull/725) contains a review warning that hardcoding the `latest` package tag loses a detected `stable` update channel. Test channel/platform precedence and real consumer wiring; a review warning is evidence to investigate, not proof of an unresolved current defect.
+- **Bounded evidence can make a change reviewable.** The approval on [PQC migration skill #24](https://github.com/sujalmallick/pqc-migration-skill/pull/24) explicitly cites positive/negative synthetic fixtures, bounded matching and CI checks. This supports supplying those relevant checks; it does not establish a universal recipe or guaranteed acceptance.
+- **Verify the destination, not merely URL liveness.** After [Apple password resources #1784](https://github.com/apple/password-manager-resources/pull/1784) merged, a maintainer identified an incorrect password-change URL and specified direct form → settings with change action → login only as last resort. A reachable login page is insufficient. Exercise logged-out redirects and the authenticated destination when access permits; label inaccessible account testing unverified.
+- **Assignment and original credit still matter when a fix merges.** The maintainer’s post-merge comment on [CUDA Python #3241](https://github.com/NVIDIA/cuda-python/pull/3241) asks contributors to wait for assignment and records another contributor’s original proposal/co-author credit. Check claims before coding and preserve provenance; acceptance does not excuse duplicate effort.
+- **Test security effects, not just removal from a screen.** The post-merge feedback on [GAIA #9560](https://github.com/amd/gaia/pull/9560) explicitly says removing an approved attachment now revokes it. Include previously authorized state in the regression matrix when a UI operation promises revocation.
+- **Acceptance and later correctness are separate.** [Docs search #35](https://github.com/metraflaxtech-png/mcp-server-docs-search/pull/35) merged; later work [#41](https://github.com/metraflaxtech-png/mcp-server-docs-search/pull/41) addresses quoted-fence and list parsing. Retain the original merge and separately verify the follow-up state before saying the behavior is repaired.
+
+## Apply without expanding the task
+
+Prefer current maintainer requests, reproducible behavior and a supported validation environment. Familiar repositories may reduce setup work, but neither a high historical count nor a short merge time overrides the user’s current allowlist, a pause, competing claims, project limits or AI policy. Historical read-only analysis of a paused project does not authorize new work there.
+
+For live search statistics:
 
 ```bash
 python3 <skill-root>/scripts/merge_stats.py --author LOGIN [--exclude-owner OWNER ...] [--json]
 ```
 
-## 1. Merges come quickly or not at all
-
-- The median time from opening to merge was 2.5 days.
-- 34 PRs merged within a day, 74 within a week, and all 105 within 26 days.
-- When this was measured, 64 of 108 open PRs were older than the slowest merge.
-
-What to do: a PR with no maintainer activity after about four weeks is unlikely to merge as it stands. Don't respond with pings or merges from `main` (see `noise_check.py`). Choose one of these:
-
-- If you have new information, post a single update that contains it.
-- If the project says how to escalate, follow that.
-- Otherwise, spend your time on a repository that is responding.
-
-`open_pr_triage.py` marks PRs stale after 30 days by default for this reason.
-
-## 2. Depth beats breadth
-
-- 33 of the 47 repositories have exactly one merge.
-- The 10 repositories with three or more merges account for 64 of the 105.
-
-What to do: once a repository has merged your work, its maintainers know your style and you know theirs. Look for the next issue there before opening a first PR somewhere new.
-
-## 3. Short threads go with fast merges
-
-- PRs with 0–2 conversation comments merged in a median of 2.2 days (68 PRs).
-- PRs with 3 or more comments took a median of 6.6 days (37 PRs).
-
-Long threads usually mean more review rounds, so this is correlation. Still, it supports two habits:
-
-- Settle the scope before you open the PR: link the issue, show the reproduction, and say what is out of scope.
-- Answer a review in one consolidated update rather than a comment per point.
-
-## 4. Issue links and test notes are expected, not an advantage
-
-- 87 PRs link an issue and 78 describe how the change was tested. Both counts come from a heuristic match on the PR description.
-- The PRs that left these out merged no slower.
-
-What to do: treat them as the minimum. They don't make up for a change that is too large or a scope the maintainer didn't agree to.
-
-## 5. Follow the repository's conventions, not a universal one
-
-Conventional-commit titles (`fix(scope): ...`) merged more slowly than other titles (median 4.1 days against 1.3). The difference tracks which repositories use them, not the title style itself. Copy the title and description format of recently merged PRs in the same repository.
-
-## What this does not measure
-
-- Review rounds, requested changes and CI reruns. The sample came from GitHub search, which doesn't include them. For a single PR, use `collect_pr_evidence.py`.
-- PRs that were closed without merging. Many were closed by the author within a day, for example as duplicates or to retarget a branch, so they say little about how maintainers respond.
-- Anything outside these 47 repositories. Read each project's contributing guide and recent merged PRs before applying these patterns to it.
+For a full retrospective, use the [coverage and refresh method](maintenance.md): reconcile immutable identities with the declared inventory, check scope from the actual base repository, paginate each evidence stream, and report missing patches/sections. Search statistics alone do not inspect diffs, logs or post-merge feedback. Keep descriptive counts, review findings, hypotheses and experiments separate.
