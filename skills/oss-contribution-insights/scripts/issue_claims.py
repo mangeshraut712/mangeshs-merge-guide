@@ -3,6 +3,7 @@
 import argparse
 import re
 import sys
+from urllib.parse import quote
 
 from collect_pr_evidence import CollectionError, api
 
@@ -19,7 +20,31 @@ OFFER = re.compile(
     r"|let me (?:take|work on))",
     re.I,
 )
+PATCH_BRANCH = re.compile(r"\b(?:fix|patch|implementation)(?:\s+(?:is|available))?\s+(?:on|in)\s+(?:a|my|the)\s+branch\b", re.I)
+PATCH_REPORT = re.compile(
+    r"\bi(?:['\u2019]ve| have)?\s+(?:prepared|put together)\s+(?:a|the)\s+(?:fix|patch|implementation)\b", re.I
+)
+BRANCH_LINK = re.compile(r"https://github\.com/[\w.-]+/[\w.-]+/(?:compare|tree)/[^\s<>()`]+", re.I)
+SHORTHAND_BRANCH = re.compile(
+    r"\bbranch(?:\s+and\s+tests)?(?:\s+(?:is|are)\s+ready\s+at)?\s*:?\s*`?"
+    r"([\w.-]+/[\w.-]+):([^\s`]+)", re.I
+)
 TRIAGE = re.compile(r"triage|needs[- ]?(?:info|discussion|design|decision)|blocked|wontfix|duplicate", re.I)
+
+
+def _candidate_patch_url(body):
+    """A reported branch patch is a soft claim, not proof the patch works."""
+    body = body or ""
+    if not (PATCH_BRANCH.search(body) or PATCH_REPORT.search(body)):
+        return None
+    link = BRANCH_LINK.search(body)
+    if link:
+        return link.group(0)
+    shorthand = SHORTHAND_BRANCH.search(body)
+    if shorthand:
+        ref = quote(shorthand.group(2).rstrip("."), safe="/")
+        return f"https://github.com/{shorthand.group(1)}/tree/{ref}"
+    return None
 
 
 def _is_bot(account):
@@ -80,7 +105,8 @@ def assess(issue, comments, prs, me, sidebar_links=0):
     humans = [c for c in comments if not _is_bot(c.get("user"))]
     offers = []
     reporter = (issue.get("user") or {}).get("login")
-    if not _is_bot(issue.get("user")) and not _same(reporter, me) and OFFER.search(issue.get("body") or ""):
+    patch_url = _candidate_patch_url(issue.get("body"))
+    if not _is_bot(issue.get("user")) and not _same(reporter, me) and (OFFER.search(issue.get("body") or "") or patch_url):
         # REST's updated_at includes comment activity, not just body edits. Do not
         # infer the date of this offer or whether any comment was a later reply.
         maintainer_comments = any(
@@ -88,15 +114,22 @@ def assess(issue, comments, prs, me, sidebar_links=0):
             and not _same((c.get("user") or {}).get("login"), me)
             and c.get("author_association") in MAINTAINERS for c in humans
         )
-        offers.append({"login": reporter, "at": None, "source": "issue_body",
-                       "maintainer_replied": False, "maintainer_comments_present": maintainer_comments})
+        entry = {"login": reporter, "at": None, "source": "issue_body",
+                 "maintainer_replied": False, "maintainer_comments_present": maintainer_comments}
+        if patch_url:
+            entry.update(kind="candidate_patch", url=patch_url)
+        offers.append(entry)
     for i, c in enumerate(humans):
         login = (c.get("user") or {}).get("login")
-        if _same(login, me) or not OFFER.search(c.get("body") or ""):
+        patch_url = _candidate_patch_url(c.get("body"))
+        if _same(login, me) or not (OFFER.search(c.get("body") or "") or patch_url):
             continue
         replied = any(not _same((later.get("user") or {}).get("login"), login) and not _same((later.get("user") or {}).get("login"), me)
                       and later.get("author_association") in MAINTAINERS for later in humans[i + 1:])
-        offers.append({"login": login, "at": c.get("created_at"), "maintainer_replied": replied})
+        entry = {"login": login, "at": c.get("created_at"), "maintainer_replied": replied}
+        if patch_url:
+            entry.update(kind="candidate_patch", url=patch_url)
+        offers.append(entry)
 
     verdict = "taken" if assignees or open_prs else "ask_first" if offers or mentions or sidebar_links else "clear"
     return {"verdict": verdict, "assignees": assignees, "open_prs": open_prs, "mentions": mentions, "offers": offers,
@@ -116,6 +149,17 @@ def render(repo, number, result):
     if result.get("sidebar_links"):
         lines.append("  A PR is linked from the issue's Development sidebar; open the issue to see which one.")
     for offer in result["offers"]:
+        if offer.get("kind") == "candidate_patch":
+            if offer.get("source") == "issue_body":
+                location = " in the issue description"
+                reply = ("maintainer comments are present; read whether they address the patch"
+                         if offer["maintainer_comments_present"] else "no maintainer comment found")
+            else:
+                location = f" on {offer['at'][:10]}" if offer.get("at") else " in a comment"
+                reply = ("a maintainer commented later; read whether it addresses the patch"
+                         if offer["maintainer_replied"] else "no maintainer comment since")
+            lines.append(f"  {offer['login'] or 'An unknown account'} reported a candidate patch{location}: {offer['url']} ({reply}).")
+            continue
         if offer.get("source") == "issue_body":
             reply = ("maintainer comments are present; read whether they address the offer"
                      if offer["maintainer_comments_present"] else "no maintainer comment found")
@@ -127,9 +171,9 @@ def render(repo, number, result):
     if result["verdict"] == "taken":
         lines.append("  Someone else has this. Offer to help or review instead of opening a competing PR.")
     elif result["verdict"] == "ask_first":
-        lines.append("  Read the offer and any reply. If it is still open, ask the person or the maintainers before starting.")
+        lines.append("  Read the offer or candidate patch and any reply. Ask the person or maintainers whether the work is still available before starting.")
     elif result["verdict"] == "clear":
-        lines.append("  No competing assignment, linked PR or recognized offer was found. Read the issue and discussion before starting.")
+        lines.append("  No competing assignment, linked PR, recognized offer or candidate patch was found. Read the issue and discussion before starting.")
     return "\n".join(lines)
 
 

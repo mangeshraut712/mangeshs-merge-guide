@@ -22,6 +22,12 @@ For example, a busy project’s labelled installer bug already has a patch under
 4. Follow the project's environment instructions. Explain fork (your copy), branch (isolated changes), commit (saved revision), and PR (request to incorporate changes) as needed. Preserve uncommitted user work; do not prescribe destructive resets.
 5. Run the smallest baseline reproduction before changing code. Save the exact command, environment, revision and observed result. Distinguish environment failures from product defects.
 
+## Check for an existing fix
+
+Search repository PRs by the affected behavior, symbols and file paths as well as the issue number. Include older open PRs and differently titled patches; inspect matching diffs and tests. Check relevant authorized prior contribution or review receipts before treating the work as new. An unassigned issue with no offers or linked PRs can still describe behavior already fixed by another open patch.
+
+If an existing PR covers the same core behavior, continue the existing contribution or evaluate it rather than opening another implementation of the same fix. Review or communicate only within existing authorization, and post substantive feedback only when new evidence adds to the discussion. Read your prior review and the current head first so you do not repeat an already documented finding. If a separate observable failure remains outside the existing patch's scope, describe that difference and check the project's ownership and scope expectations before starting distinct work; an alternate implementation alone does not establish a separate contribution.
+
 ## Issue triage and proposals
 
 Read the entire changed discussion and linked evidence before interpreting a maintainer request. Separate expected behavior, observed behavior and hypothesis. A useful issue draft contains version/platform, minimal reproducer, expected/actual result, relevant sanitized output and duplicate search. Do not publish security-sensitive reports through a normal public issue; follow SECURITY.md and disclosure policy.
