@@ -7,11 +7,11 @@ The installer copies the bundled skill to an explicit agent destination. It does
 Use the pinned npm commands to install the version with the project-comparison exercise.
 
 ```sh
-npx @mangeshraut712/merge-guide@0.1.8 install --target codex --dry-run
-npx @mangeshraut712/merge-guide@0.1.8 install --target codex
+npx @mangeshraut712/merge-guide@0.1.9 install --target codex --dry-run
+npx @mangeshraut712/merge-guide@0.1.9 install --target codex
 ```
 
-Use `--target claude` or `--target cursor` for those tools. To pin the exact release, use `npx @mangeshraut712/merge-guide@0.1.8`. See [validation results](results.md) for the distinction between installer checks, runtime discovery, and native task execution.
+Use `--target claude` or `--target cursor` for those tools. To pin the exact release, use `npx @mangeshraut712/merge-guide@0.1.9`. See [validation results](results.md) for the distinction between installer checks, runtime discovery, and native task execution.
 
 After reviewing/downloading this repository, from its root:
 
@@ -24,8 +24,8 @@ To test the real npm packaging locally (no registry publication):
 
 ```sh
 npm pack
-npx --package ./mangeshraut712-merge-guide-0.1.8.tgz merge-guide install --target codex --dry-run
-npx --package ./mangeshraut712-merge-guide-0.1.8.tgz merge-guide install --target codex
+npx --package ./mangeshraut712-merge-guide-0.1.9.tgz merge-guide install --target codex --dry-run
+npx --package ./mangeshraut712-merge-guide-0.1.9.tgz merge-guide install --target codex
 ```
 
 These commands use Node/npm, not POSIX-specific copy syntax; npm may ask for execution consent. Node 20+ and npm are prerequisites. A package name alone is not ownership proof; verify the npm owner and linked source repository.

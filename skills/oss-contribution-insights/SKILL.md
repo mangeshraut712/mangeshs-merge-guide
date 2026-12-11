@@ -24,7 +24,15 @@ Match the person you are helping; the evidence standard stays the same for every
 - **Returning contributor with open PRs:** start with `open_pr_triage.py` before looking for new work. Prioritize author-actionable feedback and failures before opening more; a PR awaiting someone else does not require closure or block other authorized work.
 - **Experienced contributor or maintainer:** skip the explanations. Lead with the head SHA, check results, open blockers and who acts next.
 
-If you can't tell which applies, ask one short question.
+When experience is unclear, start with the next concrete decision. Ask only if missing context changes what can safely proceed.
+
+## Carry an organization contribution through review
+
+- **Before coding**, check recent accepted changes to the same component and any maintainer follow-up on earlier work here. Identify who owns each required file. If maintainers reserve a workflow or release step, prepare the exact companion change and expected check for their handoff. Recheck assignments and overlapping work even after an invitation.
+- **Before submission**, pair the reproducer with a realistic competing case. What must still work when the new input shares a limit, name or output format? Exercise the consumer, inspect the actual artifact or state, and record what was preserved. See [examples from review](references/lessons-from-merges.md#decisions-supported-by-concrete-examples).
+- **After a push**, compare the current base and head with the tested pair. For missing CI, check conflicts, workflow eligibility and run approval before asking for a rerun. If the base moved, verify integration where relevant. Preserve both sides' tests through authorized conflict repairs. Refresh only for a demonstrated need or project requirement.
+- **At review**, inspect explicit requests, inline conversations, check results and branch rules separately. The triage helper flags `inspect_gates` and samples the first 50 threads. When partial, page the remainder before reporting totals. Without `gh`, use connected PR and review tools and report any unavailable rules. A blocked status alone cannot identify its cause. Count outdated unresolved threads separately. Confirm whether resolution is required, who may resolve, and whether each concern is addressed on this head. Only resolve within authorization.
+- **At handoff**, tie each request to a file or commit and a check. Name the remaining actor and trigger for resuming. If only maintainer action remains, wait for an actual review or state change within the requested monitoring scope. When merged, verify the destination and flag any maintainer-owned follow-up separately.
 
 End each session with: target and head → completed change → exact test results → open feedback or blocker → next action and owner. Do not substitute a score or merge count for this deliverable.
 

@@ -22,7 +22,8 @@ query($q: String!, $after: String) {
         url number title isDraft createdAt updatedAt baseRefName headRefOid isCrossRepository
         repository { nameWithOwner }
         author { login }
-        reviewDecision mergeable
+        reviewDecision mergeable mergeStateStatus
+        reviewThreads(first: 50) { pageInfo { hasNextPage } nodes { isResolved isOutdated } }
         latestOpinionatedReviews(first: 50) { nodes { state submittedAt author { login __typename } } }
         commits(last: 1) { nodes { commit { committedDate statusCheckRollup { state
           contexts(first: 50) { nodes { __typename
@@ -42,7 +43,8 @@ BUCKETS = {
     "resolve_conflict": "Merge conflict: you need to act",
     "address_review": "Changes requested and not yet answered: you need to act",
     "checks_failing": "Checks failing: check whether the failure is yours",
-    "approved": "Approved, waiting for a maintainer to merge",
+    "inspect_gates": "Inspect review threads and merge rules before deciding who acts",
+    "approved": "Approved, verify remaining merge requirements",
     "awaiting_rereview": "Review answered, waiting for re-review",
     "awaiting_review": "Waiting for a first review",
     "draft": "Drafts",
@@ -97,6 +99,8 @@ def _time(value):
 
 
 def normalize(n):
+    threads = n.get("reviewThreads") or {}
+    unresolved = [t for t in threads.get("nodes", []) if t and t["isResolved"] is False]
     commit = ((n.get("commits") or {}).get("nodes") or [{}])[-1].get("commit") or {}
     rollup = commit.get("statusCheckRollup")
     contexts = ((rollup or {}).get("contexts") or {}).get("nodes") or []
@@ -133,6 +137,10 @@ def normalize(n):
         "draft": bool(n.get("isDraft")),
         "review_decision": decision,
         "mergeable": n.get("mergeable"),
+        "merge_state": n.get("mergeStateStatus"),
+        "open_threads": len(unresolved) if threads else None,
+        "outdated_open_threads": sum(t["isOutdated"] for t in unresolved) if threads else None,
+        "threads_partial": threads.get("pageInfo", {}).get("hasNextPage", False),
         "head_sha": n.get("headRefOid"),
         "cross_repository": bool(n.get("isCrossRepository")),
         "has_check_contexts": bool(contexts),
@@ -165,6 +173,8 @@ def classify(pr, now, stale_days):
         bucket = "address_review"
     elif pr["failing_checks"] or pr["checks_state"] in FAILED:
         bucket = "checks_failing"
+    elif pr["merge_state"] == "BLOCKED" or pr["open_threads"] or pr["threads_partial"]:
+        bucket = "inspect_gates"
     elif pr["review_decision"] == "CHANGES_REQUESTED":
         bucket = "awaiting_rereview"
     elif pr["review_decision"] == "APPROVED":
@@ -235,7 +245,10 @@ def build_report(nodes, now, stale_days):
         verdict = classify(pr, now, stale_days)
         rows.append({"repository": pr["repository"], "number": pr["number"], "title": pr["title"], "url": pr["url"],
                      "updated_at": pr["updated_at"].isoformat() if pr["updated_at"] else None,
-                     "head_sha": pr["head_sha"], "hosted_ci": ci, **verdict})
+                     "head_sha": pr["head_sha"], "hosted_ci": ci, **verdict,
+                     "merge_state": pr["merge_state"], "open_threads": pr["open_threads"],
+                     "outdated_open_threads": pr["outdated_open_threads"],
+                     "threads_partial": pr["threads_partial"]})
     counts = {key: sum(r["bucket"] == key for r in rows) for key in BUCKETS}
     return {"schema_version": 1, "generated_at": now, "stale_days": stale_days, "counts": counts, "pull_requests": rows}
 
@@ -249,6 +262,11 @@ def render(report):
         lines += ["", f"{label} ({len(rows)})"]
         for r in sorted(rows, key=lambda r: r["updated_at"] or ""):
             extra = f" [failing: {', '.join(r['failing_checks'])}]" if r["failing_checks"] else ""
+            if r.get("merge_state"):
+                extra += f" [merge: {r['merge_state']}]"
+            if r.get("open_threads") or r.get("threads_partial"):
+                coverage = ", partial" if r["threads_partial"] else ""
+                extra += f" [open threads: {r['open_threads']}, {r['outdated_open_threads']} outdated{coverage}]"
             stale = " [stale]" if r["stale"] else ""
             noise = f" [noise: {'; '.join(r['noise'])}]" if r["noise"] else ""
             ci = {
