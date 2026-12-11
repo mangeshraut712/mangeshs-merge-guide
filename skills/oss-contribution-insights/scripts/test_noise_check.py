@@ -61,6 +61,22 @@ class MergeCommitTests(unittest.TestCase):
         result = noise.assess(snapshot(commits=[commit(s, parents=2) for s in subjects]))
         self.assertEqual(result["base_merges"], 3)
 
+    def test_unquoted_subjects_need_merge_syntax_not_just_a_matching_word(self):
+        result = noise.assess(snapshot(commits=[
+            commit("Merge main documentation updates"),
+            commit("Merge origin/main examples into the README"),
+        ]))
+        self.assertEqual(result["base_merges"], 0)
+        self.assertNotIn("base_merges", result["flags"])
+
+    def test_unquoted_bare_and_into_subjects_remain_supported(self):
+        result = noise.assess(snapshot(commits=[
+            commit("Merge main", parents=2),
+            commit("Merge fork/main into feature", parents=2),
+        ]))
+        self.assertEqual(result["base_merges"], 2)
+        self.assertIn("base_merges", result["flags"])
+
     def test_merging_a_feature_branch_is_not_a_base_merge(self):
         result = noise.assess(snapshot(commits=[commit("Merge branch 'helper' into fix", parents=2)] * 3))
         self.assertEqual(result["base_merges"], 0)
