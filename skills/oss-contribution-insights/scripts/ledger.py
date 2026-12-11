@@ -35,6 +35,10 @@ def validate(data):
             raise LedgerError(f"Record {index} has an unknown lifecycle; reconcile schema before counting")
         if not isinstance(row.get("disposition"), str) or not row["disposition"]:
             raise LedgerError(f"Record {index} lacks a disposition")
+        for field in ("discussion_coverage", "disposition_confidence"):
+            label = row.get(field)
+            if label is not None and not isinstance(label, str):
+                raise LedgerError(f"Record {index} has an invalid {field}; expected a string or null")
         native = row["github_lifecycle"] == "github_merged"
         if native != (row["disposition"] == "github_merged"):
             raise LedgerError(f"Record {index} has inconsistent native merge lifecycle/disposition")
@@ -62,8 +66,8 @@ def summary(data):
         "owner_namespaces": len({row["repository"].split("/")[0].casefold() for row in rows}),
         "github_lifecycle": dict(sorted(lifecycle.items())),
         "dispositions": dict(sorted(dispositions.items())),
-        "discussion_coverage": dict(sorted(Counter(row.get("discussion_coverage", "unknown") for row in rows).items())),
-        "disposition_confidence": dict(sorted(Counter(row.get("disposition_confidence", "unknown") for row in rows).items())),
+        "discussion_coverage": dict(sorted(Counter(row.get("discussion_coverage") or "unknown" for row in rows).items())),
+        "disposition_confidence": dict(sorted(Counter(row.get("disposition_confidence") or "unknown" for row in rows).items())),
         "native_or_full_landed_pr_records": lifecycle["github_merged"] + dispositions["verified_full_landed_elsewhere"],
         "partial_credit_pr_records": dispositions["verified_partial_landed_elsewhere"],
         "caution": "Recorded claims, not independent verification. PR records are not unique fixes. Scope excludes any uncollected contribution types; no causal or acceptance-rate claim.",
