@@ -173,10 +173,12 @@ def classify(pr, now, stale_days):
         bucket = "address_review"
     elif pr["failing_checks"] or pr["checks_state"] in FAILED:
         bucket = "checks_failing"
-    elif pr["merge_state"] == "BLOCKED" or pr["open_threads"] or pr["threads_partial"]:
+    elif pr["open_threads"] or pr["threads_partial"]:
         bucket = "inspect_gates"
     elif pr["review_decision"] == "CHANGES_REQUESTED":
         bucket = "awaiting_rereview"
+    elif pr["merge_state"] == "BLOCKED" and pr["review_decision"] != "REVIEW_REQUIRED":
+        bucket = "inspect_gates"
     elif pr["review_decision"] == "APPROVED":
         bucket = "approved"
     else:
