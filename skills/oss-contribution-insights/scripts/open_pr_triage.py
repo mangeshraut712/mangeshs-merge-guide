@@ -175,6 +175,8 @@ def classify(pr, now, stale_days):
         bucket = "checks_failing"
     elif pr["open_threads"] or pr["threads_partial"]:
         bucket = "inspect_gates"
+    elif pr["merge_state"] == "BLOCKED" and pr["open_threads"] is None:
+        bucket = "inspect_gates"
     elif pr["review_decision"] == "CHANGES_REQUESTED":
         bucket = "awaiting_rereview"
     elif pr["merge_state"] == "BLOCKED" and pr["review_decision"] != "REVIEW_REQUIRED":
