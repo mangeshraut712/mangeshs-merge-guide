@@ -29,6 +29,7 @@ def node(**overrides):
         "author": {"login": "me"},
         "reviewDecision": "REVIEW_REQUIRED",
         "mergeable": "MERGEABLE",
+        "reviewThreads": {"nodes": [], "pageInfo": {"hasNextPage": False}},
         "latestOpinionatedReviews": {"nodes": []},
         "commits": {"nodes": [{"commit": {"committedDate": "2026-11-20T00:00:00Z", "statusCheckRollup": {
             "state": "SUCCESS", "contexts": {"nodes": [{"__typename": "CheckRun", "name": "unit", "conclusion": "SUCCESS", "status": "COMPLETED"}]}}}}]},
@@ -43,6 +44,20 @@ def bucket(**overrides):
 
 
 class ClassifyTests(unittest.TestCase):
+    def test_unavailable_threads_are_distinct_from_an_empty_page(self):
+        self.assertEqual(bucket(mergeStateStatus="BLOCKED", reviewThreads=None), "inspect_gates")
+        self.assertIsNone(triage.normalize(node(reviewThreads=None))["open_threads"])
+        self.assertEqual(triage.normalize(node(reviewThreads={"nodes": []}))["open_threads"], 0)
+
+    def test_blocked_with_no_discussion_preserves_known_review_wait(self):
+        self.assertEqual(bucket(mergeStateStatus="BLOCKED", reviewDecision="REVIEW_REQUIRED"),
+                         "awaiting_review")
+        reviews = {"nodes": [{"state": "CHANGES_REQUESTED", "submittedAt": "2026-11-10T00:00:00Z"}]}
+        self.assertEqual(bucket(mergeStateStatus="BLOCKED", reviewDecision="CHANGES_REQUESTED",
+                                latestOpinionatedReviews=reviews), "awaiting_rereview")
+        for decision in (None, "APPROVED"):
+            self.assertEqual(bucket(mergeStateStatus="BLOCKED", reviewDecision=decision), "inspect_gates")
+
     def test_green_but_blocked_with_outdated_discussion(self):
         threads = {"nodes": [{"isResolved": False, "isOutdated": True},
                              {"isResolved": True, "isOutdated": False},
