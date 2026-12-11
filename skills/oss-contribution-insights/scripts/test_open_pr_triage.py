@@ -43,6 +43,31 @@ def bucket(**overrides):
 
 
 class ClassifyTests(unittest.TestCase):
+    def test_green_but_blocked_with_outdated_discussion(self):
+        threads = {"nodes": [{"isResolved": False, "isOutdated": True},
+                             {"isResolved": True, "isOutdated": False},
+                             {"isResolved": False, "isOutdated": False}],
+                   "pageInfo": {"hasNextPage": False}}
+        report = triage.build_report([node(mergeStateStatus="BLOCKED", reviewDecision="APPROVED",
+                                           reviewThreads=threads)], NOW, 30)
+        row = report["pull_requests"][0]
+        self.assertEqual(row["bucket"], "inspect_gates")
+        self.assertEqual(row["open_threads"], 2)
+        self.assertEqual(row["outdated_open_threads"], 1)
+        self.assertIn("BLOCKED", triage.render(report))
+
+    def test_partial_threads_require_inspection(self):
+        threads = {"nodes": [], "pageInfo": {"hasNextPage": True}}
+        report = triage.build_report([node(reviewThreads=threads)], NOW, 30)
+        self.assertEqual(report["counts"]["inspect_gates"], 1)
+        self.assertIn("partial", triage.render(report))
+
+    def test_thread_is_a_signal_even_without_branch_protection(self):
+        threads = {"nodes": [{"isResolved": False, "isOutdated": False}],
+                   "pageInfo": {"hasNextPage": False}}
+        self.assertEqual(bucket(mergeStateStatus="CLEAN", reviewThreads=threads), "inspect_gates")
+        self.assertEqual(bucket(mergeable="CONFLICTING", reviewThreads=threads), "resolve_conflict")
+
     def test_unreviewed_green_pr_waits_for_review(self):
         self.assertEqual(bucket(), "awaiting_review")
 
@@ -256,7 +281,7 @@ class CliTests(unittest.TestCase):
     def test_prints_report_grouped_by_next_owner(self):
         code, out = self.run_cli(["--author", "me", "--now", NOW], [node(), node(number=8, reviewDecision="APPROVED")])
         self.assertEqual(code, 0)
-        self.assertIn("Approved, waiting for a maintainer to merge (1)", out)
+        self.assertIn("Approved, verify remaining merge requirements (1)", out)
         self.assertIn("Waiting for a first review (1)", out)
         self.assertLess(out.index("Approved"), out.index("Waiting for a first review"))
 
