@@ -1,27 +1,34 @@
 # Mangesh’s Merge Guide
 
-A practical skill for tackling useful open-source issues and taking a fix through reproduction, implementation, testing, PR review and maintainer follow-through. It is for doing contribution work, not generating an analytics report.
-
-The repository is `mangeshs-merge-guide`. The installed skill folder and invocation retain `oss-contribution-insights` for compatibility; the npm package is separately named `@mangeshraut712/merge-guide`. The workflow learns from accepted work, setbacks and corrections, but does not claim to guarantee acceptance.
+Merge Guide helps open-source contributors reproduce a bug, test a fix and decide what to do after opening a pull request. The installer supports Codex, Claude Code and Cursor.
 
 [![Release checks](https://github.com/mangeshraut712/mangeshs-merge-guide/actions/workflows/ci.yml/badge.svg)](https://github.com/mangeshraut712/mangeshs-merge-guide/actions)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![npm downloads per week](https://img.shields.io/npm/dw/@mangeshraut712/merge-guide)](https://www.npmjs.com/package/@mangeshraut712/merge-guide)
 
-**1,034 npm downloads** from launch on November 12 through November 22, 2026. [Verify on npm](https://api.npmjs.org/downloads/point/2026-11-12:2026-11-22/@mangeshraut712/merge-guide).
+[Install the skill](#terminal-installer) · [Try a first contribution](docs/walkthrough.md) · [Review an existing PR](docs/examples.md) · [See the evidence](#project-status-and-adoption)
 
-If Merge Guide helped you prepare or improve a pull request, [star the repository](https://github.com/mangeshraut712/mangeshs-merge-guide) or [support development on GitHub Sponsors](https://github.com/sponsors/mangeshraut712).
+## When checks pass but a PR is still blocked
 
-## November 2026 status
+Should you ask for another review, answer a comment or check a branch rule? The optional [PR triage helper](#optional-evidence-helpers) distinguishes cases like these.
 
-This source targets version 0.1.9. Check the latest published release with `npm view @mangeshraut712/merge-guide version`. See [source installation](#quick-start-from-source) and [release evidence and limits](docs/results.md).
+| What GitHub reports | Helper result | Next step |
+| --- | --- | --- |
+| A required review is pending and there are no open threads | `awaiting_review` | Wait for the reviewer. |
+| A reviewer requested changes, you pushed a fix and no threads remain open | `awaiting_rereview` | Check that the fix answers the request before asking for another look. |
+| The PR is approved but blocked, and the thread list is incomplete | `inspect_gates` | Read the remaining discussions and check the branch rules before suggesting a merge. |
 
-## Start here
+[See the regression tests](skills/oss-contribution-insights/scripts/test_open_pr_triage.py#L47-L105) or [work through a review](skills/oss-contribution-insights/references/contributor-playbook.md).
 
-- **First contribution:** follow the [beginner walkthrough](docs/walkthrough.md) from install to a weekly PR check, or [installation below](#terminal-installer) and the [beginner worked example](docs/examples.md).
-- **Existing PR or expert workflow:** use the [review and native-library examples](docs/examples.md) and the [contributor playbook](skills/oss-contribution-insights/references/contributor-playbook.md).
-- **What is proven:** read [validation results and limits](docs/results.md) and [three evidence-backed accepted contributions](docs/case-studies.md).
-- **Need help or want to improve it:** [troubleshooting](docs/troubleshooting.md), [contributing](CONTRIBUTING.md), [security reporting](SECURITY.md), and [maintenance](docs/maintenance.md).
+## Project status and adoption
+
+[Mangesh Raut](https://github.com/mangeshraut712) is the primary maintainer. By December 12, 2026, he had published [nine GitHub releases](https://github.com/mangeshraut712/mangeshs-merge-guide/releases).
+
+- **[Version 0.1.9](https://github.com/mangeshraut712/mangeshs-merge-guide/releases/tag/v0.1.9)** added [blocked PR and thread checks](https://github.com/mangeshraut712/mangeshs-merge-guide/pull/28) and [preserved pending review states](https://github.com/mangeshraut712/mangeshs-merge-guide/pull/29). [All 12 checks passed](https://github.com/mangeshraut712/mangeshs-merge-guide/actions/runs/48879327624) before [publication to npm](https://github.com/mangeshraut712/mangeshs-merge-guide/actions/runs/48881159622).
+- **[2,012 npm downloads](https://api.npmjs.org/downloads/point/2026-11-13:2026-12-12/@mangeshraut712/merge-guide)** from November 13 through December 12, 2026. Of these, 1,425 fell on the six days when new versions shipped. Repeat and automated downloads can occur on any day, so the total cannot tell us how many people use the skill. [Snapshot](docs/adoption.json) · [How to verify the count](docs/analytics.md)
+- **[Three upstream case studies](docs/case-studies.md)** show how the maintainer tested fixes for a CLI, a Python warning and keyboard navigation. These examples document his own contributions. Adoption by those projects remains unverified.
+
+[Release validation](docs/results.md) · [Troubleshooting](docs/troubleshooting.md) · [Contributing](CONTRIBUTING.md) · [Security reporting](SECURITY.md) · [Maintenance](docs/maintenance.md)
 
 ## Workflow at a glance
 
@@ -64,7 +71,7 @@ On earlier versions, add the marketplace first with `/plugin marketplace add man
 
 ## Terminal installer
 
-The commands below install the contributor playbook with the project-comparison exercise. The installer has passed native Linux, macOS and Windows checks. The [source installer](#quick-start-from-source) remains available.
+The npm package is `@mangeshraut712/merge-guide`. The installed skill keeps its original name, `oss-contribution-insights`, for compatibility. You can also [install from source](#quick-start-from-source).
 
 Use Node.js 22, 24 or 26 (the current CI matrix) and npm:
 
@@ -174,24 +181,14 @@ Permissions remain separate: using the skill does not authorize external message
 
 [WhoBurnedMore](https://github.com/arhxam/whoburnedmore) is a reference for inspectable open-source tooling and clear privacy documentation, not a dependency or a token-usage goal. No code is copied from it, and this guide does not upload usage data or start background sync.
 
+If the guide helped you handle a PR, [share a workflow improvement](https://github.com/mangeshraut712/mangeshs-merge-guide/issues/new?template=workflow_improvement.md) with a public example or [support development](https://github.com/sponsors/mangeshraut712).
+
 ## Provenance and development
 
-Adapted from the author's personal OSS Contribution Insights skill, with private research removed. This is an independent community project, not an official GitHub or OpenAI product. Codex Insights was a packaging example only, not the purpose or data source of this workflow.
+Mangesh adapted this independent community project from his personal OSS Contribution Insights skill and removed private research. GitHub and OpenAI do not maintain it. [Codex Insights](https://github.com/mangeshraut712/codex-insights) is a separate reporting tool that informed the packaging. See the [November 2026 research and validation guide](docs/november-2026-review.md) for earlier work.
 
 Changes should include relevant offline tests and sourced, scoped reasoning. Do not turn a single merge into a universal success rule. Never commit real account-wide evidence as a test fixture.
 
 ## License
 
 [MIT](LICENSE). The installable skill includes the same license notice. Contributions are welcome under the project’s existing terms.
-
-## Project status and adoption
-
-[Codex Insights](https://github.com/mangeshraut712/codex-insights) creates private Codex workflow reports and optional shareable aggregate profiles. These are separate skills with different installation routes.
-
-npm recorded **222 downloads** during November 16–22, 2026. Downloads include repeat installs and CI. [Weekly count](https://api.npmjs.org/downloads/point/2026-11-16:2026-11-22/@mangeshraut712/merge-guide) · [Adoption data](docs/adoption.json) · [Methodology](docs/analytics.md).
-
-Release 0.1.1 fixes managed upgrades after Python helpers generate bytecode. Source edits and added notes still block upgrades; the complete previous installation is retained as a backup.
-
-Release 0.1.2 also inspects Python cache directories for added notes and symlinks while preserving valid bytecode in upgrade backups.
-
-[November 2026 research, priorities and hands-on validation guide](docs/november-2026-review.md)

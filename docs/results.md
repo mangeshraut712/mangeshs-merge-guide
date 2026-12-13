@@ -1,5 +1,17 @@
 # Validation results and limits
 
+## December 11, 2026 · [Release 0.1.9](https://github.com/mangeshraut712/mangeshs-merge-guide/releases/tag/v0.1.9)
+
+An approved pull request can still be blocked. [PR #28](https://github.com/mangeshraut712/mangeshs-merge-guide/pull/28) surfaced unresolved discussions and incomplete thread data. [PR #29](https://github.com/mangeshraut712/mangeshs-merge-guide/pull/29) preserved the distinction between a required first review and a follow-up review when the thread list is complete and clear. The helper flags missing thread data on blocked PRs for inspection.
+
+| Check | Verified evidence |
+| --- | --- |
+| Source | [Release commit a3e6592](https://github.com/mangeshraut712/mangeshs-merge-guide/commit/a3e6592b72efb40509d7139df173b5ed35c85e59) includes [regression tests for these cases](https://github.com/mangeshraut712/mangeshs-merge-guide/blob/a3e6592b72efb40509d7139df173b5ed35c85e59/skills/oss-contribution-insights/scripts/test_open_pr_triage.py#L47-L105). |
+| Continuous integration | [All 12 jobs passed](https://github.com/mangeshraut712/mangeshs-merge-guide/actions/runs/48879327624). Nine covered Node 22, 24 and 26 on Linux, macOS and Windows. Two tested Python helpers on 3.10 and 3.13. One validated the plugin. |
+| Publication | The [publish workflow](https://github.com/mangeshraut712/mangeshs-merge-guide/actions/runs/48881159622) and the [npm provenance record](https://registry.npmjs.org/-/npm/v1/attestations/@mangeshraut712%2fmerge-guide@0.1.9) identify the same source commit. The [package archive](https://registry.npmjs.org/@mangeshraut712/merge-guide/-/merge-guide-0.1.9.tgz) matched both the registry integrity value and the SHA-512 digest in the provenance record. |
+
+All 40 offline tests in the published `test_open_pr_triage.py` module passed on a separate run using synthetic data. These checks cover the tested scenarios and package contents. They do not independently authenticate the signing chain or measure how often a real PR gets merged.
+
 ## November 28 release candidate 0.1.6
 
 On macOS with Node 26.13.1, 19 installer tests and 36 Python tests passed. Packed-package journeys passed with npm 11 and npm 12 for all three targets: dry run, project install, file integrity, managed upgrade, backup and local edit preservation. The npm 12 check initially failed because the harness expected an array from npm pack; it now accepts both report formats.
