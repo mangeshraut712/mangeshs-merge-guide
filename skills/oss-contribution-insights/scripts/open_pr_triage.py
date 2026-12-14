@@ -122,6 +122,11 @@ def normalize(n):
     # Human activity by anyone else: comments plus reviews. Author comments after the last of it went unanswered.
     replies = [_time(c["createdAt"]) for c in comments if (c.get("author") or {}).get("login") != author]
     every_review = reviews + ((n.get("allReviews") or {}).get("nodes") or [])
+    # Submitted author reviews can contain inline replies. Keep them separate
+    # from conversation comments so response activity does not inflate noise.
+    author_reviews = [_time(r["submittedAt"]) for r in every_review if r.get("submittedAt")
+                      and (r.get("author") or {}).get("login") == author
+                      and (r.get("author") or {}).get("__typename") != "Bot"]
     replies += [_time(r["submittedAt"]) for r in every_review if r.get("submittedAt")
                 and (r.get("author") or {}).get("login") != author and (r.get("author") or {}).get("__typename") != "Bot"]
     last_reply = max(replies) if replies else None
@@ -149,7 +154,7 @@ def normalize(n):
         "updated_at": _time(n.get("updatedAt")),
         "last_commit_at": _time(commit.get("committedDate")),
         "last_change_request_at": max(change_requests) if change_requests else None,
-        "last_author_comment_at": max(author_comments) if author_comments else None,
+        "last_author_comment_at": max(author_comments + author_reviews) if author_comments or author_reviews else None,
         "base": base,
         "base_merges": merges,
         "unanswered_comments": unanswered,

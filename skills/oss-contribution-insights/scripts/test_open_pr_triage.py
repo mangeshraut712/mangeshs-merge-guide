@@ -102,6 +102,27 @@ class ClassifyTests(unittest.TestCase):
         comments = {"nodes": [{"author": {"login": "me"}, "createdAt": "2026-11-26T00:00:00Z"}]}
         self.assertEqual(bucket(reviewDecision="CHANGES_REQUESTED", latestOpinionatedReviews=reviews, comments=comments), "awaiting_rereview")
 
+    def test_submitted_author_review_counts_as_a_response_after_the_request(self):
+        requested = {"nodes": [{"state": "CHANGES_REQUESTED", "submittedAt": "2026-11-25T00:00:00Z",
+                                "author": {"login": "maint", "__typename": "User"}}]}
+        cases = [("2026-11-24T00:00:00Z", "User", "address_review"),
+                 (None, "User", "address_review"),
+                 ("2026-11-26T00:00:00Z", "Bot", "address_review"),
+                 ("2026-11-26T00:00:00Z", "User", "awaiting_rereview")]
+        for submitted, kind, expected in cases:
+            with self.subTest(submitted=submitted, kind=kind):
+                reviews = {"nodes": [{"submittedAt": submitted, "author": {"login": "me", "__typename": kind}}]}
+                self.assertEqual(bucket(reviewDecision="CHANGES_REQUESTED", latestOpinionatedReviews=requested,
+                                        allReviews=reviews), expected)
+
+    def test_author_review_response_does_not_override_unresolved_threads(self):
+        requested = {"nodes": [{"state": "CHANGES_REQUESTED", "submittedAt": "2026-11-25T00:00:00Z",
+                                "author": {"login": "maint", "__typename": "User"}}]}
+        reviews = {"nodes": [{"submittedAt": "2026-11-26T00:00:00Z", "author": {"login": "me", "__typename": "User"}}]}
+        threads = {"nodes": [{"isResolved": False, "isOutdated": False}], "pageInfo": {"hasNextPage": False}}
+        self.assertEqual(bucket(reviewDecision="CHANGES_REQUESTED", latestOpinionatedReviews=requested,
+                                allReviews=reviews, reviewThreads=threads), "inspect_gates")
+
     def test_answered_change_request_with_failing_checks_needs_the_author(self):
         reviews = {"nodes": [{"state": "CHANGES_REQUESTED", "submittedAt": "2026-11-10T00:00:00Z", "author": {"login": "maint"}}]}
         rollup = {"state": "FAILURE", "contexts": {"nodes": [{"__typename": "CheckRun", "name": "unit", "conclusion": "FAILURE", "status": "COMPLETED"}]}}
@@ -151,6 +172,12 @@ class ClassifyTests(unittest.TestCase):
 class NoiseSignalTests(unittest.TestCase):
     def signals(self, **overrides):
         return triage.classify(triage.normalize(node(**overrides)), now=NOW, stale_days=30)["noise"]
+
+    def test_author_review_does_not_inflate_conversation_noise(self):
+        comments = {"nodes": [{"author": {"login": "me", "__typename": "User"}, "createdAt": t}
+                              for t in ("2026-11-02T00:00:00Z", "2026-11-03T00:00:00Z")]}
+        reviews = {"nodes": [{"submittedAt": "2026-11-04T00:00:00Z", "author": {"login": "me", "__typename": "User"}}]}
+        self.assertEqual(self.signals(comments=comments, allReviews=reviews), ["2 comments with no reply"])
 
     def test_repeated_base_merges_are_flagged(self):
         recent = {"nodes": [{"commit": {"messageHeadline": "Merge branch 'main' into fix"}}] * 3 + [{"commit": {"messageHeadline": "fix"}}]}
