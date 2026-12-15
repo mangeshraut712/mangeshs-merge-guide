@@ -28,7 +28,7 @@ def is_base_merge(entry, base):
     patterns = (
         rf"Merge branch '{name}'",
         rf"Merge remote-tracking branch '[^'/]+/{name}'",
-        rf"Merge (?:[^\s/]+/)?{name}(?: |$)",
+        rf"Merge (?:[^\s/]+/)?{name}(?: into .+)?$",
     )
     return any(re.match(p, message) for p in patterns)
 
