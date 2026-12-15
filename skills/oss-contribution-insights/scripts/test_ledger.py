@@ -6,6 +6,8 @@ import io
 import json
 import os
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -45,6 +47,32 @@ class LedgerTests(unittest.TestCase):
             path.write_bytes(b'{"records": "\xff\xfe"}')
             with self.assertRaisesRegex(ledger.LedgerError, "Cannot read ledger"):
                 ledger.load(path)
+
+    def test_summary_treats_null_coverage_annotations_as_unknown(self):
+        annotated = record(1)
+        annotated["disposition_confidence"] = "verified"
+        unannotated = record(2)
+        unannotated["discussion_coverage"] = None
+        unannotated["disposition_confidence"] = None
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "ledger.json"
+            path.write_text(json.dumps(data(annotated, unannotated)), encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, str(Path(ledger.__file__)), "summary", str(path)],
+                capture_output=True, text=True, timeout=5,
+            )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        stats = json.loads(result.stdout)
+        self.assertEqual(stats["discussion_coverage"], {"complete_available_api_entries": 1, "unknown": 1})
+        self.assertEqual(stats["disposition_confidence"], {"verified": 1, "unknown": 1})
+
+    def test_summary_rejects_non_string_coverage_annotations(self):
+        for field in ("discussion_coverage", "disposition_confidence"):
+            with self.subTest(field=field):
+                row = record(1)
+                row[field] = ["not a label"]
+                with self.assertRaisesRegex(ledger.LedgerError, field):
+                    ledger.summary(data(row))
 
     def test_duplicate_node_id_rejected(self):
         first, second = record(1), record(2)
