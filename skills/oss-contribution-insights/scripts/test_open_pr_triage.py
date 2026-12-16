@@ -220,8 +220,15 @@ class CollectionTests(unittest.TestCase):
     def page(self, nodes, has_next, cursor):
         return {"data": {"search": {"pageInfo": {"hasNextPage": has_next, "endCursor": cursor}, "nodes": nodes}}}
 
+    def test_search_stops_on_missing_or_cyclic_cursor(self):
+        for cursors in [(None,), ("a", "b", "a")]:
+            pages = [self.page([], True, c)["data"]["search"] for c in cursors]
+            with self.subTest(cursors=cursors), patch.object(triage, "graphql", side_effect=pages):
+                with self.assertRaisesRegex(triage.TriageError, "cursor"):
+                    triage.fetch_open_prs("me", include_own=False)
+
     def test_paginates_with_read_only_graphql(self):
-        pages = [self.page([node(number=1)], True, "c1"), self.page([node(number=2), {}], False, None)]
+        pages = [self.page([node(number=1)], True, "c1"), self.page([node(number=2), None, {}], False, None)]
         calls = []
 
         def fake_run(command, **kwargs):

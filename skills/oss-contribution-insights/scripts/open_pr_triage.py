@@ -83,15 +83,19 @@ def fetch_open_prs(author, include_own, owner=None):
     if owner:
         query += f" org:{owner}"
     nodes, after = [], None
+    seen_cursors = set()
     while True:
         variables = {"q": query}
         if after:
             variables["after"] = after
         page = graphql(variables)
-        nodes += [n for n in page["nodes"] if n.get("number")]
+        nodes += [n for n in page["nodes"] if n and n.get("number")]
         if not page["pageInfo"]["hasNextPage"]:
             return nodes
-        after = page["pageInfo"]["endCursor"]
+        after = page["pageInfo"].get("endCursor")
+        if not after or after in seen_cursors:
+            raise TriageError("GitHub search returned a missing or repeated cursor. Retry triage.")
+        seen_cursors.add(after)
 
 
 def _time(value):
