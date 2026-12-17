@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codex Insights · Explore your local sessions</title>
+<meta name="description" content="Explore a synthetic Codex report, check coverage and learn how to run a private local review.">
+<meta name="theme-color" content="#faf9f4">
+<meta property="og:title" content="Codex Insights · Explore your local sessions">
+<meta property="og:description" content="Explore a synthetic Codex report, check coverage and learn how to run a private local review.">
+<link rel="stylesheet" href="../site.css?v=3">
+<link rel="icon" href="../branch.svg" type="image/svg+xml">
+<script type="module" src="./insights.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="../"><img width="33" height="33" src="../branch.svg" alt="">Mangesh’s Skills</a>
+<a href="../">Merge Guide</a>
+<a href="../insights/" aria-current="page">Codex Insights</a>
+<a href="../analytics/">Dashboard</a>
+<a href="#support">Support ♡</a>
+</nav></header>
+<main id="main" class="wrap">
+
+
+<section class="hero insights">
+ <div class="intro"><span class="kicker"><b></b>Codex Insights · v0.8.0</span>
+ <h1>Where did your<br><em>work stall?</em></h1>
+ <p>Turn local Codex sessions into a private HTML report. Find repeated failures, check which sessions were included and take one practical prompt into your next task.</p>
+ <div class="actions"><a class="primary" href="#install">Run locally ↓</a><a href="https://github.com/mangeshraut712/codex-insights">☆ Star Codex Insights</a></div></div>
+ <article class="demo">
+ <div class="between"><span class="kicker">Report preview</span><span class="tag">Synthetic data</span></div>
+ <h2>Two sessions, one pattern</h2>
+ <div class="choices" id="examples" role="group" aria-label="Report section"><button aria-pressed="true">Retries</button><button aria-pressed="false">Delivery</button><button aria-pressed="false">Coverage</button></div>
+ <div aria-live="polite">
+ <div class="signals"><div><strong>2/2</strong>Analyzed</div><div><strong>2</strong>With errors</div><div><strong>0</strong>Model calls</div></div>
+ <section class="decision"><span class="kicker">Suggested experiment</span>
+ <h3>Make the next retry informative</h3><p>Isolate the first failing check. Change one thing, rerun that check and record what changed before repeating the full suite.</p></section>
+ </div></article>
+</section>
+<section class="pair" id="install">
+ <div><span class="kicker">01 / Setup</span><h2>Review your last seven days</h2>
+ <p>Use a <a href="https://github.com/mangeshraut712/codex-insights#requirements">supported Node.js version</a> and the Codex CLI. The command reads your local history. It skips model calls and leaves the browser closed.</p>
+ <a href="https://github.com/mangeshraut712/codex-insights/blob/main/docs/install.md">Install the $insights skill ↗</a> · <a href="https://github.com/mangeshraut712/codex-insights/releases/tag/v0.8.0">Release ↗</a></div>
+ <div class="setup"><div class="shell"><div class="between"><span>Local report</span><button id="copy">Copy</button></div>
+ <code id="command">npx @mangeshraut712/codex-insights@0.8.0 --local-only --days 7 --no-open</code></div>
+ <small role="status" id="message">Open the HTML path printed in your terminal. Review titles and project names before sharing anything.</small></div>
+</section>
+<section class="pair"><div><span class="kicker">02 / Test results</span><h2>What the report caught</h2>
+<p>In a local test with two synthetic sessions, both recorded a failed Git command. The report counted two sessions with errors, suggested a focused retry and produced a delivery checklist.</p>
+<a href="https://github.com/mangeshraut712/codex-insights/blob/main/plugin/codex-insights/skills/insights/references/report-modes.md">How suggestions work ↗</a></div>
+<div class="links"><h3>What the results mean</h3><p>Both sessions were readable. The next run reused both. A Git command in a log cannot prove a push succeeded. Check the remote before declaring delivery.</p>
+<a href="https://github.com/mangeshraut712/codex-insights/actions/runs/50044175729">Release test results ↗</a>
+<a href="https://github.com/mangeshraut712/codex-insights/blob/main/docs/examples.md">Try a synthetic report ↗</a></div></section>
+<section class="banner"><div><span class="kicker">Two open-source skills</span><h2>Explore npm downloads</h2><p>Compare Merge Guide with Codex Insights across the same dates.</p></div><a class="primary" href="../analytics/">Open dashboard →</a></section>
+<section class="pair support" id="support">
+<div><span class="kicker">Support the projects</span><h2>Did a skill save you time?</h2>
+<p>Star the repository you used to help others find it. Both skills are free. Optional support helps Mangesh maintain the installers, test new releases and write more examples.</p></div>
+<div class="links"><a href="https://github.com/mangeshraut712/mangeshs-merge-guide">☆ Star Merge Guide on GitHub ↗</a>
+<a href="https://github.com/mangeshraut712/codex-insights">☆ Star Codex Insights on GitHub ↗</a>
+<div class="actions"><a class="primary sponsor" href="https://github.com/sponsors/mangeshraut712">♡ GitHub Sponsors</a><a class="primary coffee" href="https://buymeacoffee.com/mangeshraut">Buy Me a Coffee ↗</a></div></div></section>
+<section class="feedback" id="feedback">
+<div><span class="kicker">Feedback</span><h2>Did the skill help?</h2>
+<p>Share one outcome or a step that got in your way. GitHub issues are public. Leave out session logs, personal details, private links and credentials.</p></div>
+<div class="links"><a href="https://github.com/mangeshraut712/mangeshs-merge-guide/issues/new?template=skill-feedback.yml">Merge Guide feedback ↗</a>
+<a href="https://github.com/mangeshraut712/codex-insights/issues/new?template=skill-feedback.yml">Codex Insights feedback ↗</a></div>
+</section>
+</main>
+<footer class="wrap"><span>By <a href="https://github.com/mangeshraut712">Mangesh Raut</a></span>
+<a href="https://github.com/mangeshraut712/codex-insights/blob/main/LICENSE">MIT license</a><a href="https://github.com/mangeshraut712/codex-insights/blob/main/CONTRIBUTING.md">Contribute</a>
+<a href="https://github.com/mangeshraut712/codex-insights">Codex Insights ↗</a></footer>
+</body>
+</html>

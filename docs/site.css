@@ -119,3 +119,24 @@ output{font-size:13px}
 dl{font-size:14px;gap:14px}
 }
 .decision .kicker{text-transform:none}
+.support{margin-top:44px;padding-bottom:18px}
+.support .actions{margin-top:10px;gap:10px}
+.support .primary{font-size:15px;padding:12px 16px}
+.sponsor{background:#752958}
+.coffee{background:#ffdd57;color:#28271d}
+.coffee:hover{background:#ffcd31}
+.insights em,.insights .kicker{color:#5843a4}
+.insights .decision{background:#f2effb}
+.insights [aria-pressed=true]{background:#5843a4}
+.signals{display:flex;justify-content:space-between;gap:8px;margin:26px 0;color:var(--sub);font-size:14px}
+.signals strong{display:block;font-size:30px;color:var(--ink)}
+@media(max-width:810px){
+nav.wrap{gap:10px 17px;padding:14px 0}
+nav .brand{width:100%}
+nav a:not(.brand){font-size:13px}
+}
+@media(max-width:460px){
+nav.wrap{display:grid;grid-template-columns:1fr 1fr}
+nav .brand{grid-column:1/-1}
+.signals{font-size:12px}
+}

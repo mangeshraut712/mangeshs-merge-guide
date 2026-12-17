@@ -8,17 +8,18 @@
 <meta name="theme-color" content="#faf9f4">
 <meta property="og:title" content="Mangesh’s Merge Guide · A pull request field guide">
 <meta property="og:description" content="Try a pull request review scenario and install the open-source contribution skill for Codex, Claude Code or Cursor.">
-<link rel="stylesheet" href="./site.css">
+<link rel="stylesheet" href="./site.css?v=3">
 <link rel="icon" href="./branch.svg" type="image/svg+xml">
 <script type="module" src="./guide.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header><nav class="wrap" aria-label="Main">
-<a class="brand" href="./"><img width="33" height="33" src="./branch.svg" alt="">Merge Guide</a>
-<a href="./#install">Install</a>
-<a href="./analytics/" >Dashboard</a>
-<a class="git" href="https://github.com/mangeshraut712/mangeshs-merge-guide">GitHub ↗</a>
+<a class="brand" href="./"><img width="33" height="33" src="./branch.svg" alt="">Mangesh’s Skills</a>
+<a href="./" aria-current="page">Merge Guide</a>
+<a href="./insights/">Codex Insights</a>
+<a href="./analytics/">Dashboard</a>
+<a href="#support">Support ♡</a>
 </nav></header>
 <main id="main" class="wrap">
 
@@ -27,7 +28,7 @@
   <span class="kicker"><b></b>Open-source contribution skill</span>
   <h1>What’s blocking<br>your <em>pull request?</em></h1>
   <p>Reproduce a bug, prove the fix and work out who needs to act next. Bring the same review process to Codex, Claude Code or Cursor.</p>
-  <div class="actions"><a class="primary" href="#install">Install the skill ↓</a><a href="https://github.com/mangeshraut712/mangeshs-merge-guide/blob/main/docs/walkthrough.md">Walkthrough ↗</a></div>
+  <div class="actions"><a class="primary" href="#install">Install the skill ↓</a><a href="https://github.com/mangeshraut712/mangeshs-merge-guide/blob/main/docs/walkthrough.md">Walkthrough ↗</a><a href="https://github.com/mangeshraut712/mangeshs-merge-guide">☆ Star Merge Guide</a></div>
  </div>
  <article class="demo">
   <div class="between"><span class="kicker">Try a review</span><span class="tag">Example PR #42</span></div>
@@ -54,11 +55,26 @@
 </section>
 <section class="pair">
  <div><span class="kicker">02 / First task</span><h2>Give a reviewer the evidence</h2>
- <p>In a new session, ask your agent to use <code>oss-contribution-insights</code> to check one change. Try this five-line summary with your own results.</p>
+ <p>In a new session, ask your agent to use <code>oss-contribution-insights</code> to check one change. This fictional example shows how to summarize your own results.</p>
  <a href="https://github.com/mangeshraut712/mangeshs-merge-guide/blob/main/skills/oss-contribution-insights/references/field-tested-decisions.md">See real review examples ↗</a></div>
  <dl><dt>Problem</dt><dd>The export drops dates on leap day.</dd><dt>Fix</dt><dd>Validate the date against its actual year.</dd><dt>Proof</dt><dd>Feb 29, 2024 now exports. The same date in 2023 still fails validation.</dd><dt>Limits</dt><dd>Only the CSV path was exercised.</dd><dt>Next owner</dt><dd>Reviewer to confirm the expected JSON behavior.</dd></dl>
 </section>
+<section class="pair">
+ <div><span class="kicker">03 / Evidence</span><h2>Two fixes that merged</h2>
+ <p>These contributions by Mangesh Raut illustrate the checks the guide teaches. They don’t establish that the guide caused either merge or that these projects use it.</p>
+ <a href="https://github.com/mangeshraut712/mangeshs-merge-guide/blob/main/docs/results.md">Release validation · 12 checks passed for v0.1.10 ↗</a></div>
+ <div class="links"><h3><a href="https://github.com/awslabs/stickler/pull/553">AWS Labs · Stickler #553 ↗</a></h3>
+ <p>A warning pointed inside the library. The regression test checks that the warning points to the caller’s file and line.</p>
+ <h3><a href="https://github.com/walmartlabs/json-to-simple-graphql-schema/pull/50">Walmart Labs · CLI #50 ↗</a></h3>
+ <p>A Node.js import broke the command line. The test runs the actual command with options and input, then checks the generated schema.</p></div>
+</section>
 <section class="banner"><div><span class="kicker">Two open-source skills</span><h2>Explore npm downloads</h2><p>Compare Merge Guide with Codex Insights across the same dates.</p></div><a class="primary" href="./analytics/">Open dashboard →</a></section>
+<section class="pair support" id="support">
+<div><span class="kicker">Support the projects</span><h2>Did a skill save you time?</h2>
+<p>Star the repository you used to help others find it. Both skills are free. Optional support helps Mangesh maintain the installers, test new releases and write more examples.</p></div>
+<div class="links"><a href="https://github.com/mangeshraut712/mangeshs-merge-guide">☆ Star Merge Guide on GitHub ↗</a>
+<a href="https://github.com/mangeshraut712/codex-insights">☆ Star Codex Insights on GitHub ↗</a>
+<div class="actions"><a class="primary sponsor" href="https://github.com/sponsors/mangeshraut712">♡ GitHub Sponsors</a><a class="primary coffee" href="https://buymeacoffee.com/mangeshraut">Buy Me a Coffee ↗</a></div></div></section>
 <section class="feedback" id="feedback">
 <div><span class="kicker">Feedback</span><h2>Did the skill help?</h2>
 <p>Share one outcome or a step that got in your way. GitHub issues are public. Leave out session logs, personal details, private links and credentials.</p></div>
