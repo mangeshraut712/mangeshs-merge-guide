@@ -1,7 +1,7 @@
 const panels = [...document.querySelectorAll('#reports article')]
 const controls = document.querySelector('#cases')
 const prompt = document.querySelector('#prompt')
-const copy = document.querySelector('#copy')
+const copy = document.querySelector('#copy-prompt')
 
 function select(index) {
   panels.forEach((panel, i) => {

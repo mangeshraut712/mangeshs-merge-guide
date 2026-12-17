@@ -63,3 +63,29 @@ test('pending Actions Nurse stats are distinct from a verified zero', () => {
   assert.throws(() => validate(dates, [pending[0],pending[1],[null,third[1]]]))
   assert.throws(() => validate(dates, [[null,null],pending[1],third]))
 })
+
+test('every published page links all three skills, support and download data', () => {
+  const skills = ['merge-guide', 'insights', 'actions-nurse']
+  for (const dir of ['', ...skills, 'analytics']) {
+    const path = dir ? dir + '/' : ''
+    const page = readFileSync(new URL('../docs/' + path + 'index.html', import.meta.url), 'utf8')
+    const prefix = dir ? '../' : './'
+    const footer = page.slice(page.indexOf('<footer'))
+    for (const skill of skills) {
+      assert.ok(footer.includes('href="' + prefix + skill + '/"'), dir + ' footer misses ' + skill)
+    }
+    assert.ok(page.includes('href="' + prefix + 'analytics/"'))
+    assert.ok(page.includes('id="support"'))
+    const ids = [...page.matchAll(/\sid="([^"]+)"/g)].map(match => match[1])
+    assert.equal(ids.length, new Set(ids).size, 'duplicate IDs on ' + path)
+    for (const [, target] of page.matchAll(/href="#([^"]+)"/g)) {
+      assert.ok(ids.includes(target), path + ' has a missing target ' + target)
+    }
+    if (skills.includes(dir)) {
+      const pkg = packages[skills.indexOf(dir)]
+      const version = page.match(/class="meta"[^>]*>[^<]*v(\d+\.\d+\.\d+)/)[1]
+      assert.ok(page.includes('npx ' + pkg + '@' + version + ' '))
+      assert.ok(ids.includes('install') && ids.includes('command') && ids.includes('copy'))
+    }
+  }
+})

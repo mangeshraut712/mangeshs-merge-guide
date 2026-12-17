@@ -59,7 +59,7 @@ footer p{max-width:37ch}
 .demo{background:white;border:1px solid var(--line);padding:clamp(18px,2vw,30px);border-radius:9px}
 .demo h2{font-size:clamp(26px,2.4vw,34px);margin:18px 0}
 .choices{flex-wrap:wrap;gap:5px}
-.choices button,#copy{font-size:14px;min-height:38px;padding:0 13px}
+.choices button,#copy,#copy-prompt{font-size:14px;min-height:42px;padding:0 13px}
 .branch{padding:0;list-style:none;line-height:1.8;margin:20px 0}
 .branch li:before{content:"";display:inline-block;width:7px;height:7px;border:2px solid var(--bar);border-radius:50%;margin-right:12px}
 .decision{padding:19px;background:var(--tint);border-radius:5px}
@@ -68,7 +68,7 @@ footer p{max-width:37ch}
 .signals{font-size:14px}
 .signals strong,.figures strong{display:block;font-size:32px;line-height:1.2;letter-spacing:-.045em}
 .shell{padding:20px;background:#1e2025;border-radius:7px;color:white;margin-bottom:10px}
-#targets{margin-bottom:12px}
+#targets,#days{margin-bottom:12px}
 .shell button{border-color:#777}
 .shell button:hover,.shell [aria-pressed=true]{color:var(--ink);background:white}
 code{overflow-wrap:anywhere}
@@ -134,8 +134,8 @@ footer div:first-child{grid-column:1/-1}
 .dash .between{gap:12px}
 }
 @media(max-width:500px){
-nav .brand{font-size:0;gap:0}
-nav{gap:13px}
+nav .brand{font-size:16px;gap:5px}
+nav{gap:10px}
 .actions{gap:7px}
 .actions a{padding:0 10px;gap:6px}
 .meta{font-size:10px}
@@ -144,15 +144,85 @@ nav{gap:13px}
 .figures{font-size:12px}
 }
 
-/* Reference library */
-:root{--paper:#f5f3ec;--ink:#1d2724;--line:#c9ccc2}
-body header{border-bottom:1px solid var(--ink)}
-.wrap h1,.wrap h2{font-family:Georgia,serif;font-weight:400;letter-spacing:-.045em}
-.wrap h1{font-size:clamp(2.8rem,6.5vw,6.6rem);line-height:1.02}
-main.wrap .cover{border-radius:2px;border-left:8px double #1d27244a;box-shadow:0 4px 0 #1d272420}
-main.wrap .cover .meta{font-family:var(--mono);text-transform:uppercase;font-size:12px;letter-spacing:.06em}
-main.wrap .primary{border-radius:5px;min-height:44px}
-main.wrap :is(pre,table,dl){font-variant-numeric:tabular-nums}
-main.wrap table th{font:600 12px/1.5 var(--mono);text-transform:uppercase}
-main.wrap section:not(.hero,.shelf)>h2{padding-top:12px;border-top:2px solid var(--ink)}
-.wrap a:focus-visible{outline:3px solid #3467d2;outline-offset:4px}
+/* Skill library */
+:root{--paper:#f8f8f4;--ink:#192522;--sub:#48534f;--line:#ccd1ca;--surface:white}
+.nurse{--accent:#82dfbf;--bar:#147458;--tint:#dff6ed}
+.wrap :is(h1,h2){font-family:Georgia,serif;font-weight:400;letter-spacing:-.048em}
+.wrap h1{font-size:clamp(38px,5.75vw,78px);line-height:1.04}
+.wrap .cover{border-radius:8px;color:#121916;border:1px solid #17191d20}
+.wrap .cover :is(h1,h2){font-size:8.8cqw;line-height:1.1}
+.wrap .cover .meta{font-size:clamp(11px,2.6cqw,14px)}
+.kicker,.crumb{font-size:12px;letter-spacing:.075em;text-transform:uppercase}
+.crumb{display:flex;align-items:center;gap:10px}
+.crumb:before,.library a:before{content:'';display:inline-block;background:var(--bar);width:9px;height:9px;border-radius:50%}
+.library{height:auto;min-height:54px;gap:28px;justify-content:start;font-size:14px}
+.library a{display:flex;align-items:center;gap:8px;min-height:48px}
+.library [aria-current]{font-weight:bold;text-underline-offset:5px}
+header nav{height:74px;border-color:var(--ink)}
+header a[aria-current]{text-underline-offset:5px}
+.brand svg{flex:none}
+.brand svg path{fill:currentColor}
+.hero,.pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+.hero>*,.pair>*{min-width:0}
+.demo,.panel,.figures{background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.demo{box-shadow:0 3px 0 #1d27240b}
+.decision{color:#192522}
+.decision .kicker{color:#34423e}
+.demo h2{margin:16px 0}
+.demo .decision p{margin-bottom:0}
+.shell{background:#182524}
+.shell button:hover,.shell button[aria-pressed=true]{color:#16221e;background:white}
+#command{font-size:14px;line-height:1.7;white-space:pre-wrap}
+#message{display:block}
+.files{margin:14px 0}
+.files a{background:var(--tint);border-color:transparent;color:#192522}
+section[id],article[id]{scroll-margin-top:20px}
+.pair>div>code{display:block;padding:16px;background:#182524;color:#dbfaeb;border-radius:8px}
+#support{border-color:var(--ink)}
+footer.wrap{grid-template-columns:1.6fr repeat(3,1fr)}
+footer div{align-content:start}
+.dash .figures{padding:22px;gap:20px}
+.figures>div{min-width:0}
+.figures strong{font-size:clamp(32px,4vw,52px)}
+.figures .pending{font-size:clamp(23px,3vw,36px)}
+.dash .panel{padding:clamp(14px,2vw,30px)}
+.panel .hint{font-size:14px;margin-top:8px}
+output{padding:10px;background:var(--paper);border-radius:6px}
+#bars button:focus-visible{outline-offset:1px}
+table th{font:600 12px/1.5 var(--mono)}
+table{font-variant-numeric:tabular-nums}
+@media(max-width:820px){
+footer.wrap,body:has(.dash) footer.wrap{grid-template-columns:repeat(3,1fr)}
+footer div:first-child{grid-column:1/-1}
+}
+@media(max-width:740px){
+header nav{height:66px}
+.hero,.pair{grid-template-columns:100%;gap:24px}
+.library{justify-content:space-between;gap:4px;font-size:13px}
+.library a{gap:5px}
+.wrap h1{font-size:clamp(33px,9vw,56px)}
+.dash .figures{padding:16px;gap:16px 10px}
+#axis{margin-left:30px}
+}
+@media(max-width:540px){
+footer.wrap,body:has(.dash) footer.wrap{grid-template-columns:1fr}
+footer.wrap>div:not(:first-child){display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px}
+footer.wrap>div>a:first-child{width:100%}
+header .brand{font-size:0;gap:0}
+header nav{font-size:14px}
+.library a:before{display:none}
+.library{font-size:clamp(11px,3.4vw,14px)}
+#periods{gap:3px}
+}
+@media(prefers-color-scheme:dark){
+:root{--paper:#131b1a;--surface:#1d2826;--ink:#f2f6f2;--sub:#bdc9c5;--line:#40514b;--azure:#80adff;--orange:#ff9d63}
+.nurse{--bar:#63daa9}
+.key.nurse,#bars i:nth-child(3){background:#63daa9}
+.intro p,.skill>p{color:var(--sub)}
+.actions .primary,button[aria-pressed=true]{color:var(--paper)}
+.actions a:hover,.support:hover,button:hover,button[aria-pressed=true]:hover,.actions .primary:hover{background:#365047;color:white}
+.comparison:hover{color:#192522}
+.shell{background:#0a1110;border:1px solid var(--line)}
+#bars button[aria-pressed=true],#bars button:hover{background:#ffffff20}
+:focus-visible{outline-color:#acafff}
+}

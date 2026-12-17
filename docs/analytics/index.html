@@ -5,25 +5,24 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Skill downloads · Merge Guide, Codex Insights and Actions Nurse</title>
 <meta name="description" content="Compare daily and weekly npm downloads for Merge Guide, Codex Insights and Actions Nurse. Inspect the public numbers and download a CSV.">
-<meta name="theme-color" content="#faf9f6">
+<meta name="theme-color" content="#f8f8f4">
 <meta property="og:title" content="Skill downloads · Merge Guide, Codex Insights and Actions Nurse">
 <meta property="og:description" content="Compare daily and weekly npm downloads for Merge Guide, Codex Insights and Actions Nurse. Inspect the public numbers and download a CSV.">
-<link rel="stylesheet" href="../site.css?v=8">
+<link rel="stylesheet" href="../site.css?v=9">
 <link rel="icon" href="../branch.svg?v=6" type="image/svg+xml">
 <script type="module" src="./chart.js?v=3"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header><nav class="wrap" aria-label="Main">
- <a class="brand" href="../"><svg width="39" height="32" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 32"><path d="M0 30V2h7l7 12 7-12h7L14 26 7 14v16zm17 0L33 2h7L24 30zm12 0 6-11 5 11z" fill="#161719"/></svg>Mangesh Raut</a>
- <a href="../">Skills</a>
+ <a class="brand" aria-label="Mangesh Raut" href="../"><svg width="39" height="32" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 32"><path d="M0 30V2h7l7 12 7-12h7L14 26 7 14v16zm17 0L33 2h7L24 30zm12 0 6-11 5 11z" fill="#161719"/></svg>Mangesh Raut</a>
+ <a href="../">All skills</a>
 <a aria-current="page" href="../analytics/">Downloads</a>
-<a class="github" href="https://github.com/mangeshraut712">GitHub ↗</a>
- <a class="support" href="#support"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21C7 17 2 13 2 8a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 5-5 9-10 13Z"/></svg> Support</a>
+<a class="support" href="#support">Support ↓</a>
 </nav></header>
-<main id="main" class="wrap">
+<nav class="library wrap" aria-label="Skill pages"><a class="merge" href="../merge-guide/">Merge Guide</a><a class="trace" href="../insights/">Codex Insights</a><a class="nurse" href="../actions-nurse/">Actions Nurse</a></nav><main id="main" class="wrap">
 <section class="dash">
- <h1>npm downloads</h1>
+ <span class="kicker">All three skills · Public npm data</span><h1>npm downloads</h1>
  <p>Counts include repeat and automated downloads. Each day ends at midnight UTC.</p>
  <div class="between"><div id="periods" class="choices" role="group" aria-label="Days displayed"><button data-days="7" aria-pressed="false">7 days</button><button data-days="14" aria-pressed="false">14 days</button><button data-days="30" aria-pressed="true">30 days</button><button data-days="35" aria-pressed="false">35 days</button></div><button id="refresh">Refresh from npm ↻</button></div>
  <p id="status" role="status">Loading verified public totals…</p>
@@ -32,7 +31,7 @@
  <div class="figures"><div><span id="sumLabel">Combined</span><strong id="sum"></strong></div><div><span class="key"></span>Merge Guide<strong id="mg"></strong></div><div><span class="key alt"></span>Codex Insights<strong id="ci"></strong></div><div><span class="key nurse"></span>Actions Nurse<strong id="an"></strong></div></div>
  <p id="pending" hidden>Actions Nurse launched on December 17, 2026. Until npm reports downloads, its count is excluded from the combined total and its CSV cells are blank.</p>
  <section class="panel"><div class="between"><h2>Daily downloads</h2><span id="dates"></span></div>
- <div class="graph"><div id="ticks"></div><div id="bars" role="group" aria-label="Downloads by day. Use left and right arrow keys to explore."></div></div>
+ <p class="hint">Choose a day or use the arrow keys to compare all three packages.</p><div class="graph"><div id="ticks"></div><div id="bars" role="group" aria-label="Downloads by day. Use left and right arrow keys to explore."></div></div>
  <div id="axis" class="between"></div><output aria-live="polite" id="point"></output></section>
  <h2>Week over week</h2><p>Two consecutive seven-day windows ending on the latest day in the chart.</p>
  <div class="scroll"><table><thead><tr><th>Package</th><th id="prior"></th><th id="latest"></th><th>Change</th></tr></thead><tbody id="compare"></tbody></table></div>
@@ -43,9 +42,9 @@
 <section class="pair" id="sources">
  <div><span class="kicker">Method</span><h2>Public data only</h2><p>Opening this page automatically requests the last 35 complete UTC days from npm for all three packages. Each daily series must agree with its fixed-date total before it appears. A dated snapshot remains available if npm is behind.</p><p>These pages collect no session history or private GitHub traffic. Use Refresh to check again without reloading.</p></div>
  <div class="links">
- <h3>Merge Guide</h3><div><a id="mgSource" href="https://api.npmjs.org/downloads/range/2026-11-12:2026-12-16/@mangeshraut712/merge-guide">Daily counts ↗</a> · <a href="https://github.com/mangeshraut712/mangeshs-merge-guide">GitHub ↗</a> · <a href="https://www.npmjs.com/package/@mangeshraut712/merge-guide">npm ↗</a></div>
- <h3>Codex Insights</h3><div><a id="ciSource" href="https://api.npmjs.org/downloads/range/2026-11-12:2026-12-16/@mangeshraut712/codex-insights">Daily counts ↗</a> · <a href="https://github.com/mangeshraut712/codex-insights">GitHub ↗</a> · <a href="https://www.npmjs.com/package/@mangeshraut712/codex-insights">npm ↗</a></div>
- <h3>Actions Nurse</h3><div><a id="anSource" href="https://api.npmjs.org/downloads/range/2026-11-12:2026-12-16/@mangeshraut712/actions-nurse">Daily counts ↗</a> · <a href="https://github.com/mangeshraut712/actions-nurse">GitHub ↗</a> · <a href="https://www.npmjs.com/package/@mangeshraut712/actions-nurse">npm ↗</a></div>
+ <h3><a href="../merge-guide/">Merge Guide →</a></h3><div><a id="mgSource" href="https://api.npmjs.org/downloads/range/2026-11-12:2026-12-16/@mangeshraut712/merge-guide">Daily counts ↗</a> · <a href="https://github.com/mangeshraut712/mangeshs-merge-guide">GitHub ↗</a> · <a href="https://www.npmjs.com/package/@mangeshraut712/merge-guide">npm ↗</a></div>
+ <h3><a href="../insights/">Codex Insights →</a></h3><div><a id="ciSource" href="https://api.npmjs.org/downloads/range/2026-11-12:2026-12-16/@mangeshraut712/codex-insights">Daily counts ↗</a> · <a href="https://github.com/mangeshraut712/codex-insights">GitHub ↗</a> · <a href="https://www.npmjs.com/package/@mangeshraut712/codex-insights">npm ↗</a></div>
+ <h3><a href="../actions-nurse/">Actions Nurse →</a></h3><div><a id="anSource" href="https://api.npmjs.org/downloads/range/2026-11-12:2026-12-16/@mangeshraut712/actions-nurse">Daily counts ↗</a> · <a href="https://github.com/mangeshraut712/actions-nurse">GitHub ↗</a> · <a href="https://www.npmjs.com/package/@mangeshraut712/actions-nurse">npm ↗</a></div>
  </div>
 </section>
 
@@ -54,7 +53,7 @@
 <div class="actions"><a class="primary" href="https://github.com/sponsors/mangeshraut712"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21C7 17 2 13 2 8a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 5-5 9-10 13Z"/></svg> GitHub Sponsors</a><a href="https://buymeacoffee.com/mangeshraut">Buy Me a Coffee ↗</a></div></section>
 </main>
 <footer class="wrap" id="feedback">
-<div><a class="brand" href="https://github.com/mangeshraut712"><svg width="34" height="28" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 32"><path d="M0 30V2h7l7 12 7-12h7L14 26 7 14v16zm17 0L33 2h7L24 30zm12 0 6-11 5 11z" fill="#161719"/></svg>Mangesh Raut</a>
+<div><a class="brand" aria-label="Mangesh Raut" href="https://github.com/mangeshraut712"><svg width="34" height="28" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 32"><path d="M0 30V2h7l7 12 7-12h7L14 26 7 14v16zm17 0L33 2h7L24 30zm12 0 6-11 5 11z" fill="#161719"/></svg>Mangesh Raut</a>
 <p>Feedback is public. Please leave out private logs and credentials.</p></div>
 <div><a href="../merge-guide/"><b>Merge Guide</b></a>
 <a href="https://github.com/mangeshraut712/mangeshs-merge-guide/blob/main/CONTRIBUTING.md">Contribute ↗</a>

@@ -5,32 +5,32 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Codex Insights · Explore your local sessions</title>
 <meta name="description" content="Explore a synthetic Codex report, check coverage and learn how to run a private local review.">
-<meta name="theme-color" content="#faf9f6">
+<meta name="theme-color" content="#f8f8f4">
 <meta property="og:title" content="Codex Insights · Explore your local sessions">
 <meta property="og:description" content="Explore a synthetic Codex report, check coverage and learn how to run a private local review.">
-<link rel="stylesheet" href="../site.css?v=8">
+<link rel="stylesheet" href="../site.css?v=9">
 <link rel="icon" href="../branch.svg?v=6" type="image/svg+xml">
-<script type="module" src="./insights.js"></script>
+<script type="module" src="./insights.js?v=9"></script>
+<script type="module" src="../setup.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header><nav class="wrap" aria-label="Main">
- <a class="brand" href="../"><svg width="39" height="32" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 32"><path d="M0 30V2h7l7 12 7-12h7L14 26 7 14v16zm17 0L33 2h7L24 30zm12 0 6-11 5 11z" fill="#161719"/></svg>Mangesh Raut</a>
- <a href="../">Skills</a>
+ <a class="brand" aria-label="Mangesh Raut" href="../"><svg width="39" height="32" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 32"><path d="M0 30V2h7l7 12 7-12h7L14 26 7 14v16zm17 0L33 2h7L24 30zm12 0 6-11 5 11z" fill="#161719"/></svg>Mangesh Raut</a>
+ <a href="../">All skills</a>
 <a href="../analytics/">Downloads</a>
-<a class="github" href="https://github.com/mangeshraut712">GitHub ↗</a>
- <a class="support" href="#support"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21C7 17 2 13 2 8a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 5-5 9-10 13Z"/></svg> Support</a>
+<a class="support" href="#support">Support ↓</a>
 </nav></header>
-<main id="main" class="wrap">
-<div class="crumb"><a href="../">Skills</a> &nbsp; / &nbsp; Codex Insights</div>
+<nav class="library wrap" aria-label="Skill pages"><a class="merge" href="../merge-guide/">Merge Guide</a><a class="trace" aria-current="page" href="../insights/">Codex Insights</a><a class="nurse" href="../actions-nurse/">Actions Nurse</a></nav><main id="main" class="wrap trace">
+<p class="crumb">Local sessions</p>
 <section class="hero trace">
  <div class="intro"><div class="cover trace">
  <img alt="" src="../trace.svg">
- <span class="meta">Skill 02 &nbsp; / &nbsp; v0.8.0</span>
+ <span class="meta">Skill 02 &nbsp; / &nbsp; v0.9.0</span>
  <h1>Codex Insights</h1>
  </div><p>Find recurring errors in your local Codex sessions and get a private HTML report with steps to try next.</p><div class="actions"><a class="primary" href="#install">Run locally ↓</a>
  <a href="https://github.com/mangeshraut712/codex-insights" aria-label="Star Codex Insights on GitHub"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 3.1 6.4 7 1-5 5 1.1 7-6.2-3.3-6.2 3.3 1.1-7-5-5 7-1z"/></svg> Star on GitHub</a></div></div>
- <article class="demo">
+ <article class="demo" id="example">
  <div class="between"><span class="kicker">Report preview</span><span class="tag">Synthetic data</span></div>
  <h2>Two sessions, one pattern</h2>
  <div class="choices" id="examples" role="group" aria-label="Report section"><button aria-pressed="true">Retries</button><button aria-pressed="false">Delivery</button><button aria-pressed="false">Coverage</button></div>
@@ -41,26 +41,28 @@
  </div></article>
 </section>
 <section class="pair" id="install">
- <div><span class="kicker">01 / Setup</span><h2>Review your last seven days</h2>
+ <div><span class="kicker">01 / Setup</span><h2>Review your sessions</h2>
  <p>Use a <a href="https://github.com/mangeshraut712/codex-insights#requirements">supported Node.js version</a> and the Codex CLI. The command reads your local history. It skips model calls and leaves the browser closed.</p>
- <a href="https://github.com/mangeshraut712/codex-insights/blob/main/docs/install.md">Install the $insights skill ↗</a> · <a href="https://github.com/mangeshraut712/codex-insights/releases/tag/v0.8.0">Release ↗</a></div>
- <div class="setup"><div class="shell"><div class="between"><span>Local report</span><button id="copy">Copy</button></div>
- <code id="command">npx @mangeshraut712/codex-insights@0.8.0 --local-only --days 7 --no-open</code></div>
+ <a href="https://github.com/mangeshraut712/codex-insights/blob/v0.9.0/docs/install.md">Install the $insights skill ↗</a> · <a href="https://github.com/mangeshraut712/codex-insights/tree/v0.9.0">Source v0.9.0 ↗</a></div>
+ <div class="setup"><div id="days" class="choices" role="group" aria-label="Report period"><button aria-pressed="true">7 days</button><button aria-pressed="false">14 days</button><button aria-pressed="false">30 days</button></div><div class="shell"><div class="between"><span>Local report</span><button id="copy">Copy</button></div>
+ <code id="command">npx @mangeshraut712/codex-insights@0.9.0 --local-only --days 7 --no-open</code></div>
  <small role="status" id="message">Open the HTML path printed in your terminal. Review titles and project names before sharing anything.</small></div>
 </section>
-<section class="pair" id="results"><div><span class="kicker">02 / Test results</span><h2>What the report caught</h2>
+<section class="pair"><div><span class="kicker">02 / First task</span><h2>Check the report’s coverage</h2><p>Open the local HTML file in your browser. Check which sessions were readable before drawing conclusions from the totals.</p></div>
+<div class="links"><h3>Try the skill in Codex</h3><p>After installing the skill, start a new thread and type <code>$insights</code> for a local report. Keep private sessions on your machine and review the output before sharing.</p><a href="https://www.npmjs.com/package/@mangeshraut712/codex-insights">View npm package ↗</a></div></section>
+<section class="pair" id="results"><div><span class="kicker">03 / Evidence</span><h2>What the report caught</h2>
 <p>In a local test with two synthetic sessions, both recorded a failed Git command. The report counted two sessions with errors, suggested a focused retry and produced a delivery checklist.</p>
 <a href="https://github.com/mangeshraut712/codex-insights/blob/main/plugin/codex-insights/skills/insights/references/report-modes.md">How suggestions work ↗</a></div>
 <div class="links"><h3>What the results mean</h3><p>Both sessions were readable. The next run reused both. A Git command in a log cannot prove a push succeeded. Check the remote before declaring delivery.</p>
-<a href="https://github.com/mangeshraut712/codex-insights/actions/runs/50044175729">182 unit tests passed ↗</a>
+<a href="https://github.com/mangeshraut712/codex-insights/actions/runs/50054464874">191 unit tests passed ↗</a>
 <a href="https://github.com/mangeshraut712/codex-insights/blob/main/docs/examples.md">Try a synthetic report ↗</a></div></section>
 
 <section id="support" class="pair"><div><h2>Support my work</h2>
-<p>Both skills are free under the MIT license. Sponsorship helps me test new releases and maintain the installers.</p></div>
+<p>All three skills are free under the MIT license. Sponsorship helps me test new releases and maintain the installers.</p></div>
 <div class="actions"><a class="primary" href="https://github.com/sponsors/mangeshraut712"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21C7 17 2 13 2 8a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 5-5 9-10 13Z"/></svg> GitHub Sponsors</a><a href="https://buymeacoffee.com/mangeshraut">Buy Me a Coffee ↗</a></div></section>
 </main>
 <footer class="wrap" id="feedback">
-<div><a class="brand" href="https://github.com/mangeshraut712"><svg width="34" height="28" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 32"><path d="M0 30V2h7l7 12 7-12h7L14 26 7 14v16zm17 0L33 2h7L24 30zm12 0 6-11 5 11z" fill="#161719"/></svg>Mangesh Raut</a>
+<div><a class="brand" aria-label="Mangesh Raut" href="https://github.com/mangeshraut712"><svg width="34" height="28" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 32"><path d="M0 30V2h7l7 12 7-12h7L14 26 7 14v16zm17 0L33 2h7L24 30zm12 0 6-11 5 11z" fill="#161719"/></svg>Mangesh Raut</a>
 <p>Feedback is public. Please leave out private logs and credentials.</p></div>
 <div><a href="../merge-guide/"><b>Merge Guide</b></a>
 <a href="https://github.com/mangeshraut712/mangeshs-merge-guide/blob/main/CONTRIBUTING.md">Contribute ↗</a>
@@ -68,5 +70,8 @@
 <div><a href="../insights/"><b>Codex Insights</b></a>
 <a href="https://github.com/mangeshraut712/codex-insights/blob/main/CONTRIBUTING.md">Contribute ↗</a>
 <a href="https://github.com/mangeshraut712/codex-insights/issues/new?template=skill-feedback.yml">Send feedback ↗</a></div>
+<div><a href="../actions-nurse/"><b>Actions Nurse</b></a>
+<a href="https://github.com/mangeshraut712/actions-nurse">Repository ↗</a>
+<a href="https://github.com/mangeshraut712/actions-nurse/issues/new">Send feedback ↗</a></div>
 </footer>
 </body></html>

@@ -22,25 +22,3 @@ choices('cases', index => {
   const nodes = document.querySelectorAll('#scenario li, #scenario span, #scenario h3, #scenario p')
   nodes.forEach((node, i) => { node.textContent = cases[index][i] })
 })
-
-let target = 'codex'
-let preview = true
-const command = document.querySelector('#command')
-const message = document.querySelector('#message')
-function update() {
-  command.textContent = 'npx @mangeshraut712/merge-guide@0.1.10 install --target ' + target + (preview ? ' --dry-run' : '')
-  message.textContent = preview ? 'Preview lists the destination without installing the skill.'
-    : 'Run this in your terminal to install for your user account. Then start a new agent session.'
-}
-choices('targets', (_, button) => { target = button.dataset.target; update() })
-choices('mode', index => { preview = index === 0; update() })
-document.querySelector('#copy').addEventListener('click', async () => {
-  const text = command.textContent
-  try {
-    await navigator.clipboard.writeText(text)
-    if (command.textContent === text) message.textContent = 'Command copied. Review it before running.'
-  } catch {
-    window.getSelection().selectAllChildren(command)
-    message.textContent = 'Copy the selected command using Ctrl+C or ⌘C.'
-  }
-})

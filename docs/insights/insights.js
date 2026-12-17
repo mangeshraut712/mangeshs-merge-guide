@@ -8,15 +8,3 @@ buttons.forEach((button, index) => button.onclick = () => {
   for (const option of buttons) option.setAttribute('aria-pressed', String(option === button))
   document.querySelectorAll('.decision > *').forEach((node,i) => { node.textContent = examples[index][i] })
 })
-const command = document.querySelector('#command')
-const message = document.querySelector('#message')
-document.querySelector('#copy').addEventListener('click', async () => {
-  const text = command.textContent
-  try {
-    await navigator.clipboard.writeText(text)
-    if (command.textContent === text) message.textContent = 'Command copied. Review it before running.'
-  } catch {
-    window.getSelection().selectAllChildren(command)
-    message.textContent = 'Copy the selected command using Ctrl+C or ⌘C.'
-  }
-})
