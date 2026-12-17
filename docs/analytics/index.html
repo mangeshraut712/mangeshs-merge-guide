@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Skill downloads · Merge Guide and Codex Insights</title>
-<meta name="description" content="Compare daily and weekly npm downloads for Merge Guide and Codex Insights. Inspect the public numbers and download a CSV.">
+<title>Skill downloads · Merge Guide, Codex Insights and Actions Nurse</title>
+<meta name="description" content="Compare daily and weekly npm downloads for Merge Guide, Codex Insights and Actions Nurse. Inspect the public numbers and download a CSV.">
 <meta name="theme-color" content="#faf9f6">
-<meta property="og:title" content="Skill downloads · Merge Guide and Codex Insights">
-<meta property="og:description" content="Compare daily and weekly npm downloads for Merge Guide and Codex Insights. Inspect the public numbers and download a CSV.">
-<link rel="stylesheet" href="../site.css?v=6">
+<meta property="og:title" content="Skill downloads · Merge Guide, Codex Insights and Actions Nurse">
+<meta property="og:description" content="Compare daily and weekly npm downloads for Merge Guide, Codex Insights and Actions Nurse. Inspect the public numbers and download a CSV.">
+<link rel="stylesheet" href="../site.css?v=7">
 <link rel="icon" href="../branch.svg?v=6" type="image/svg+xml">
-<script type="module" src="./chart.js?v=2"></script>
+<script type="module" src="./chart.js?v=3"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -29,26 +29,28 @@
  <p id="status" role="status">Loading verified public totals…</p>
  <noscript>Use the source links below to view the data without JavaScript.</noscript>
  <div id="stats" hidden>
- <div class="figures"><div>Combined<strong id="sum"></strong></div><div><span class="key"></span>Merge Guide<strong id="mg"></strong></div><div><span class="key alt"></span>Codex Insights<strong id="ci"></strong></div></div>
+ <div class="figures"><div><span id="sumLabel">Combined</span><strong id="sum"></strong></div><div><span class="key"></span>Merge Guide<strong id="mg"></strong></div><div><span class="key alt"></span>Codex Insights<strong id="ci"></strong></div><div><span class="key nurse"></span>Actions Nurse<strong id="an"></strong></div></div>
+ <p id="pending" hidden>Actions Nurse launched on December 17, 2026. Until npm reports downloads, its count is excluded from the combined total and its CSV cells are blank.</p>
  <section class="panel"><div class="between"><h2>Daily downloads</h2><span id="dates"></span></div>
  <div class="graph"><div id="ticks"></div><div id="bars" role="group" aria-label="Downloads by day. Use left and right arrow keys to explore."></div></div>
  <div id="axis" class="between"></div><output aria-live="polite" id="point"></output></section>
  <h2>Week over week</h2><p>Two consecutive seven-day windows ending on the latest day in the chart.</p>
  <div class="scroll"><table><thead><tr><th>Package</th><th id="prior"></th><th id="latest"></th><th>Change</th></tr></thead><tbody id="compare"></tbody></table></div>
  <div class="between"><button id="csv">Download CSV ↓</button><a href="#sources">Check the sources ↓</a></div>
- <details><summary>Daily data table</summary><div class="scroll"><table><thead><tr><th>UTC date</th><th>Merge Guide</th><th>Codex Insights</th></tr></thead><tbody id="rows"></tbody></table></div></details>
+ <details><summary>Daily data table</summary><div class="scroll"><table><thead><tr><th>UTC date</th><th>Merge Guide</th><th>Codex Insights</th><th>Actions Nurse</th></tr></thead><tbody id="rows"></tbody></table></div></details>
  </div>
 </section>
 <section class="pair" id="sources">
- <div><span class="kicker">Method</span><h2>Public data only</h2><p>Opening this page automatically requests the last 35 complete UTC days from npm for both packages. Each daily series must agree with its fixed-date total before either chart changes. A dated snapshot remains available if npm is behind.</p><p>These pages collect no session history or private GitHub traffic. Use Refresh to check again without reloading.</p></div>
+ <div><span class="kicker">Method</span><h2>Public data only</h2><p>Opening this page automatically requests the last 35 complete UTC days from npm for all three packages. Each daily series must agree with its fixed-date total before it appears. A dated snapshot remains available if npm is behind.</p><p>These pages collect no session history or private GitHub traffic. Use Refresh to check again without reloading.</p></div>
  <div class="links">
  <h3>Merge Guide</h3><div><a id="mgSource" href="https://api.npmjs.org/downloads/range/2026-11-12:2026-12-16/@mangeshraut712/merge-guide">Daily counts ↗</a> · <a href="https://github.com/mangeshraut712/mangeshs-merge-guide">GitHub ↗</a> · <a href="https://www.npmjs.com/package/@mangeshraut712/merge-guide">npm ↗</a></div>
  <h3>Codex Insights</h3><div><a id="ciSource" href="https://api.npmjs.org/downloads/range/2026-11-12:2026-12-16/@mangeshraut712/codex-insights">Daily counts ↗</a> · <a href="https://github.com/mangeshraut712/codex-insights">GitHub ↗</a> · <a href="https://www.npmjs.com/package/@mangeshraut712/codex-insights">npm ↗</a></div>
+ <h3>Actions Nurse</h3><div><a id="anSource" href="https://api.npmjs.org/downloads/range/2026-11-12:2026-12-16/@mangeshraut712/actions-nurse">Daily counts ↗</a> · <a href="https://github.com/mangeshraut712/actions-nurse">GitHub ↗</a> · <a href="https://www.npmjs.com/package/@mangeshraut712/actions-nurse">npm ↗</a></div>
  </div>
 </section>
 
 <section id="support" class="pair"><div><h2>Support my work</h2>
-<p>Both skills are free under the MIT license. Sponsorship helps me test new releases and maintain the installers.</p></div>
+<p>All three skills are free under the MIT license. Sponsorship helps me test new releases and maintain the installers.</p></div>
 <div class="actions"><a class="primary" href="https://github.com/sponsors/mangeshraut712"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21C7 17 2 13 2 8a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 5-5 9-10 13Z"/></svg> GitHub Sponsors</a><a href="https://buymeacoffee.com/mangeshraut">Buy Me a Coffee ↗</a></div></section>
 </main>
 <footer class="wrap" id="feedback">
@@ -60,5 +62,8 @@
 <div><a href="../insights/"><b>Codex Insights</b></a>
 <a href="https://github.com/mangeshraut712/codex-insights/blob/main/CONTRIBUTING.md">Contribute ↗</a>
 <a href="https://github.com/mangeshraut712/codex-insights/issues/new?template=skill-feedback.yml">Send feedback ↗</a></div>
+<div><a href="../actions-nurse/"><b>Actions Nurse</b></a>
+<a href="https://github.com/mangeshraut712/actions-nurse">Repository ↗</a>
+<a href="https://github.com/mangeshraut712/actions-nurse/issues/new">Send feedback ↗</a></div>
 </footer>
 </body></html>

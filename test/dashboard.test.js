@@ -1,14 +1,14 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {change, daysEnding, readWindow, totals, validate} from '../docs/analytics/metrics.js'
+import {change, daysEnding, packages, readWindow, totals, validate} from '../docs/analytics/metrics.js'
 
 const snapshot = JSON.parse(readFileSync(new URL('../docs/analytics/downloads.json', import.meta.url)))
 const dates = daysEnding(snapshot[0][0].end)
 
-test('snapshot agrees with both fixed-date npm totals and uses UTC days', () => {
+test('snapshot agrees with available fixed-date npm totals and uses UTC days', () => {
   const rows = validate(dates, snapshot)
-  assert.deepEqual(totals(rows), snapshot.map(pair => pair[1].downloads))
+  assert.deepEqual(totals(rows), snapshot.map(pair => pair[1]?.downloads ?? null))
   assert.equal(daysEnding('2024-03-01').at(-2),'2024-02-29')
   assert.equal(change(0,0),'0%')
   assert.equal(change(0,8),'No baseline')
@@ -31,15 +31,35 @@ test('rejects wrong dates, unknown packages, missing days, invalid counts and st
   }
 })
 
-test('refresh checks both sources for both skills over the same dates', async () => {
+test('refresh checks both sources for all three skills over the same dates', async () => {
   const requests = []
   const rows = await readWindow(dates.at(-1), async url => {
     requests.push(url)
     assert.ok(url.startsWith('https://api.npmjs.org/downloads/'))
     assert.ok(url.includes(dates[0] + ':' + dates.at(-1)))
-    return snapshot[url.endsWith('/merge-guide') ? 0 : 1][url.includes('/point/') ? 1 : 0]
+    return snapshot[packages.findIndex(name => url.endsWith(name))][url.includes('/point/') ? 1 : 0]
   })
-  assert.equal(new Set(requests).size,4)
+  assert.equal(new Set(requests).size,6)
   assert.equal(rows.length,35)
   await assert.rejects(readWindow(dates.at(-1), async () => { throw Error('Offline') }))
+})
+
+test('pending Actions Nurse stats are distinct from a verified zero', () => {
+  const pending = [...snapshot.slice(0,2), [null,null]]
+  const rows = validate(dates, pending)
+  assert.equal(totals(rows)[2], null)
+  assert.equal(rows[0][3], null)
+  assert.equal(change(null,null), '—')
+  const third = structuredClone(snapshot[0])
+  for (const item of third) item.package = '@mangeshraut712/actions-nurse'
+  for (const day of third[0].downloads) day.downloads = 0
+  third[1].downloads = 0
+  const all = [...snapshot.slice(0,2), third]
+  assert.equal(totals(validate(dates, all))[2], 0)
+  third[0].downloads.at(-1).downloads = 8
+  assert.throws(() => validate(dates, all))
+  third[1].downloads = 8
+  assert.equal(totals(validate(dates, all).slice(-7))[2], 8)
+  assert.throws(() => validate(dates, [pending[0],pending[1],[null,third[1]]]))
+  assert.throws(() => validate(dates, [[null,null],pending[1],third]))
 })

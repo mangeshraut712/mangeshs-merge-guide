@@ -80,10 +80,13 @@ dd{margin:0;color:var(--sub)}
 .dash{margin:52px 0}
 .dash>p{margin:15px 0 28px}
 #status,#dates,#ticks,#axis{color:var(--sub)}
-.figures{border-block:1px solid var(--line);padding:23px 0}
+.figures{grid-template-columns:repeat(4,1fr);border-block:1px solid var(--line);padding:23px 0}
 .figures strong{font-size:clamp(32px,4.5vw,60px);font-weight:500}
 .key{display:inline-block;width:12px;height:12px;background:var(--azure);margin-right:7px}
 .alt{background:var(--orange)}
+.key.nurse,#bars i:nth-child(3){background:#147458}
+.figures .pending{font-size:clamp(22px,3vw,40px);line-height:1.6}
+@media(min-width:741px){body:has(.dash) footer.wrap{grid-template-columns:2fr repeat(3,1fr)}}
 .panel{margin:32px 0 44px}
 .panel h2,.dash h2{font-size:29px}
 .graph{position:relative;margin:30px 0 6px 40px;height:230px}
@@ -93,7 +96,7 @@ dd{margin:0;color:var(--sub)}
 #bars{height:100%;display:flex;gap:3px;position:relative}
 #bars button{flex:1;display:flex;justify-content:center;align-items:end;min-width:0;gap:1px;border:0;padding:0;border-radius:0;background:none}
 #bars button[aria-pressed=true],#bars button:hover{background:#16171911}
-#bars i{width:42%;max-width:27px;background:var(--azure)}
+#bars i{width:30%;max-width:27px;background:var(--azure)}
 #bars i+i{background:var(--orange)}
 #axis{margin-left:40px}
 output{display:block;text-align:center;margin-top:14px;font-size:14px}
@@ -121,6 +124,7 @@ nav{gap:15px;font-size:14px;height:70px}
 #support .actions{justify-content:start}
 footer.wrap{grid-template-columns:1fr 1fr}
 footer div:first-child{grid-column:1/-1}
+.figures{grid-template-columns:repeat(2,1fr);row-gap:18px}
 .figures,table,output{font-size:13px}
 .key{width:7px;height:7px;margin-right:4px}
 #bars,#bars button{gap:0}
