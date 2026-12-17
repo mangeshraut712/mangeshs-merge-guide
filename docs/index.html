@@ -5,60 +5,69 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mangesh’s Skills · Merge Guide and Codex Insights</title>
 <meta name="description" content="Two free, open-source skills by Mangesh Raut. Review a pull request or explore local Codex sessions. See results and try either skill.">
-<meta name="theme-color" content="#faf9f4">
+<meta name="theme-color" content="#faf9f6">
 <meta property="og:title" content="Mangesh’s Skills · Merge Guide and Codex Insights">
 <meta property="og:description" content="Two free, open-source skills by Mangesh Raut. Review a pull request or explore local Codex sessions. See results and try either skill.">
-<link rel="stylesheet" href="./site.css?v=3">
-<link rel="icon" href="./branch.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./site.css?v=6">
+<link rel="icon" href="./branch.svg?v=6" type="image/svg+xml">
 <script type="module" src="./home.js"></script>
-<link rel="stylesheet" href="./home.css">
+<link rel="stylesheet" href="./home.css?v=6">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header><nav class="wrap" aria-label="Main">
-<a class="brand" aria-current="page" href="./"><img width="33" height="33" src="./branch.svg" alt="">Mangesh’s Skills</a>
-<a href="./merge-guide/">Merge Guide</a>
-<a href="./insights/">Codex Insights</a>
-<a href="./analytics/">Dashboard</a>
-<a href="#support">Support ♡</a>
+ <a class="brand" href="./"><svg width="39" height="32" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 32"><path d="M0 30V2h7l7 12 7-12h7L14 26 7 14v16zm17 0L33 2h7L24 30zm12 0 6-11 5 11z" fill="#161719"/></svg>Mangesh Raut</a>
+ <a aria-current="page" href="./">Skills</a>
+<a href="./analytics/">Downloads</a>
+<a class="github" href="https://github.com/mangeshraut712">GitHub ↗</a>
+ <a class="support" href="#support"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21C7 17 2 13 2 8a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 5-5 9-10 13Z"/></svg> Support</a>
 </nav></header>
 <main id="main" class="wrap">
-
-
-<section class="welcome">
- <span class="kicker">Free · MIT licensed · By Mangesh Raut</span>
- <h1>Open-source skills <em>for developers</em></h1>
- <p>Check a pull request before you ask for review, or learn from the way you work in Codex.</p>
+<div class="mast"><h1>Open-source skills</h1>
+<p>Review pull requests in Codex, Claude Code or Cursor. Explore your Codex history locally. Both skills are free.</p></div>
+<section class="shelf" aria-label="Skills" id="install">
+<article class="skill merge">
+ <a href="./merge-guide/" aria-label="Explore Merge Guide"><div class="cover merge">
+ <img alt="" src="./merge.svg">
+ <span class="meta">Skill 01 &nbsp; / &nbsp; v0.1.10</span>
+ <h2>Merge Guide</h2>
+ <span class="go" aria-hidden="true">↗</span>
+ </div></a>
+ <p>Reproduce a bug, test the fix and see who needs to act next on your pull request.</p>
+ <a class="numbers" href="./analytics/"><div><strong id="guide-count">—</strong> npm downloads · 30 days</div><svg viewBox="0 0 120 42" aria-hidden="true" id="guide-bars"></svg></a>
+ <div class="actions"><a class="primary" href="./merge-guide/">Explore skill →</a>
+ <a href="https://github.com/mangeshraut712/mangeshs-merge-guide" aria-label="Star Merge Guide on GitHub"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 3.1 6.4 7 1-5 5 1.1 7-6.2-3.3-6.2 3.3 1.1-7-5-5 7-1z"/></svg> Star on GitHub</a></div>
+</article>
+<article class="skill trace">
+ <a href="./insights/" aria-label="Explore Codex Insights"><div class="cover trace">
+ <img alt="" src="./trace.svg">
+ <span class="meta">Skill 02 &nbsp; / &nbsp; v0.8.0</span>
+ <h2>Codex Insights</h2>
+ <span class="go" aria-hidden="true">↗</span>
+ </div></a>
+ <p>Find recurring errors in your local Codex sessions and get a private HTML report with steps to try next.</p>
+ <a class="numbers" href="./analytics/"><div><strong id="insights-count">—</strong> npm downloads · 30 days</div><svg viewBox="0 0 120 42" aria-hidden="true" id="insights-bars"></svg></a>
+ <div class="actions"><a class="primary" href="./insights/">Explore skill →</a>
+ <a href="https://github.com/mangeshraut712/codex-insights" aria-label="Star Codex Insights on GitHub"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 3.1 6.4 7 1-5 5 1.1 7-6.2-3.3-6.2 3.3 1.1-7-5-5 7-1z"/></svg> Star on GitHub</a></div>
+</article>
 </section>
-<section class="shelf" aria-label="Open-source skills" id="install">
- <article class="skill">
-  <div class="identity"><img src="./branch.svg" width="46" height="46" alt=""><div><span class="kicker">Codex · Claude Code · Cursor</span><h2>Merge Guide</h2></div></div>
-  <p>Reproduce the bug, test the fix and see whether you or a maintainer can move the pull request forward.</p>
-  <div class="numbers"><div><strong id="guide-count">—</strong>npm downloads · 30 days</div><svg viewBox="0 0 120 42" aria-hidden="true" id="guide-bars"></svg></div>
-  <div class="proof"><h3>What’s been verified</h3>
-  <p>All <a href="https://github.com/mangeshraut712/mangeshs-merge-guide/actions/runs/50044856880">12 release checks</a> passed for v0.1.10. A <a href="https://github.com/awslabs/stickler/pull/553">merged AWS Labs fix</a> illustrates how to test the exact warning line a user sees. The guide cannot guarantee a merge.</p></div>
-  <div class="actions"><a class="primary" href="./merge-guide/">Try Merge Guide →</a><a href="https://github.com/mangeshraut712/mangeshs-merge-guide">☆ Star Merge Guide</a></div>
- </article>
- <article class="skill violet">
-  <div class="identity"><svg viewBox="0 0 40 40" width="46" height="46" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#5843a4"/><path d="M10 28V18m7 10V11m7 17V21m7 7V14" stroke="#efe8ff" stroke-width="3" stroke-linecap="round"/></svg><div><span class="kicker">Codex · Local reports</span><h2>Codex Insights</h2></div></div>
-  <p>Turn local sessions into a private report. Spot repeated errors, check coverage and try a more focused prompt.</p>
-  <div class="numbers"><div><strong id="insights-count">—</strong>npm downloads · 30 days</div><svg viewBox="0 0 120 42" aria-hidden="true" id="insights-bars"></svg></div>
-  <div class="proof"><h3>What’s been verified</h3>
-  <p>Version 0.8.0 passed <a href="https://github.com/mangeshraut712/codex-insights/actions/runs/50044175729">182 unit tests</a>. In a <a href="./insights/">two-session synthetic test</a>, it flagged errors in both sessions and suggested a focused retry with zero model calls. Actual coverage depends on local history.</p></div>
-  <div class="actions"><a class="primary" href="./insights/">Try Codex Insights →</a><a href="https://github.com/mangeshraut712/codex-insights">☆ Star Codex Insights</a></div>
- </article>
-</section>
-<div class="note"><span id="fresh" role="status">Checking both packages with npm…</span> Repeat and automated downloads count. <a href="./analytics/">See daily data →</a></div>
-<section class="banner" id="support"><div><span class="kicker">Support my work</span><h2>Did a skill help you?</h2><p>Both skills are free. Your support helps me maintain the tools and test new releases.</p></div>
-<div class="actions"><a class="primary" href="https://github.com/sponsors/mangeshraut712">♡ GitHub Sponsors</a><a class="primary coffee" href="https://buymeacoffee.com/mangeshraut">Buy Me a Coffee ↗</a></div></section>
-<section class="feedback" id="feedback">
-<div><span class="kicker">Feedback</span><h2>Did the skill help?</h2>
-<p>Share one outcome or a step that got in your way. GitHub issues are public. Leave out session logs, personal details, private links and credentials.</p></div>
-<div class="links"><a href="https://github.com/mangeshraut712/mangeshs-merge-guide/issues/new?template=skill-feedback.yml">Merge Guide feedback ↗</a>
-<a href="https://github.com/mangeshraut712/codex-insights/issues/new?template=skill-feedback.yml">Codex Insights feedback ↗</a></div>
-</section>
+<div class="note"><span id="fresh" role="status">Checking both packages with npm…</span> <a href="./analytics/">Compare downloads →</a></div>
+<section class="results"><h2>Release checks</h2><div class="shelf">
+<div><h3>Merge Guide <span>v0.1.10</span></h3><p>All <a href="https://github.com/mangeshraut712/mangeshs-merge-guide/actions/runs/50044856880">12 release checks</a> passed. See how a regression test in <a href="https://github.com/awslabs/stickler/pull/553">AWS Labs Stickler #553</a> verifies the exact file and line a warning points to.</p></div>
+<div><h3>Codex Insights <span>v0.8.0</span></h3><p>All <a href="https://github.com/mangeshraut712/codex-insights/actions/runs/50044175729">182 unit tests</a> passed. In a <a href="./insights/#results">two-session simulation</a>, the local report flagged both failed Git commands without making a model call.</p></div>
+</div></section>
+<section id="support" class="pair"><div><h2>Support my work</h2>
+<p>Both skills are free under the MIT license. Sponsorship helps me test new releases and maintain the installers.</p></div>
+<div class="actions"><a class="primary" href="https://github.com/sponsors/mangeshraut712"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21C7 17 2 13 2 8a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 5-5 9-10 13Z"/></svg> GitHub Sponsors</a><a href="https://buymeacoffee.com/mangeshraut">Buy Me a Coffee ↗</a></div></section>
 </main>
-<footer class="wrap"><span>By <a href="https://github.com/mangeshraut712">Mangesh Raut</a></span>
-<a href="https://github.com/mangeshraut712/mangeshs-merge-guide/blob/main/CONTRIBUTING.md">Contribute to Merge Guide</a>
-<a href="https://github.com/mangeshraut712/codex-insights/blob/main/CONTRIBUTING.md">Contribute to Codex Insights</a></footer>
+<footer class="wrap" id="feedback">
+<div><a class="brand" href="https://github.com/mangeshraut712"><svg width="34" height="28" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 32"><path d="M0 30V2h7l7 12 7-12h7L14 26 7 14v16zm17 0L33 2h7L24 30zm12 0 6-11 5 11z" fill="#161719"/></svg>Mangesh Raut</a>
+<p>Feedback is public. Please leave out private logs and credentials.</p></div>
+<div><a href="./merge-guide/"><b>Merge Guide</b></a>
+<a href="https://github.com/mangeshraut712/mangeshs-merge-guide/blob/main/CONTRIBUTING.md">Contribute ↗</a>
+<a href="https://github.com/mangeshraut712/mangeshs-merge-guide/issues/new?template=skill-feedback.yml">Send feedback ↗</a></div>
+<div><a href="./insights/"><b>Codex Insights</b></a>
+<a href="https://github.com/mangeshraut712/codex-insights/blob/main/CONTRIBUTING.md">Contribute ↗</a>
+<a href="https://github.com/mangeshraut712/codex-insights/issues/new?template=skill-feedback.yml">Send feedback ↗</a></div>
+</footer>
 </body></html>

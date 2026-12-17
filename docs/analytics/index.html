@@ -5,28 +5,26 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Skill downloads · Merge Guide and Codex Insights</title>
 <meta name="description" content="Compare daily and weekly npm downloads for Merge Guide and Codex Insights. Inspect the public numbers and download a CSV.">
-<meta name="theme-color" content="#faf9f4">
+<meta name="theme-color" content="#faf9f6">
 <meta property="og:title" content="Skill downloads · Merge Guide and Codex Insights">
 <meta property="og:description" content="Compare daily and weekly npm downloads for Merge Guide and Codex Insights. Inspect the public numbers and download a CSV.">
-<link rel="stylesheet" href="../site.css?v=3">
-<link rel="icon" href="../branch.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../site.css?v=6">
+<link rel="icon" href="../branch.svg?v=6" type="image/svg+xml">
 <script type="module" src="./chart.js?v=2"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header><nav class="wrap" aria-label="Main">
-<a class="brand" href="../"><img width="33" height="33" src="../branch.svg" alt="">Mangesh’s Skills</a>
-<a href="../merge-guide/">Merge Guide</a>
-<a href="../insights/">Codex Insights</a>
-<a href="../analytics/" aria-current="page">Dashboard</a>
-<a href="#support">Support ♡</a>
+ <a class="brand" href="../"><svg width="39" height="32" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 32"><path d="M0 30V2h7l7 12 7-12h7L14 26 7 14v16zm17 0L33 2h7L24 30zm12 0 6-11 5 11z" fill="#161719"/></svg>Mangesh Raut</a>
+ <a href="../">Skills</a>
+<a aria-current="page" href="../analytics/">Downloads</a>
+<a class="github" href="https://github.com/mangeshraut712">GitHub ↗</a>
+ <a class="support" href="#support"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21C7 17 2 13 2 8a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 5-5 9-10 13Z"/></svg> Support</a>
 </nav></header>
 <main id="main" class="wrap">
-
 <section class="dash">
- <span class="kicker"><b></b>Public analytics / npm</span>
- <h1>Skill <em>downloads</em></h1>
- <p>Compare both packages over the same complete UTC days. Repeat and automated downloads count. The totals cannot tell us how many people use either skill.</p>
+ <h1>npm downloads</h1>
+ <p>Counts include repeat and automated downloads. Each day ends at midnight UTC.</p>
  <div class="between"><div id="periods" class="choices" role="group" aria-label="Days displayed"><button data-days="7" aria-pressed="false">7 days</button><button data-days="14" aria-pressed="false">14 days</button><button data-days="30" aria-pressed="true">30 days</button><button data-days="35" aria-pressed="false">35 days</button></div><button id="refresh">Refresh from npm ↻</button></div>
  <p id="status" role="status">Loading verified public totals…</p>
  <noscript>Use the source links below to view the data without JavaScript.</noscript>
@@ -36,9 +34,9 @@
  <div class="graph"><div id="ticks"></div><div id="bars" role="group" aria-label="Downloads by day. Use left and right arrow keys to explore."></div></div>
  <div id="axis" class="between"></div><output aria-live="polite" id="point"></output></section>
  <h2>Week over week</h2><p>Two consecutive seven-day windows ending on the latest day in the chart.</p>
- <table><thead><tr><th>Package</th><th id="prior"></th><th id="latest"></th><th>Change</th></tr></thead><tbody id="compare"></tbody></table>
+ <div class="scroll"><table><thead><tr><th>Package</th><th id="prior"></th><th id="latest"></th><th>Change</th></tr></thead><tbody id="compare"></tbody></table></div>
  <div class="between"><button id="csv">Download CSV ↓</button><a href="#sources">Check the sources ↓</a></div>
- <details><summary>Daily data table</summary><table><thead><tr><th>UTC date</th><th>Merge Guide</th><th>Codex Insights</th></tr></thead><tbody id="rows"></tbody></table></details>
+ <details><summary>Daily data table</summary><div class="scroll"><table><thead><tr><th>UTC date</th><th>Merge Guide</th><th>Codex Insights</th></tr></thead><tbody id="rows"></tbody></table></div></details>
  </div>
 </section>
 <section class="pair" id="sources">
@@ -48,21 +46,19 @@
  <h3>Codex Insights</h3><div><a id="ciSource" href="https://api.npmjs.org/downloads/range/2026-11-12:2026-12-16/@mangeshraut712/codex-insights">Daily counts ↗</a> · <a href="https://github.com/mangeshraut712/codex-insights">GitHub ↗</a> · <a href="https://www.npmjs.com/package/@mangeshraut712/codex-insights">npm ↗</a></div>
  </div>
 </section>
-<section class="pair support" id="support">
-<div><span class="kicker">Support the projects</span><h2>Did a skill save you time?</h2>
-<p>Star the repository you used to help others find it. Both skills are free. Optional support helps Mangesh maintain the installers, test new releases and write more examples.</p></div>
-<div class="links"><a href="https://github.com/mangeshraut712/mangeshs-merge-guide">☆ Star Merge Guide on GitHub ↗</a>
-<a href="https://github.com/mangeshraut712/codex-insights">☆ Star Codex Insights on GitHub ↗</a>
-<div class="actions"><a class="primary sponsor" href="https://github.com/sponsors/mangeshraut712">♡ GitHub Sponsors</a><a class="primary coffee" href="https://buymeacoffee.com/mangeshraut">Buy Me a Coffee ↗</a></div></div></section>
-<section class="feedback" id="feedback">
-<div><span class="kicker">Feedback</span><h2>Did the skill help?</h2>
-<p>Share one outcome or a step that got in your way. GitHub issues are public. Leave out session logs, personal details, private links and credentials.</p></div>
-<div class="links"><a href="https://github.com/mangeshraut712/mangeshs-merge-guide/issues/new?template=skill-feedback.yml">Merge Guide feedback ↗</a>
-<a href="https://github.com/mangeshraut712/codex-insights/issues/new?template=skill-feedback.yml">Codex Insights feedback ↗</a></div>
-</section>
+
+<section id="support" class="pair"><div><h2>Support my work</h2>
+<p>Both skills are free under the MIT license. Sponsorship helps me test new releases and maintain the installers.</p></div>
+<div class="actions"><a class="primary" href="https://github.com/sponsors/mangeshraut712"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21C7 17 2 13 2 8a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 5-5 9-10 13Z"/></svg> GitHub Sponsors</a><a href="https://buymeacoffee.com/mangeshraut">Buy Me a Coffee ↗</a></div></section>
 </main>
-<footer class="wrap"><span>By <a href="https://github.com/mangeshraut712">Mangesh Raut</a></span>
-<a href="https://github.com/mangeshraut712/mangeshs-merge-guide/blob/main/LICENSE">MIT license</a><a href="https://github.com/mangeshraut712/mangeshs-merge-guide/blob/main/CONTRIBUTING.md">Contribute</a>
-<a href="https://github.com/mangeshraut712/codex-insights">Codex Insights ↗</a></footer>
-</body>
-</html>
+<footer class="wrap" id="feedback">
+<div><a class="brand" href="https://github.com/mangeshraut712"><svg width="34" height="28" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 32"><path d="M0 30V2h7l7 12 7-12h7L14 26 7 14v16zm17 0L33 2h7L24 30zm12 0 6-11 5 11z" fill="#161719"/></svg>Mangesh Raut</a>
+<p>Feedback is public. Please leave out private logs and credentials.</p></div>
+<div><a href="../merge-guide/"><b>Merge Guide</b></a>
+<a href="https://github.com/mangeshraut712/mangeshs-merge-guide/blob/main/CONTRIBUTING.md">Contribute ↗</a>
+<a href="https://github.com/mangeshraut712/mangeshs-merge-guide/issues/new?template=skill-feedback.yml">Send feedback ↗</a></div>
+<div><a href="../insights/"><b>Codex Insights</b></a>
+<a href="https://github.com/mangeshraut712/codex-insights/blob/main/CONTRIBUTING.md">Contribute ↗</a>
+<a href="https://github.com/mangeshraut712/codex-insights/issues/new?template=skill-feedback.yml">Send feedback ↗</a></div>
+</footer>
+</body></html>

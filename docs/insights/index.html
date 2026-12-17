@@ -5,30 +5,31 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Codex Insights · Explore your local sessions</title>
 <meta name="description" content="Explore a synthetic Codex report, check coverage and learn how to run a private local review.">
-<meta name="theme-color" content="#faf9f4">
+<meta name="theme-color" content="#faf9f6">
 <meta property="og:title" content="Codex Insights · Explore your local sessions">
 <meta property="og:description" content="Explore a synthetic Codex report, check coverage and learn how to run a private local review.">
-<link rel="stylesheet" href="../site.css?v=3">
-<link rel="icon" href="../branch.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../site.css?v=6">
+<link rel="icon" href="../branch.svg?v=6" type="image/svg+xml">
 <script type="module" src="./insights.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header><nav class="wrap" aria-label="Main">
-<a class="brand" href="../"><img width="33" height="33" src="../branch.svg" alt="">Mangesh’s Skills</a>
-<a href="../merge-guide/">Merge Guide</a>
-<a href="../insights/" aria-current="page">Codex Insights</a>
-<a href="../analytics/">Dashboard</a>
-<a href="#support">Support ♡</a>
+ <a class="brand" href="../"><svg width="39" height="32" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 32"><path d="M0 30V2h7l7 12 7-12h7L14 26 7 14v16zm17 0L33 2h7L24 30zm12 0 6-11 5 11z" fill="#161719"/></svg>Mangesh Raut</a>
+ <a href="../">Skills</a>
+<a href="../analytics/">Downloads</a>
+<a class="github" href="https://github.com/mangeshraut712">GitHub ↗</a>
+ <a class="support" href="#support"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21C7 17 2 13 2 8a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 5-5 9-10 13Z"/></svg> Support</a>
 </nav></header>
 <main id="main" class="wrap">
-
-
-<section class="hero insights">
- <div class="intro"><span class="kicker"><b></b>Codex Insights · v0.8.0</span>
- <h1>Where did your<br><em>work stall?</em></h1>
- <p>Turn local Codex sessions into a private HTML report. Find repeated failures, check which sessions were included and take one practical prompt into your next task.</p>
- <div class="actions"><a class="primary" href="#install">Run locally ↓</a><a href="https://github.com/mangeshraut712/codex-insights">☆ Star Codex Insights</a></div></div>
+<div class="crumb"><a href="../">Skills</a> &nbsp; / &nbsp; Codex Insights</div>
+<section class="hero trace">
+ <div class="intro"><div class="cover trace">
+ <img alt="" src="../trace.svg">
+ <span class="meta">Skill 02 &nbsp; / &nbsp; v0.8.0</span>
+ <h1>Codex Insights</h1>
+ </div><p>Find recurring errors in your local Codex sessions and get a private HTML report with steps to try next.</p><div class="actions"><a class="primary" href="#install">Run locally ↓</a>
+ <a href="https://github.com/mangeshraut712/codex-insights" aria-label="Star Codex Insights on GitHub"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 3.1 6.4 7 1-5 5 1.1 7-6.2-3.3-6.2 3.3 1.1-7-5-5 7-1z"/></svg> Star on GitHub</a></div></div>
  <article class="demo">
  <div class="between"><span class="kicker">Report preview</span><span class="tag">Synthetic data</span></div>
  <h2>Two sessions, one pattern</h2>
@@ -47,28 +48,25 @@
  <code id="command">npx @mangeshraut712/codex-insights@0.8.0 --local-only --days 7 --no-open</code></div>
  <small role="status" id="message">Open the HTML path printed in your terminal. Review titles and project names before sharing anything.</small></div>
 </section>
-<section class="pair"><div><span class="kicker">02 / Test results</span><h2>What the report caught</h2>
+<section class="pair" id="results"><div><span class="kicker">02 / Test results</span><h2>What the report caught</h2>
 <p>In a local test with two synthetic sessions, both recorded a failed Git command. The report counted two sessions with errors, suggested a focused retry and produced a delivery checklist.</p>
 <a href="https://github.com/mangeshraut712/codex-insights/blob/main/plugin/codex-insights/skills/insights/references/report-modes.md">How suggestions work ↗</a></div>
 <div class="links"><h3>What the results mean</h3><p>Both sessions were readable. The next run reused both. A Git command in a log cannot prove a push succeeded. Check the remote before declaring delivery.</p>
-<a href="https://github.com/mangeshraut712/codex-insights/actions/runs/50044175729">Release test results ↗</a>
+<a href="https://github.com/mangeshraut712/codex-insights/actions/runs/50044175729">182 unit tests passed ↗</a>
 <a href="https://github.com/mangeshraut712/codex-insights/blob/main/docs/examples.md">Try a synthetic report ↗</a></div></section>
-<section class="banner"><div><span class="kicker">Two open-source skills</span><h2>Explore npm downloads</h2><p>Compare Merge Guide with Codex Insights across the same dates.</p></div><a class="primary" href="../analytics/">Open dashboard →</a></section>
-<section class="pair support" id="support">
-<div><span class="kicker">Support the projects</span><h2>Did a skill save you time?</h2>
-<p>Star the repository you used to help others find it. Both skills are free. Optional support helps Mangesh maintain the installers, test new releases and write more examples.</p></div>
-<div class="links"><a href="https://github.com/mangeshraut712/mangeshs-merge-guide">☆ Star Merge Guide on GitHub ↗</a>
-<a href="https://github.com/mangeshraut712/codex-insights">☆ Star Codex Insights on GitHub ↗</a>
-<div class="actions"><a class="primary sponsor" href="https://github.com/sponsors/mangeshraut712">♡ GitHub Sponsors</a><a class="primary coffee" href="https://buymeacoffee.com/mangeshraut">Buy Me a Coffee ↗</a></div></div></section>
-<section class="feedback" id="feedback">
-<div><span class="kicker">Feedback</span><h2>Did the skill help?</h2>
-<p>Share one outcome or a step that got in your way. GitHub issues are public. Leave out session logs, personal details, private links and credentials.</p></div>
-<div class="links"><a href="https://github.com/mangeshraut712/mangeshs-merge-guide/issues/new?template=skill-feedback.yml">Merge Guide feedback ↗</a>
-<a href="https://github.com/mangeshraut712/codex-insights/issues/new?template=skill-feedback.yml">Codex Insights feedback ↗</a></div>
-</section>
+
+<section id="support" class="pair"><div><h2>Support my work</h2>
+<p>Both skills are free under the MIT license. Sponsorship helps me test new releases and maintain the installers.</p></div>
+<div class="actions"><a class="primary" href="https://github.com/sponsors/mangeshraut712"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21C7 17 2 13 2 8a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 5-5 9-10 13Z"/></svg> GitHub Sponsors</a><a href="https://buymeacoffee.com/mangeshraut">Buy Me a Coffee ↗</a></div></section>
 </main>
-<footer class="wrap"><span>By <a href="https://github.com/mangeshraut712">Mangesh Raut</a></span>
-<a href="https://github.com/mangeshraut712/codex-insights/blob/main/LICENSE">MIT license</a><a href="https://github.com/mangeshraut712/codex-insights/blob/main/CONTRIBUTING.md">Contribute</a>
-<a href="https://github.com/mangeshraut712/codex-insights">Codex Insights ↗</a></footer>
-</body>
-</html>
+<footer class="wrap" id="feedback">
+<div><a class="brand" href="https://github.com/mangeshraut712"><svg width="34" height="28" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 32"><path d="M0 30V2h7l7 12 7-12h7L14 26 7 14v16zm17 0L33 2h7L24 30zm12 0 6-11 5 11z" fill="#161719"/></svg>Mangesh Raut</a>
+<p>Feedback is public. Please leave out private logs and credentials.</p></div>
+<div><a href="../merge-guide/"><b>Merge Guide</b></a>
+<a href="https://github.com/mangeshraut712/mangeshs-merge-guide/blob/main/CONTRIBUTING.md">Contribute ↗</a>
+<a href="https://github.com/mangeshraut712/mangeshs-merge-guide/issues/new?template=skill-feedback.yml">Send feedback ↗</a></div>
+<div><a href="../insights/"><b>Codex Insights</b></a>
+<a href="https://github.com/mangeshraut712/codex-insights/blob/main/CONTRIBUTING.md">Contribute ↗</a>
+<a href="https://github.com/mangeshraut712/codex-insights/issues/new?template=skill-feedback.yml">Send feedback ↗</a></div>
+</footer>
+</body></html>
