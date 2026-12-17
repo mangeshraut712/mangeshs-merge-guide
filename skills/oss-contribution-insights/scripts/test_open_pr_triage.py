@@ -44,6 +44,23 @@ def bucket(**overrides):
 
 
 class ClassifyTests(unittest.TestCase):
+    def test_action_required_is_a_gate_not_a_failed_test(self):
+        n = node()
+        rollup = n["commits"]["nodes"][0]["commit"]["statusCheckRollup"]
+        rollup["state"] = "FAILURE"
+        rollup["contexts"]["nodes"] = [{"name": "Review approval", "conclusion": "ACTION_REQUIRED"}]
+        report = triage.build_report([n], NOW, 30)
+        row = report["pull_requests"][0]
+        self.assertEqual(row["bucket"], "inspect_gates")
+        self.assertEqual(row["failing_checks"], [])
+        self.assertEqual(row["action_required_checks"], ["Review approval"])
+        self.assertIn("action required: Review approval", triage.render(report))
+        # A real failure beside the gate must still reach the author-failure queue.
+        rollup["contexts"]["nodes"].append({"name": "unit", "conclusion": "FAILURE"})
+        report = triage.build_report([n], NOW, 30)
+        self.assertEqual(report["pull_requests"][0]["bucket"], "checks_failing")
+        self.assertEqual(report["pull_requests"][0]["failing_checks"], ["unit"])
+
     def test_unavailable_threads_are_distinct_from_an_empty_page(self):
         self.assertEqual(bucket(mergeStateStatus="BLOCKED", reviewThreads=None), "inspect_gates")
         self.assertIsNone(triage.normalize(node(reviewThreads=None))["open_threads"])

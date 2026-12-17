@@ -11,7 +11,7 @@ For C or C++ repositories, use [the C/C++ contribution track](references/c-cpp-c
 
 ## Run a contribution work session
 
-1. Establish the requested outcome and exact authorization. Resume existing owned work before starting another fix. Read current local/remote state and any outstanding review.
+1. Establish the requested outcome and exact authorization. Resume existing owned work before starting another fix. Read current local/remote state and the latest maintainer instructions before editing, including explicit requests to leave a branch unchanged.
 2. Select a wanted, reproducible issue using the criteria below. If no target is given, produce a short ranked shortlist with maintainer need, duplicate risk, verification feasibility and the smallest next step; do not auto-claim issues.
 3. Reproduce on the supported base, identify the contract and real execution path, then implement the smallest sufficient fix within authorized local scope. Follow the validation steps below.
 4. Review the actual final diff and evidence. Prepare a truthful PR and reviewer handoff. Publish within the user’s existing authorization; do not ask again for an already authorized action. When publication is not authorized, prepare a reviewable local result.
@@ -66,7 +66,7 @@ Prepare the repository's requested PR format. Include the problem and reproducer
 
 When publication is authorized, choose draft or ready-for-review from the user’s instructions, repository policy and actual verification. Do not impose a draft requirement on a project that requests ready submissions. Do not publish just to increase counts.
 
-Keep approved scope stable; explain necessary changes and seek renewed review rather than silently expanding it. For feedback, maintain a compact map: maintainer request → change or reasoned response → test or evidence. Address the substance before replying. Update stale branches only when needed and authorized, and recheck affected behavior afterward. Avoid empty progress comments, repeated review nudges, and automated “merged main” messages. Silence is not rejection; choose follow-up timing from explicit project expectations and the user's authorization, not a universal timer.
+For selecting and updating existing PRs, use [the review follow-up checklist](references/maintenance.md#review-follow-up-before-editing). Keep approved scope stable; explain necessary changes and seek renewed review rather than silently expanding it. For feedback, maintain a compact map: maintainer request → change or reasoned response → test or evidence. Address the substance before replying. Update stale branches only when needed and authorized, and recheck affected behavior afterward. Avoid empty progress comments, repeated review nudges, and automated “merged main” messages. Silence is not rejection; choose follow-up timing from explicit project expectations and the user's authorization, not a universal timer.
 
 Merge, auto-merge, deployment, and external communication each retain their own authorization gates. A maintainer owns the upstream decision. Never bypass protections or imply the skill can secure acceptance.
 

@@ -109,9 +109,12 @@ def normalize(n):
     rollup = commit.get("statusCheckRollup")
     contexts = ((rollup or {}).get("contexts") or {}).get("nodes") or []
     failing = []
+    action_required = []
     for c in contexts:
         state = c.get("conclusion") or c.get("state")
-        if state in FAILED:
+        if state == "ACTION_REQUIRED":
+            action_required.append(c.get("name") or c.get("context") or "unnamed check")
+        elif state in FAILED:
             failing.append(c.get("name") or c.get("context") or "unnamed check")
     author = (n.get("author") or {}).get("login")
     # Comment-only reviews are excluded, so a later comment cannot hide an active change request.
@@ -155,6 +158,7 @@ def normalize(n):
         "has_check_contexts": bool(contexts),
         "checks_state": (rollup or {}).get("state"),
         "failing_checks": failing,
+        "action_required_checks": action_required,
         "updated_at": _time(n.get("updatedAt")),
         "last_commit_at": _time(commit.get("committedDate")),
         "last_change_request_at": max(change_requests) if change_requests else None,
@@ -180,6 +184,8 @@ def classify(pr, now, stale_days):
         bucket = "resolve_conflict"
     elif pr["review_decision"] == "CHANGES_REQUESTED" and not _answered(pr):
         bucket = "address_review"
+    elif pr.get("action_required_checks") and not pr["failing_checks"]:
+        bucket = "inspect_gates"
     elif pr["failing_checks"] or pr["checks_state"] in FAILED:
         bucket = "checks_failing"
     elif pr["open_threads"] or pr["threads_partial"]:
@@ -201,7 +207,8 @@ def classify(pr, now, stale_days):
         noise.append(f"{pr['base_merges']} merges from {pr['base']}")
     if pr.get("unanswered_comments", 0) >= 2:
         noise.append(f"{pr['unanswered_comments']} comments with no reply")
-    return {"bucket": bucket, "stale": stale, "failing_checks": pr["failing_checks"], "noise": noise}
+    return {"bucket": bucket, "stale": stale, "failing_checks": pr["failing_checks"],
+            "action_required_checks": pr.get("action_required_checks", []), "noise": noise}
 
 
 def workflow_endpoint(pr):
@@ -275,6 +282,8 @@ def render(report):
         lines += ["", f"{label} ({len(rows)})"]
         for r in sorted(rows, key=lambda r: r["updated_at"] or ""):
             extra = f" [failing: {', '.join(r['failing_checks'])}]" if r["failing_checks"] else ""
+            if r.get("action_required_checks"):
+                extra += f" [action required: {', '.join(r['action_required_checks'])}]"
             if r.get("merge_state"):
                 extra += f" [merge: {r['merge_state']}]"
             if r.get("open_threads") or r.get("threads_partial"):
