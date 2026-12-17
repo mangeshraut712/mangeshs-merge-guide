@@ -1,5 +1,7 @@
 # Documentation
 
+[Installer](installer.md) · [Case studies](case-studies.md)
+
 Start with the [project README](../README.md) for installation and first use.
 
 - [Beginner walkthrough](walkthrough.md)

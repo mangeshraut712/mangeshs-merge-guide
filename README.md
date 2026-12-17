@@ -2,6 +2,10 @@
 
 Merge Guide helps open-source contributors reproduce a bug, test a fix and decide what to do after opening a pull request. The installer supports Codex, Claude Code and Cursor.
 
+Pick one issue with a clear owner, reproduce the failure at its entry point and identify who can take the next step.
+
+[Installer](docs/installer.md) · [Case studies](docs/case-studies.md) · [Troubleshooting](docs/README.md)
+
 [![Release checks](https://github.com/mangeshraut712/mangeshs-merge-guide/actions/workflows/ci.yml/badge.svg)](https://github.com/mangeshraut712/mangeshs-merge-guide/actions)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![npm downloads per week](https://img.shields.io/npm/dw/@mangeshraut712/merge-guide)](https://www.npmjs.com/package/@mangeshraut712/merge-guide)
