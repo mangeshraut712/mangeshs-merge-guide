@@ -30,6 +30,43 @@
 <p>Give Actions Nurse a sanitized log excerpt or a public run URL. Get the failing step, a quote from the evidence and one check for the person who can act.</p>
 <div class="actions"><a class="primary" download href="actions-nurse.zip">Download ZIP ↓</a><a download href="mangeshraut712-actions-nurse-0.1.2.tgz">npm tarball ↓</a></div>
 <p><a href="SHA256SUMS">Verify checksums</a> · <a href="https://github.com/mangeshraut712/actions-nurse/releases/tag/v0.1.2">GitHub release ↗</a> · <a href="https://www.npmjs.com/package/@mangeshraut712/actions-nurse">npm ↗</a></p></div></section>
+<section class="pair" id="field-tests" aria-labelledby="field-title">
+<div>
+<span class="kicker">Field tests · v0.1.2</span>
+<h2 id="field-title">What the logs tell us</h2>
+<p>We compared two versions in 16 fresh Codex sessions using seven failed runs from six repositories. Here are three reports, condensed from those tests.</p>
+<div class="choices" role="group" aria-label="Choose a failed run" id="cases"></div>
+<p>After installing the skill, paste the selected prompt into a fresh Codex session to check the public run yourself.</p>
+<div class="shell" hidden>
+<div class="between"><span>Codex</span><button id="copy" aria-live="polite">Copy prompt</button></div>
+<code id="prompt" style="display:block;margin-top:16px;color:#82dfbf"></code>
+</div>
+</div>
+<div class="demo nurse" style="--tint:#dff6ed" id="reports" aria-live="polite">
+<article data-label="Deployment">
+<span class="kicker">Agent Console · <a href="https://github.com/mangeshraut712/agent-console/actions/runs/48115171875/job/147650511225">Deploy job ↗</a></span>
+<h2>Pages couldn’t find the artifact</h2>
+<p>Step 10 reported “No artifacts named &quot;github-pages&quot; were found for this workflow run.” The upload step had passed.</p>
+<p><strong>Supported finding.</strong> The deployment couldn’t find the named artifact. The reason is unknown.</p>
+<div class="decision"><strong>Next check</strong><p>Compare the name and ID recorded by the <a href="https://github.com/mangeshraut712/agent-console/blob/e3b67ef4c97c9d9b6e6dddc15ae619dfc6fb6682/.github/workflows/pages.yml#L55">upload step</a> with the artifact the deployment expected.</p></div>
+</article>
+<article data-label="Browser test">
+<span class="kicker">Starlight · <a href="https://github.com/mangeshraut712/Starlight-Blogging-Website/actions/runs/49873843901/job/153690968378">Unit tests ↗</a></span>
+<h2>A thumbnail was 12 pixels shorter</h2>
+<p>The <a href="https://github.com/mangeshraut712/Starlight-Blogging-Website/blob/91965240cfce715ba28e29fd8ee4d4d51c2e7336/starlight-ng/src/app/pages/homepage/homepage.component.spec.ts#L83">desktop assertion</a> expected 96px. Chromium measured 84px.</p>
+<p><strong>Hypothesis.</strong> The responsive layout uses 84px at widths up to 1040px. The test viewport is unknown.</p>
+<div class="decision"><strong>Next check</strong><p>Compare the Chromium viewport width during the test with the <a href="https://github.com/mangeshraut712/Starlight-Blogging-Website/blob/91965240cfce715ba28e29fd8ee4d4d51c2e7336/starlight-ng/src/app/pages/homepage/homepage.component.css#L63">1040px breakpoint</a>.</p></div>
+</article>
+<article data-label="Runners">
+<span class="kicker">Merge Guide · <a href="https://github.com/mangeshraut712/mangeshs-merge-guide/actions/runs/48878410649/job/150313173976">Node.js 22 ↗</a> · <a href="https://github.com/mangeshraut712/mangeshs-merge-guide/actions/runs/48878410649/job/150313174245">Node.js 26 ↗</a></span>
+<h2>Two jobs never started</h2>
+<p>Both macOS jobs reported “The job was not acquired by Runner of type hosted even after multiple attempts.” Ten other jobs passed.</p>
+<p><strong>Supported finding.</strong> GitHub couldn’t assign a runner. Capacity warnings alone don’t explain why.</p>
+<div class="decision"><strong>Next check</strong><p>Compare the allocation notices with the successful <a href="https://github.com/mangeshraut712/mangeshs-merge-guide/actions/runs/48878410649/job/150313174385">Node.js 24 job</a> that requested the same macOS runner label.</p></div>
+</article>
+</div>
+</section>
+<script type="module" src="./examples.js"></script>
 <section class="pair"><div><h2>Try it offline</h2><p>Unzip the folder. From its parent directory, run this command with Python 3.12. No account or keys required.</p><code>python3 -I actions-nurse/scripts/replay_ci_case.py</code>
 <h3 style="margin-top:28px">Check a log without installing the skill</h3>
 <p>With Node.js 20+ and Python 3.12, pipe a sanitized excerpt from one step into the CLI. The first run downloads the package from npm.</p>
