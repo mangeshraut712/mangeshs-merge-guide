@@ -5,6 +5,16 @@ description: Tackle useful open-source issues from selection and reproduction th
 
 # Mangesh’s Merge Guide
 
+## Start with one wanted change
+
+- **Find work.** Resume your own PR or the one the user named. Otherwise pick one issue the project still wants. Check assignments, claims, current fixes and overlapping PRs against the same example. If covered, stop. Offer one backup only if the first choice is blocked.
+- **Prove the failure.** On the supported base, run the command, UI action or API call the user actually uses. Record the revision, input, expected result and observed failure. Repeat on the fixed head and check a nearby case that should stay unchanged.
+- **Unblock review.** Compare the tested, approved and current commits. A reproducible regression or inaccurate test plan belongs to the author. A required review or fork approval belongs to an eligible reviewer or maintainer. Name the evidence and next action for each. If permissions are hidden, say what remains unknown.
+
+Try “Use $oss-contribution-insights on this PR. Show the first step I own, do the permitted local work and prepare a handoff. Don’t post or push.”
+
+Use the [five-line PR handoff](references/field-tested-decisions.md#five-line-pr-handoff) and [five review examples](references/field-tested-decisions.md) to show what changed and who acts next.
+
 Help the contributor complete a useful change that a maintainer can confidently evaluate. Default to the current issue or PR, not a history report. Optimize for maintainer value and reviewability, not PR volume or a promised merge rate.
 
 For C or C++ repositories, use [the C/C++ contribution track](references/c-cpp-contributions.md) for build identity, memory/concurrency safety, portability, ABI and sanitizer verification. Follow the target project’s language rather than rewriting unrelated tooling.
@@ -12,7 +22,7 @@ For C or C++ repositories, use [the C/C++ contribution track](references/c-cpp-c
 ## Run a contribution work session
 
 1. Establish the requested outcome and exact authorization. Resume existing owned work before starting another fix. Read current local/remote state and the latest maintainer instructions before editing, including explicit requests to leave a branch unchanged.
-2. Select a wanted, reproducible issue using the criteria below. If no target is given, produce a short ranked shortlist with maintainer need, duplicate risk, verification feasibility and the smallest next step; do not auto-claim issues.
+2. Select a wanted, reproducible issue using the criteria below. If no target is given, explain why the selected issue is wanted, how to verify it and the smallest next step. Do not auto-claim issues.
 3. Reproduce on the supported base, identify the contract and real execution path, then implement the smallest sufficient fix within authorized local scope. Follow the validation steps below.
 4. Review the actual final diff and evidence. Prepare a truthful PR and reviewer handoff. Publish within the user’s existing authorization; do not ask again for an already authorized action. When publication is not authorized, prepare a reviewable local result.
 5. Address review substance with changes and evidence, preserving scope and human-involvement requirements. Revalidate the latest head and distinguish author work from maintainer-only gates.
@@ -59,6 +69,12 @@ Prefer bounded changes with an observable user or maintainer benefit and a credi
 ## Prepare evidence before requesting review
 
 Read [reproduction and final validation](references/validation.md) when implementing or reviewing a patch. Record the base and final revision, reproduce the actual consumer behavior, establish failing-before/passing-after evidence when applicable, and run the repository’s required checks. Distinguish passing, failing, blocked and unrun checks; preserve user changes. Inspect feedback and CI on the current head before claiming readiness. Before every push, run the pre-push checks in that guide: real commit identity, required sign-offs, only intended files, and no force-push during review.
+
+### When the evidence changes
+
+- **Wrong test cited.** Run the cited test and suspected source separately in fresh processes. Trace the log to its emitter and the failure to its assertion. A log alone does not tell you whether either test failed. Correct the description when authorized, or draft the correction. Name the actual signal, the added regression and the user-visible effect.
+- **Order matters.** Replay the reported sequence before shuffling. Run A and B alone, then A → B and B → A in fresh runs with a shared process per pair. Check fixture cleanup before the next test reads shared state. Repeat on base and head. Keep unrelated fixes separate and check ownership and demand before proposing more work.
+- **Approval or CI is unclear.** Inspect the diff since approval, rerun affected checks and verify current review rules. Get required review on the changed code through the authorized process. Check each job against its event, PR and tested revision. Fix a real regression even if a second job needs approval. Green local tests, an empty rollup and a blocked run are distinct outcomes. Avoid repeated reruns and generic pings.
 
 ## Make the maintainer's decision easier
 

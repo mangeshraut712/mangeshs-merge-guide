@@ -8,6 +8,10 @@ Merge Guide helps open-source contributors reproduce a bug, test a fix and decid
 
 [Install the skill](#terminal-installer) · [Try a first contribution](docs/walkthrough.md) · [Review an existing PR](docs/examples.md) · [See the evidence](#project-status-and-adoption)
 
+## Start with one contribution
+
+Choose a wanted change, reproduce the failure through the command or API that users call, and identify who can act next. The [five-line PR handoff](skills/oss-contribution-insights/references/field-tested-decisions.md#five-line-pr-handoff) covers the problem, fix, proof, limits and next owner. [Five reviewer examples](skills/oss-contribution-insights/references/field-tested-decisions.md#what-reviewers-checked) show when to correct a test claim, replay a failing sequence or leave a decision to maintainers.
+
 ## When checks pass but a PR is still blocked
 
 Should you ask for another review, answer a comment or check a branch rule? The optional [PR triage helper](#optional-evidence-helpers) distinguishes cases like these.
@@ -76,8 +80,8 @@ The npm package is `@mangeshraut712/merge-guide`. The installed skill keeps its 
 Use Node.js 22, 24 or 26 (the current CI matrix) and npm:
 
 ```sh
-npx @mangeshraut712/merge-guide@0.1.9 install --target codex --dry-run
-npx @mangeshraut712/merge-guide@0.1.9 install --target codex
+npx @mangeshraut712/merge-guide@0.1.10 install --target codex --dry-run
+npx @mangeshraut712/merge-guide@0.1.10 install --target codex
 ```
 
 Replace `codex` with `claude` or `cursor`. The dry run shows the destination without writing; an existing installation is refused. To keep the installation in a project, run from that project's root and add `--scope project`. The version pin makes these commands reproducible. See [installer options and safe upgrades](docs/installer.md).
