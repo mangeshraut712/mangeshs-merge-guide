@@ -25,18 +25,19 @@
 <main id="main" class="wrap">
 <p class="crumb" style="margin:28px 0"><a href="../">Skills</a> / Actions Nurse</p>
 <section class="hero">
-<div class="cover nurse"><img src="pulse.svg" alt=""><span class="meta">Skill 03 &nbsp; / &nbsp; v0.1.1</span><h1>Actions Nurse</h1></div>
+<div class="cover nurse"><img src="pulse.svg" alt=""><span class="meta">Skill 03 &nbsp; / &nbsp; v0.1.2</span><h1>Actions Nurse</h1></div>
 <div class="intro"><h2>What failed in CI?</h2>
 <p>Give Actions Nurse a sanitized log excerpt or a public run URL. Get the failing step, a quote from the evidence and one check for the person who can act.</p>
-<div class="actions"><a class="primary" download href="actions-nurse.zip">Download ZIP ↓</a><a download href="mangeshraut712-actions-nurse-0.1.1.tgz">npm tarball ↓</a></div>
-<p><a href="SHA256SUMS">Verify checksums</a> · <a href="https://github.com/mangeshraut712/actions-nurse/releases/tag/v0.1.1">GitHub release ↗</a> · <a href="https://www.npmjs.com/package/@mangeshraut712/actions-nurse">npm ↗</a></p></div></section>
+<div class="actions"><a class="primary" download href="actions-nurse.zip">Download ZIP ↓</a><a download href="mangeshraut712-actions-nurse-0.1.2.tgz">npm tarball ↓</a></div>
+<p><a href="SHA256SUMS">Verify checksums</a> · <a href="https://github.com/mangeshraut712/actions-nurse/releases/tag/v0.1.2">GitHub release ↗</a> · <a href="https://www.npmjs.com/package/@mangeshraut712/actions-nurse">npm ↗</a></p></div></section>
 <section class="pair"><div><h2>Try it offline</h2><p>Unzip the folder. From its parent directory, run this command with Python 3.12. No account or keys required.</p><code>python3 -I actions-nurse/scripts/replay_ci_case.py</code>
 <h3 style="margin-top:28px">Check a log without installing the skill</h3>
 <p>With Node.js 20+ and Python 3.12, pipe a sanitized excerpt from one step into the CLI. The first run downloads the package from npm.</p>
-<code>npx --yes @mangeshraut712/actions-nurse@0.1.1 triage &lt; sanitized.log</code>
-<p>Version 0.1.1 recognizes Playwright count mismatches, browser startup errors and explicit hosted runner allocation failures. It prints the matching line number and one check without echoing your log.</p></div>
+<code>npx --yes @mangeshraut712/actions-nurse@0.1.2 triage &lt; sanitized.log</code>
+<p>Version 0.1.2 recognizes npm lockfile mismatches, Python import failures, TypeScript errors and missing Pages artifacts. It prints the matching line number and one check without echoing your log.</p></div>
 <div><h2>Use the skill</h2><p>Copy the complete folder into a trusted project’s <code>.agents/skills/</code> directory if no installation exists. Start a new Codex session and try <code>$actions-nurse replay the offline examples</code>.</p>
-<p>With Node.js 20+ and Python 3.12, preview the install from npm.</p><code>npx --yes @mangeshraut712/actions-nurse@0.1.1 install --target codex --dry-run</code><p>Remove <code>--dry-run</code> to install. Other targets are <code>claude</code> and <code>cursor</code>.</p><p>For the downloaded tarball, run this in the download folder on macOS or Linux.</p><code>npx --offline --yes --package="$PWD/mangeshraut712-actions-nurse-0.1.1.tgz" actions-nurse demo</code></div></section>
+<p>For a three-line report, replace the placeholder with a public run URL.</p><code>$actions-nurse summary &lt;run URL&gt;</code><p>Omit <strong>summary</strong> for the full report with verified matrix labels and source links when available.</p>
+<p>With Node.js 20+ and Python 3.12, preview the install from npm.</p><code>npx --yes @mangeshraut712/actions-nurse@0.1.2 install --target codex --dry-run</code><p>Remove <code>--dry-run</code> to install. Other targets are <code>claude</code> and <code>cursor</code>.</p><p>For the downloaded tarball, run this in the download folder on macOS or Linux.</p><code>npx --offline --yes --package="$PWD/mangeshraut712-actions-nurse-0.1.2.tgz" actions-nurse demo</code></div></section>
 <section class="pair" id="examples"><div><span class="kicker">Synthetic · Supported</span><h2>Two missing exports</h2><p>TS2305 identifies <code>ActiveBurnStreakSummary</code> and <code>estimateRouteBurn</code>. The change author can compare the named imports with the exports of <code>./types</code> and <code>./scoring</code>.</p></div>
 <div><span class="kicker">Historical · Unknown</span><h2>Docker smoke test</h2><p>The <a href="https://github.com/mangeshraut712/actions-nurse/actions/runs/40328653045/job/121591898621">failed job</a> reports exit code 7. The later green run cannot establish the cause. Ask the run owner for the first sanitized error near the health probe.</p></div></section>
 <section class="pair"><h2>Keep logs private</h2><p>The demo runs locally. A public URL triggers anonymous GitHub access. Remove secrets before sharing an excerpt with your assistant. The skill never needs credentials or reruns a job.</p></section>
