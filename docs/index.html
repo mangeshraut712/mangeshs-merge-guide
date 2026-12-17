@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mangesh’s Skills · Merge Guide and Codex Insights</title>
-<meta name="description" content="Two free, open-source skills by Mangesh Raut. Review a pull request or explore local Codex sessions. See results and try either skill.">
+<title>Mangesh’s Skills · Merge Guide, Codex Insights and Actions Nurse</title>
+<meta name="description" content="Three free skills by Mangesh Raut. Review a pull request, explore local Codex sessions or diagnose a failed GitHub Actions run.">
 <meta name="theme-color" content="#faf9f6">
-<meta property="og:title" content="Mangesh’s Skills · Merge Guide and Codex Insights">
-<meta property="og:description" content="Two free, open-source skills by Mangesh Raut. Review a pull request or explore local Codex sessions. See results and try either skill.">
+<meta property="og:title" content="Mangesh’s Skills · Merge Guide, Codex Insights and Actions Nurse">
+<meta property="og:description" content="Three free skills by Mangesh Raut. Review a pull request, explore local Codex sessions or diagnose a failed GitHub Actions run.">
 <link rel="stylesheet" href="./site.css?v=6">
 <link rel="icon" href="./branch.svg?v=6" type="image/svg+xml">
 <script type="module" src="./home.js"></script>
-<link rel="stylesheet" href="./home.css?v=6">
+<link rel="stylesheet" href="./home.css?v=7">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -24,7 +24,7 @@
 </nav></header>
 <main id="main" class="wrap">
 <div class="mast"><h1>Open-source skills</h1>
-<p>Review pull requests in Codex, Claude Code or Cursor. Explore your Codex history locally. Both skills are free.</p></div>
+<p>Review pull requests, explore your Codex history or find the first error in a failed GitHub Actions run.</p></div>
 <section class="shelf" aria-label="Skills" id="install">
 <article class="skill merge">
  <a href="./merge-guide/" aria-label="Explore Merge Guide"><div class="cover merge">
@@ -50,14 +50,27 @@
  <div class="actions"><a class="primary" href="./insights/">Explore skill →</a>
  <a href="https://github.com/mangeshraut712/codex-insights" aria-label="Star Codex Insights on GitHub"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 3.1 6.4 7 1-5 5 1.1 7-6.2-3.3-6.2 3.3 1.1-7-5-5 7-1z"/></svg> Star on GitHub</a></div>
 </article>
+<article class="skill nurse">
+ <a href="./actions-nurse/" aria-label="Explore Actions Nurse"><div class="cover nurse">
+ <img alt="" src="./actions-nurse/pulse.svg">
+ <span class="meta">Skill 03 &nbsp; / &nbsp; v0.1.0</span>
+ <h2>Actions Nurse</h2>
+ <span class="go" aria-hidden="true">↗</span>
+ </div></a>
+ <p>Trace a failed GitHub Actions step to the first useful error and get one safe next check.</p>
+ <a class="numbers" href="./actions-nurse/#examples"><div><strong>2</strong> offline examples · no API key</div><svg viewBox="0 0 120 42" aria-hidden="true"><path d="M2 24H35L45 9 58 36 74 4 86 24H118" fill="none" stroke="var(--bar)" stroke-width="3"/></svg></a>
+ <div class="actions"><a class="primary" href="./actions-nurse/">Explore skill →</a>
+ <a href="https://github.com/mangeshraut712/actions-nurse" aria-label="Star Actions Nurse on GitHub"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 3.1 6.4 7 1-5 5 1.1 7-6.2-3.3-6.2 3.3 1.1-7-5-5 7-1z"/></svg> Star on GitHub</a></div>
+</article>
 </section>
-<div class="note"><span id="fresh" role="status">Checking both packages with npm…</span> <a href="./analytics/">Compare downloads →</a></div>
+<div class="note"><span id="fresh" role="status">Checking Merge Guide and Codex Insights with npm…</span> <a href="./analytics/">Compare downloads →</a></div>
 <section class="results"><h2>Release checks</h2><div class="shelf">
 <div><h3>Merge Guide <span>v0.1.10</span></h3><p>All <a href="https://github.com/mangeshraut712/mangeshs-merge-guide/actions/runs/50044856880">12 release checks</a> passed. See how a regression test in <a href="https://github.com/awslabs/stickler/pull/553">AWS Labs Stickler #553</a> verifies the exact file and line a warning points to.</p></div>
 <div><h3>Codex Insights <span>v0.8.0</span></h3><p>All <a href="https://github.com/mangeshraut712/codex-insights/actions/runs/50044175729">182 unit tests</a> passed. In a <a href="./insights/#results">two-session simulation</a>, the local report flagged both failed Git commands without making a model call.</p></div>
+<div><h3>Actions Nurse <span>v0.1.0</span></h3><p>All <a href="https://github.com/mangeshraut712/actions-nurse/actions/runs/50061865389">167 Python tests</a> passed. <a href="./actions-nurse/#examples">See why exit code 7 alone cannot explain a failed health check.</a></p></div>
 </div></section>
 <section id="support" class="pair"><div><h2>Support my work</h2>
-<p>Both skills are free under the MIT license. Sponsorship helps me test new releases and maintain the installers.</p></div>
+<p>All three skills are free under the MIT license. Sponsorship helps me test new releases and maintain the installers.</p></div>
 <div class="actions"><a class="primary" href="https://github.com/sponsors/mangeshraut712"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21C7 17 2 13 2 8a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 5-5 9-10 13Z"/></svg> GitHub Sponsors</a><a href="https://buymeacoffee.com/mangeshraut">Buy Me a Coffee ↗</a></div></section>
 </main>
 <footer class="wrap" id="feedback">
@@ -69,5 +82,8 @@
 <div><a href="./insights/"><b>Codex Insights</b></a>
 <a href="https://github.com/mangeshraut712/codex-insights/blob/main/CONTRIBUTING.md">Contribute ↗</a>
 <a href="https://github.com/mangeshraut712/codex-insights/issues/new?template=skill-feedback.yml">Send feedback ↗</a></div>
+<div><a href="./actions-nurse/"><b>Actions Nurse</b></a>
+<a href="https://github.com/mangeshraut712/actions-nurse">Repository ↗</a>
+<a href="https://github.com/mangeshraut712/actions-nurse/issues/new">Send feedback ↗</a></div>
 </footer>
 </body></html>

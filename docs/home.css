@@ -27,3 +27,17 @@
 .note{margin-bottom:35px}
 .results .shelf{gap:24px}
 }
+.nurse{--accent:#82dfbf;--bar:#147458}
+@media(min-width:1000px){
+.shelf{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.skill .actions a{padding:0 10px;font-size:14px}
+.numbers strong{display:block}
+footer.wrap{grid-template-columns:2fr repeat(3,1fr)}
+}
+@media(min-width:741px) and (max-width:999px){
+.skill.nurse{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:16px 24px;align-items:center}
+.skill.nurse>a:first-child{grid-row:1/4}
+.skill.nurse>p,.nurse .numbers{margin:0}
+footer.wrap{grid-template-columns:repeat(3,1fr)}
+footer div:first-child{grid-column:1/-1}
+}
