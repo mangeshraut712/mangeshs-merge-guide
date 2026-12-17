@@ -84,12 +84,13 @@ function render() {
 }
 
 async function get(url) {
-  const response = await fetch(url, {referrerPolicy:'no-referrer', credentials:'omit', signal:AbortSignal.timeout(12000)})
+  const response = await fetch(url, {cache:'no-store', referrerPolicy:'no-referrer', credentials:'omit', signal:AbortSignal.timeout(12000)})
   if (!response.ok) throw new Error('Data unavailable')
   return response.json()
 }
 
 async function refresh() {
+  if (el('refresh').disabled) return
   el('refresh').disabled = true
   el('status').textContent = 'Checking daily downloads and both totals…'
   try {
@@ -99,8 +100,7 @@ async function refresh() {
     render()
     el('status').textContent = 'Verified with npm through ' + data.at(-1)[0] + ' UTC.'
   } catch {
-    el('status').textContent = 'Refresh unavailable. ' + (data.length
-      ? 'Keeping verified data through ' + data.at(-1)[0] + ' UTC.' : 'Use the source links below or retry.')
+    showFallback()
   } finally {
     el('refresh').disabled = false
   }
@@ -119,15 +119,29 @@ el('csv').onclick = () => {
   link.click()
   setTimeout(() => URL.revokeObjectURL(link.href), 1000)
 }
-el('refresh').disabled = true
-try {
-  const snapshot = await get('./downloads.json')
-  const end = snapshot[0][0].end
-  data = validate(daysEnding(end), snapshot)
-  render()
-  el('status').textContent = 'Verified snapshot through ' + end + ' UTC. Refresh for newer data.'
-} catch {
-  el('status').textContent = 'Snapshot unavailable. Refresh from npm or use the source links below.'
-}
-el('refresh').disabled = false
 el('refresh').onclick = refresh
+// Normal navigation runs the module once. History restoration reuses the old document.
+window.addEventListener('pageshow', event => {
+  if (event.persisted) refresh()
+})
+
+// Start both reads immediately. A late fallback must never replace live data.
+async function fallback() {
+  try {
+    const snapshot = await get('./downloads.json')
+    if (data.length) return
+    data = validate(daysEnding(snapshot[0][0].end), snapshot)
+    render()
+    if (!el('refresh').disabled) showFallback()
+  } catch {
+    // A missing snapshot does not prevent a live refresh.
+  }
+}
+
+function showFallback() {
+  el('status').textContent = 'Refresh unavailable. ' + (data.length
+    ? 'Keeping verified data through ' + data.at(-1)[0] + ' UTC.' : 'Use the source links below or retry.')
+}
+
+fallback()
+refresh()

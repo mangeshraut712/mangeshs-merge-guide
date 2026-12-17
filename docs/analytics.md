@@ -1,6 +1,6 @@
 # Adoption analytics
 
-[Compare both skills on the public dashboard](https://mangeshraut712.github.io/mangeshs-merge-guide/analytics/). Select a period, inspect daily counts or download a CSV. Refresh checks the two public npm packages over the same 35 UTC days. The dated snapshot stays visible if the request fails. No private GitHub traffic or skill activity is included.
+[Compare both skills on the public dashboard](https://mangeshraut712.github.io/mangeshs-merge-guide/analytics/). Select a period, inspect daily counts or download a CSV. Every time you open the dashboard, your browser checks both packages directly with npm for the same 35 complete UTC days. The dated snapshot stays visible if the request fails. No private GitHub traffic or skill activity is included.
 
 
 ## Reproduce the November 17 – December 16, 2026 count
@@ -54,4 +54,4 @@ The metrics do not establish better contribution acceptance rates, model accurac
 
 ## Update the website snapshot
 
-The dashboard starts with a verified snapshot. Its refresh button requests public npm counts for both packages and changes only the viewer’s current page. To update the checked-in snapshot, run `npm run metrics:dashboard` with Node.js 20 or later. To choose a particular cutoff, use `npm run metrics:dashboard -- 2026-12-16`. Review the 35 days in `docs/analytics/downloads.json` and run `npm test` before publishing. There is no scheduled refresh.
+The dashboard loads the verified snapshot alongside the live requests. The refresh button retries them without reloading the page. To update the checked-in snapshot, run `npm run metrics:dashboard` with Node.js 20 or later. To choose a particular cutoff, use `npm run metrics:dashboard -- 2026-12-16`. Review the 35 days in `docs/analytics/downloads.json` and run `npm test` before publishing. There is no scheduled refresh.
