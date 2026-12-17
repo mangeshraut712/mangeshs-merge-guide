@@ -1,0 +1,26 @@
+.brand[aria-current]{text-decoration:none}
+.welcome{text-align:center;padding:52px 0 34px}
+.welcome h1{font-size:clamp(40px,5vw,64px);margin:14px 0}
+.welcome p{margin:0 auto;max-width:74ch;font-size:17px}
+.shelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.skill{--accent:#106558;--wash:#edf6ef;display:flex;flex-direction:column;border:1px solid var(--rule);background:white;border-radius:22px;padding:clamp(20px,2.5vw,32px);box-shadow:0 10px 30px #17352909}
+.violet{--accent:#5843a4;--wash:#f2effb}
+.skill a,.skill .kicker{color:var(--accent)}
+.identity,.numbers{display:flex;align-items:center;gap:15px}
+.identity h2{margin:2px 0 0;font-size:clamp(26px,3vw,34px)}
+.identity .kicker{font-size:11px}
+.skill>p{min-height:4.7em;margin:16px 0}
+.numbers{background:var(--wash);padding:16px 19px;border-radius:14px;justify-content:space-between;color:var(--accent);font-size:13px}
+.numbers strong{display:block;font-size:34px;line-height:1.15;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.numbers svg{width:40%;fill:currentColor}
+.proof{padding:20px 0;flex:1}
+.proof h3{font-size:17px}
+.proof p{font-size:15px;margin:6px 0}
+.skill .actions,.banner .actions{margin:0;gap:16px;font-size:15px}
+.skill .primary{background:var(--accent);color:white}
+.primary:hover{filter:brightness(.9)}
+.note{text-align:center;padding:22px 0 42px;color:var(--sub);font-size:14px}
+.banner .coffee{background:#ffdd57;color:#28271d}
+.banner p{max-width:56ch}
+@media(max-width:940px){.skill .actions{flex-direction:column;align-items:stretch;text-align:center}}
+@media(max-width:760px){.shelf{grid-template-columns:1fr}.welcome{padding:34px 0 24px}.skill>p{min-height:0}.numbers{padding:12px}.identity{gap:10px}.identity .kicker{letter-spacing:0}}

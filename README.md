@@ -6,11 +6,16 @@ Merge Guide helps open-source contributors reproduce a bug, test a fix and decid
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![npm downloads per week](https://img.shields.io/npm/dw/@mangeshraut712/merge-guide)](https://www.npmjs.com/package/@mangeshraut712/merge-guide)
 
-[Explore Merge Guide](https://mangeshraut712.github.io/mangeshs-merge-guide/) · [Public downloads dashboard](https://mangeshraut712.github.io/mangeshs-merge-guide/analytics/) · [Share feedback](https://github.com/mangeshraut712/mangeshs-merge-guide/issues/new?template=skill-feedback.yml) (public, omit private data)
+[All skills](https://mangeshraut712.github.io/mangeshs-merge-guide/) · [Try Merge Guide](https://mangeshraut712.github.io/mangeshs-merge-guide/merge-guide/) · [Live npm downloads](https://mangeshraut712.github.io/mangeshs-merge-guide/analytics/) · [Share feedback](https://github.com/mangeshraut712/mangeshs-merge-guide/issues/new?template=skill-feedback.yml) (public, omit private data)
 
 [Install the skill](#terminal-installer) · [Try a first contribution](docs/walkthrough.md) · [Review an existing PR](docs/examples.md) · [See the evidence](#project-status-and-adoption)
 
-If Merge Guide helped you, [star this repository](https://github.com/mangeshraut712/mangeshs-merge-guide) so others can find it. You can also support ongoing maintenance through [GitHub Sponsors](https://github.com/sponsors/mangeshraut712) or [Buy Me a Coffee](https://buymeacoffee.com/mangeshraut). Both skills are free.
+### Use it, contribute or support
+
+- **Try it first.** Preview the install with `npx @mangeshraut712/merge-guide@0.1.10 install --target codex --dry-run`. Replace `codex` with `claude` or `cursor` for those agents.
+- **Help improve it.** [Contribute a test or example](CONTRIBUTING.md), or [star Merge Guide](https://github.com/mangeshraut712/mangeshs-merge-guide) to help others find it.
+- **Support maintenance.** Both skills are free under the [MIT license](LICENSE). Optional support through [GitHub Sponsors](https://github.com/sponsors/mangeshraut712) or [Buy Me a Coffee](https://buymeacoffee.com/mangeshraut) helps me maintain them.
+- **Explore the other skill.** Use [Codex Insights](https://mangeshraut712.github.io/mangeshs-merge-guide/insights/) to review your local Codex sessions.
 
 ## Start with one contribution
 
