@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skill downloads · Merge Guide and Codex Insights</title>
+<meta name="description" content="Compare daily and weekly npm downloads for Merge Guide and Codex Insights. Inspect the public numbers and download a CSV.">
+<meta name="theme-color" content="#faf9f4">
+<meta property="og:title" content="Skill downloads · Merge Guide and Codex Insights">
+<meta property="og:description" content="Compare daily and weekly npm downloads for Merge Guide and Codex Insights. Inspect the public numbers and download a CSV.">
+<link rel="stylesheet" href="../site.css">
+<link rel="icon" href="../branch.svg" type="image/svg+xml">
+<script type="module" src="./chart.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="../"><img width="33" height="33" src="../branch.svg" alt="">Merge Guide</a>
+<a href="../#install">Install</a>
+<a href="../analytics/" aria-current="page">Dashboard</a>
+<a class="git" href="https://github.com/mangeshraut712/mangeshs-merge-guide">GitHub ↗</a>
+</nav></header>
+<main id="main" class="wrap">
+
+<section class="dash">
+ <span class="kicker"><b></b>Public analytics / npm</span>
+ <h1>Skill <em>downloads</em></h1>
+ <p>Compare both packages over the same complete UTC days. Repeat and automated downloads count. The totals cannot tell us how many people use either skill.</p>
+ <div class="between"><div id="periods" class="choices" role="group" aria-label="Days displayed"><button data-days="7" aria-pressed="false">7 days</button><button data-days="14" aria-pressed="false">14 days</button><button data-days="30" aria-pressed="true">30 days</button><button data-days="35" aria-pressed="false">35 days</button></div><button id="refresh">Refresh from npm ↻</button></div>
+ <p id="status" role="status">Loading verified public totals…</p>
+ <noscript>Use the source links below to view the data without JavaScript.</noscript>
+ <div id="stats" hidden>
+ <div class="figures"><div>Combined<strong id="sum"></strong></div><div><span class="key"></span>Merge Guide<strong id="mg"></strong></div><div><span class="key alt"></span>Codex Insights<strong id="ci"></strong></div></div>
+ <section class="panel"><div class="between"><h2>Daily downloads</h2><span id="dates"></span></div>
+ <div class="graph"><div id="ticks"></div><div id="bars" role="group" aria-label="Downloads by day. Use left and right arrow keys to explore."></div></div>
+ <div id="axis" class="between"></div><output aria-live="polite" id="point"></output></section>
+ <h2>Week over week</h2><p>Two consecutive seven-day windows ending on the latest day in the chart.</p>
+ <table><thead><tr><th>Package</th><th id="prior"></th><th id="latest"></th><th>Change</th></tr></thead><tbody id="compare"></tbody></table>
+ <div class="between"><button id="csv">Download CSV ↓</button><a href="#sources">Check the sources ↓</a></div>
+ <details><summary>Daily data table</summary><table><thead><tr><th>UTC date</th><th>Merge Guide</th><th>Codex Insights</th></tr></thead><tbody id="rows"></tbody></table></details>
+ </div>
+</section>
+<section class="pair" id="sources">
+ <div><span class="kicker">Method</span><h2>Public data only</h2><p>Refresh requests 35 days directly from npm. Each daily series must agree with its fixed-date total before either chart changes. A dated snapshot remains available if npm is behind.</p><p>These pages collect no session history or private GitHub traffic. Refresh sends a request to npm from your browser.</p></div>
+ <div class="links">
+ <h3>Merge Guide</h3><div><a id="mgSource" href="https://api.npmjs.org/downloads/range/2026-11-12:2026-12-16/@mangeshraut712/merge-guide">Daily counts ↗</a> · <a href="https://github.com/mangeshraut712/mangeshs-merge-guide">GitHub ↗</a> · <a href="https://www.npmjs.com/package/@mangeshraut712/merge-guide">npm ↗</a></div>
+ <h3>Codex Insights</h3><div><a id="ciSource" href="https://api.npmjs.org/downloads/range/2026-11-12:2026-12-16/@mangeshraut712/codex-insights">Daily counts ↗</a> · <a href="https://github.com/mangeshraut712/codex-insights">GitHub ↗</a> · <a href="https://www.npmjs.com/package/@mangeshraut712/codex-insights">npm ↗</a></div>
+ </div>
+</section>
+<section class="feedback" id="feedback">
+<div><span class="kicker">Feedback</span><h2>Did the skill help?</h2>
+<p>Share one outcome or a step that got in your way. GitHub issues are public. Leave out session logs, personal details, private links and credentials.</p></div>
+<div class="links"><a href="https://github.com/mangeshraut712/mangeshs-merge-guide/issues/new?template=skill-feedback.yml">Merge Guide feedback ↗</a>
+<a href="https://github.com/mangeshraut712/codex-insights/issues/new?template=skill-feedback.yml">Codex Insights feedback ↗</a></div>
+</section>
+</main>
+<footer class="wrap"><span>By <a href="https://github.com/mangeshraut712">Mangesh Raut</a></span>
+<a href="https://github.com/mangeshraut712/mangeshs-merge-guide/blob/main/LICENSE">MIT license</a><a href="https://github.com/mangeshraut712/mangeshs-merge-guide/blob/main/CONTRIBUTING.md">Contribute</a>
+<a href="https://github.com/mangeshraut712/codex-insights">Codex Insights ↗</a></footer>
+</body>
+</html>

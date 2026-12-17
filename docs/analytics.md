@@ -1,5 +1,8 @@
 # Adoption analytics
 
+[Compare both skills on the public dashboard](https://mangeshraut712.github.io/mangeshs-merge-guide/analytics/). Select a period, inspect daily counts or download a CSV. Refresh checks the two public npm packages over the same 35 UTC days. The dated snapshot stays visible if the request fails. No private GitHub traffic or skill activity is included.
+
+
 ## Reproduce the November 17 – December 16, 2026 count
 
 The [dated npm total](https://api.npmjs.org/downloads/point/2026-11-17:2026-12-16/@mangeshraut712/merge-guide) and the sum of the [30 daily counts](https://api.npmjs.org/downloads/range/2026-11-17:2026-12-16/@mangeshraut712/merge-guide) both give **1,517 downloads**. The weekly badge and the rolling URL in the [snapshot](adoption.json) change over time. Use the dated links to check this period.
@@ -48,3 +51,7 @@ The machine-readable [snapshot](adoption.json) records its UTC retrieval time an
 Refresh from the repository root with `npm run metrics` (Python 3.9+, authenticated GitHub CLI and network access required). Review and commit `docs/adoption.json`; update any dated README summary from the same snapshot. No recurring job is installed.
 
 The metrics do not establish better contribution acceptance rates, model accuracy or time savings. Those require a defined comparison dataset and reproducible evaluation. Fixture tests demonstrate supported behavior only.
+
+## Update the website snapshot
+
+The dashboard starts with a verified snapshot. Its refresh button requests public npm counts for both packages and changes only the viewer’s current page. To update the checked-in snapshot, run `npm run metrics:dashboard` with Node.js 20 or later. To choose a particular cutoff, use `npm run metrics:dashboard -- 2026-12-16`. Review the 35 days in `docs/analytics/downloads.json` and run `npm test` before publishing. There is no scheduled refresh.

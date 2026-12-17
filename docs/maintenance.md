@@ -14,9 +14,11 @@ Contributions are welcome through [CONTRIBUTING.md](../CONTRIBUTING.md). Do not 
 
 ## Publishing with provenance
 
-Release 0.1.3 introduces the manually dispatched `release.yml` workflow. Ordinary pushes do not publish. After the exact main commit passes all nine release checks, dispatch **Publish npm with provenance** on main. The workflow repeats installer, packed-package and Python validation before publishing from a GitHub-hosted runner with `id-token: write`. Configure `NPM_TOKEN` as a repository secret with publishing access to this package and the npm permissions required for unattended publication; never commit the token.
+Release 0.1.3 introduces the manually dispatched `release.yml` workflow. Ordinary pushes do not publish. After the exact main commit passes all release checks, dispatch **Publish npm with provenance** on main. The workflow repeats installer, packed-package and Python validation before publishing from a GitHub-hosted runner with `id-token: write`. Configure `NPM_TOKEN` as a repository secret with publishing access to this package and the npm permissions required for unattended publication; never commit the token.
 
-The package enables `publishConfig.provenance`. Release publication must use the hosted workflow, not a local terminal. Confirm registry availability, download the public tarball, verify the provenance attestation and run fresh-cache npx installation checks before announcing success. Release 0.1.2 remains available without provenance; its artifact is unchanged.
+The package enables `publishConfig.provenance`. Release publication must use the hosted workflow, not a local terminal. Confirm registry availability, download the public tarball, verify the provenance attestation and run fresh-cache npx installation checks before announcing success. The workflow publishes only to npm. To finish a release, verify that the npm `gitHead`, the tested commit and the remote version tag match. Create a GitHub release from that existing tag with `gh release create vX.Y.Z --verify-tag --repo mangeshraut712/mangeshs-merge-guide --notes-file NOTES.md` after reviewing the notes. Check the public release and `releases/latest` before updating the website. Never move a published tag to resolve a discrepancy.
+
+Release 0.1.2 remains available without provenance; its artifact is unchanged.
 
 ## Opt-in reviewed merges
 

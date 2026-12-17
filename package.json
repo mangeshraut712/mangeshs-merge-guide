@@ -26,9 +26,10 @@
     "SECURITY.md"
   ],
   "scripts": {
-    "test": "node --test test/installer.test.js test/plugin.test.js",
+    "test": "node --test test/installer.test.js test/plugin.test.js test/dashboard.test.js",
     "test:package": "node test/package-smoke.js",
-    "metrics": "python3 scripts/update-adoption.py"
+    "metrics": "python3 scripts/update-adoption.py",
+    "metrics:dashboard": "node scripts/dashboard.mjs"
   },
   "repository": {
     "type": "git",
