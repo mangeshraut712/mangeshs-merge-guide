@@ -143,3 +143,16 @@ nav{gap:13px}
 .tag,.kicker{font-size:11px}
 .figures{font-size:12px}
 }
+
+/* Reference library */
+:root{--paper:#f5f3ec;--ink:#1d2724;--line:#c9ccc2}
+body header{border-bottom:1px solid var(--ink)}
+.wrap h1,.wrap h2{font-family:Georgia,serif;font-weight:400;letter-spacing:-.045em}
+.wrap h1{font-size:clamp(2.8rem,6.5vw,6.6rem);line-height:1.02}
+main.wrap .cover{border-radius:2px;border-left:8px double #1d27244a;box-shadow:0 4px 0 #1d272420}
+main.wrap .cover .meta{font-family:var(--mono);text-transform:uppercase;font-size:12px;letter-spacing:.06em}
+main.wrap .primary{border-radius:5px;min-height:44px}
+main.wrap :is(pre,table,dl){font-variant-numeric:tabular-nums}
+main.wrap table th{font:600 12px/1.5 var(--mono);text-transform:uppercase}
+main.wrap section:not(.hero,.shelf)>h2{padding-top:12px;border-top:2px solid var(--ink)}
+.wrap a:focus-visible{outline:3px solid #3467d2;outline-offset:4px}

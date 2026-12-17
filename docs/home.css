@@ -41,3 +41,12 @@ footer.wrap{grid-template-columns:2fr repeat(3,1fr)}
 footer.wrap{grid-template-columns:repeat(3,1fr)}
 footer div:first-child{grid-column:1/-1}
 }
+
+.mast{display:grid;grid-template-columns:1fr minmax(260px,32%);align-items:end;gap:12px 28px;margin-block:40px 32px;padding-bottom:30px;border-bottom:1px solid var(--ink)}
+.mast .index-label{grid-column:1/-1;font:12px var(--mono);text-transform:uppercase;letter-spacing:.1em}
+.mast p{width:auto;max-width:45ch}
+.skill{min-width:0}
+.skill>p{font-size:17px;line-height:1.55;margin-block:22px}
+.skill .numbers{border-top:1px solid var(--ink);font-variant-numeric:tabular-nums}
+.skill .cover h2{font-size:clamp(2rem,3.3vw,3.25rem)}
+@media(max-width:850px){.mast{grid-template-columns:1fr;margin-block:26px}.mast p{max-width:60ch}}
