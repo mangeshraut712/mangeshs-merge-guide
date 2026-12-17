@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {change, daysEnding, packages, readWindow, totals, validate} from '../docs/analytics/metrics.js'
+import {checkUpdate, change, daysEnding, packages, readWindow, totals, validate} from '../docs/analytics/metrics.js'
 
 const snapshot = JSON.parse(readFileSync(new URL('../docs/analytics/downloads.json', import.meta.url)))
 const dates = daysEnding(snapshot[0][0].end)
@@ -88,4 +88,16 @@ test('every published page links all three skills, support and download data', (
       assert.ok(ids.includes('install') && ids.includes('command') && ids.includes('copy'))
     }
   }
+})
+
+test('automatic updates accept first reports and corrections but preserve confirmed data on outages', () => {
+  const pending = [['2026-12-16', 10, 20, null]]
+  const first = [['2026-12-17', 11, 21, 0]]
+  const reported = [['2026-12-17', 11, 21, 4]]
+  assert.equal(checkUpdate([], pending), pending)
+  assert.equal(checkUpdate(pending, first), first)
+  assert.equal(checkUpdate(first, reported), reported)
+  assert.equal(checkUpdate(reported, first), first)
+  assert.throws(() => checkUpdate(reported, [['2026-12-18', 12, 22, null]]))
+  assert.throws(() => checkUpdate(reported, [['2026-12-16', 10, 20, 3]]))
 })

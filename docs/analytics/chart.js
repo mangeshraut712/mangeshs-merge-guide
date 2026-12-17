@@ -1,4 +1,4 @@
-import {packages, names, format, dateKey, daysEnding, validate, readWindow, totals, source, change} from './metrics.js?v=3'
+import {checkUpdate, watchDownloads, packages, names, format, dateKey, daysEnding, validate, readWindow, totals, source, change} from './metrics.js?v=4'
 
 const el = id => document.getElementById(id)
 const short = date => new Date(date).toLocaleDateString('en-US', {month:'short', day:'numeric', timeZone:'UTC'})
@@ -102,8 +102,7 @@ async function refresh() {
   el('status').textContent = 'Checking daily downloads and all three totals…'
   try {
     const updated = await readWindow(windowEnd(), get)
-    if (data.length && updated.at(-1)[0] < data.at(-1)[0]) throw new Error('Clock predates snapshot')
-    data = updated
+    data = checkUpdate(data, updated)
     render()
     el('status').textContent = 'Available counts verified with npm through ' + data.at(-1)[0] + ' UTC.'
   } catch {
@@ -127,11 +126,6 @@ el('csv').onclick = () => {
   setTimeout(() => URL.revokeObjectURL(link.href), 1000)
 }
 el('refresh').onclick = refresh
-// Normal navigation runs the module once. History restoration reuses the old document.
-window.addEventListener('pageshow', event => {
-  if (event.persisted) refresh()
-})
-
 // Start both reads immediately. A late fallback must never replace live data.
 async function fallback() {
   try {
@@ -151,4 +145,4 @@ function showFallback() {
 }
 
 fallback()
-refresh()
+watchDownloads(refresh)

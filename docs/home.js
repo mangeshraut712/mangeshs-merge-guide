@@ -1,4 +1,4 @@
-import {format, dateKey, daysEnding, validate, readWindow, totals} from './analytics/metrics.js?v=3'
+import {checkUpdate, watchDownloads, format, dateKey, daysEnding, validate, readWindow, totals} from './analytics/metrics.js?v=4'
 
 const status = document.querySelector('#fresh')
 const get = async url => {
@@ -8,6 +8,7 @@ const get = async url => {
   return response.json()
 }
 let through = ''
+let current = []
 let pending = false
 function display(data) {
   const rows = data.slice(-30)
@@ -25,6 +26,7 @@ function display(data) {
       return bar
     }))
   }
+  current = data
   through = rows.at(-1)[0]
 }
 function fallbackStatus() {
@@ -35,8 +37,7 @@ async function refresh() {
   pending = true
   try {
     const rows = await readWindow(dateKey(Date.now()-86400000),get)
-    if (rows.at(-1)[0] < through) throw new Error('Earlier than snapshot')
-    display(rows)
+    display(checkUpdate(current, rows))
     status.textContent = 'Available counts verified with npm through '+through+' UTC.' +
       (rows[0][3] === null ? ' Actions Nurse is awaiting its first npm report.' : '')
   } catch {
@@ -50,5 +51,4 @@ get('./analytics/downloads.json').then(snapshot => {
   display(validate(daysEnding(snapshot[0][0].end),snapshot))
   if (!pending) fallbackStatus()
 }).catch(() => { if (!pending && !through) fallbackStatus() })
-window.addEventListener('pageshow', event => { if (event.persisted) refresh() })
-refresh()
+watchDownloads(refresh)

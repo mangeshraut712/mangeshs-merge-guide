@@ -1,6 +1,6 @@
 # Adoption analytics
 
-[Compare all three skills on the public dashboard](https://mangeshraut712.github.io/mangeshs-merge-guide/analytics/). Select a period, inspect daily counts or download a CSV. Every time you open the dashboard, your browser checks all three packages directly with npm for the same 35 complete UTC days. The dated snapshot stays visible if the request fails. When npm returns 404 for both Actions Nurse endpoints, the dashboard shows Pending and excludes that series from totals. A verified zero is displayed as 0. No private GitHub traffic or skill activity is included.
+[Compare all three skills on the public dashboard](https://mangeshraut712.github.io/mangeshs-merge-guide/analytics/). Select a period, inspect daily counts or download a CSV. The homepage and dashboard check on load and every 30 minutes while visible. Your browser requests data for all three packages directly from npm for the same 35 complete UTC days. The dated snapshot stays visible if the request fails. Until the first report, a 404 from both Actions Nurse endpoints shows Pending and excludes that series from totals. If both endpoints later return 404, an open page keeps its last verified counts. A verified zero is displayed as 0. No private GitHub traffic or skill activity is included.
 
 
 ## Reproduce the November 17 – December 16, 2026 count

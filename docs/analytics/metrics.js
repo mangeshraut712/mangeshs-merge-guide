@@ -47,3 +47,33 @@ export function change(before, after) {
   const percent = Math.round(100 * (after - before) / before)
   return (percent > 0 ? '+' : '') + percent + '%'
 }
+
+// A pair of 404s can mean "not indexed yet" or a temporary registry issue.
+// Never replace confirmed downloads with a pending series or older window.
+export function checkUpdate(previous, next) {
+  if (previous.length && (next.at(-1)[0] < previous.at(-1)[0] ||
+      (previous.at(-1)[3] !== null && next.at(-1)[3] === null))) {
+    throw new Error('New report is older or missing a verified package')
+  }
+  return next
+}
+
+// Only the open page refreshes. Hidden tabs catch up when they become visible.
+export function watchDownloads(refresh) {
+  const interval = 30 * 60 * 1000
+  let lastCheck = 0
+  let timer
+  function check(force = false) {
+    const now = Date.now()
+    if (!force && (document.hidden ||
+        (now - lastCheck < interval && dateKey(now) === dateKey(lastCheck)))) return
+    lastCheck = now
+    window.clearTimeout(timer)
+    timer = window.setTimeout(() => check(), interval)
+    return refresh()
+  }
+  document.addEventListener('visibilitychange', () => check())
+  window.addEventListener('pageshow', event => { if (event.persisted) check(true) })
+  window.addEventListener('online', () => { if (!document.hidden) check(true) })
+  check(true)
+}
