@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-13T18:51:20.459304+00:00",
+  "checked_at": "2026-12-17T11:54:48.850275+00:00",
   "repository": "mangeshraut712/mangeshs-merge-guide",
   "github": {
     "source": "https://api.github.com/repos/mangeshraut712/mangeshs-merge-guide",
@@ -13,10 +13,21 @@
     "status": "published",
     "downloads_source": "https://api.npmjs.org/downloads/point/last-month/%40mangeshraut712%2Fmerge-guide",
     "last_month": {
-      "downloads": 2012,
-      "start": "2026-11-13",
-      "end": "2026-12-12",
+      "downloads": 1517,
+      "start": "2026-11-17",
+      "end": "2026-12-16",
       "package": "@mangeshraut712/merge-guide"
+    },
+    "daily_source": "https://api.npmjs.org/downloads/range/2026-11-17:2026-12-16/%40mangeshraut712%2Fmerge-guide",
+    "last_week": {
+      "start": "2026-12-10",
+      "end": "2026-12-16",
+      "downloads": 318
+    },
+    "previous_week": {
+      "start": "2026-12-03",
+      "end": "2026-12-09",
+      "downloads": 82
     }
   }
 }

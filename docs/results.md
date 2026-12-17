@@ -1,5 +1,9 @@
 # Validation results and limits
 
+## December 17, 2026 · [npm v0.1.10](https://www.npmjs.com/package/@mangeshraut712/merge-guide/v/0.1.10)
+
+[All 12 checks](https://github.com/mangeshraut712/mangeshs-merge-guide/actions/runs/50044856880) passed on [7bb5ed9](https://github.com/mangeshraut712/mangeshs-merge-guide/commit/7bb5ed9387f772276fd920b949331ba0b67e29b5). The [publish run](https://github.com/mangeshraut712/mangeshs-merge-guide/actions/runs/50045128570) produced a package whose SHA-512 digest and source revision matched the npm provenance statement. All 43 packaged files matched the tagged source. A fresh npx installation reproduced the 24 skill files byte for byte. This checks delivery. Discovery and invocation depend on the agent and its configuration.
+
 ## December 11, 2026 · [Release 0.1.9](https://github.com/mangeshraut712/mangeshs-merge-guide/releases/tag/v0.1.9)
 
 An approved pull request can still be blocked. [PR #28](https://github.com/mangeshraut712/mangeshs-merge-guide/pull/28) surfaced unresolved discussions and incomplete thread data. [PR #29](https://github.com/mangeshraut712/mangeshs-merge-guide/pull/29) preserved the distinction between a required first review and a follow-up review when the thread list is complete and clear. The helper flags missing thread data on blocked PRs for inspection.

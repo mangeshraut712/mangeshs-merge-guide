@@ -57,12 +57,15 @@ class AdoptionTests(unittest.TestCase):
             (root / 'scripts').mkdir()
             (root / 'docs').mkdir()
             (root / 'package.json').write_text(json.dumps({'name': '@owner/pkg', 'repository': {'url': 'git+https://github.com/owner/repo.git'}}))
-            downloads = {'downloads': 42, 'package': '@owner/pkg'}
+            downloads = {'downloads': 465, 'package': '@owner/pkg', 'start': '2026-11-17', 'end': '2026-12-16'}
+            start = datetime.date.fromisoformat(downloads['start'])
+            rows = [{'day': str(start + datetime.timedelta(days=i)), 'downloads': i + 1} for i in range(30)]
+            daily = dict(downloads, downloads=rows)
             target = root / 'docs/adoption.json'
             target.write_text('previous snapshot')
             with patch.object(adoption, '__file__', str(root / 'scripts/update-adoption.py')), \
                     patch.object(adoption, 'github', side_effect=[{'stargazers_count': 2, 'forks_count': 3}, []]) as github, \
-                    patch.object(adoption, 'fetch', side_effect=[{'name': '@owner/pkg'}, downloads]) as fetch, \
+                    patch.object(adoption, 'fetch', side_effect=[{'name': '@owner/pkg'}, downloads, daily]) as fetch, \
                     patch('sys.stdout', new=io.StringIO()):
                 adoption.main()
             snapshot = json.loads(target.read_text())
@@ -71,13 +74,40 @@ class AdoptionTests(unittest.TestCase):
             self.assertEqual([call.args[0] for call in fetch.call_args_list], [
                 'https://registry.npmjs.org/%40owner%2Fpkg',
                 'https://api.npmjs.org/downloads/point/last-month/%40owner%2Fpkg',
+                'https://api.npmjs.org/downloads/range/2026-11-17:2026-12-16/%40owner%2Fpkg',
             ])
             self.assertEqual(snapshot['npm']['status'], 'published')
             self.assertEqual(snapshot['npm']['last_month'], downloads)
+            self.assertEqual(snapshot['npm']['last_week'], {'start': '2026-12-10', 'end': '2026-12-16', 'downloads': 189})
+            self.assertEqual(snapshot['npm']['previous_week'], {'start': '2026-12-03', 'end': '2026-12-09', 'downloads': 140})
+            self.assertIn('/range/2026-11-17:2026-12-16/', snapshot['npm']['daily_source'])
             self.assertEqual(snapshot['github']['release_asset_downloads_lifetime'], 0)
             checked = datetime.datetime.fromisoformat(snapshot['checked_at'])
             self.assertEqual(checked.utcoffset(), datetime.timedelta(0))
             self.assertFalse((root / 'docs/adoption.json.tmp').exists())
+
+    def test_inconsistent_downloads_preserve_snapshot(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / 'docs').mkdir()
+            (root / 'package.json').write_text(json.dumps({'name': 'pkg', 'repository': {'url': 'https://github.com/o/r'}}))
+            target = root / 'docs/adoption.json'
+            target.write_text('previous snapshot')
+            month = dict(package='pkg', start='2026-12-01', end='2026-12-30', downloads=30)
+            rows = [dict(day=f'2026-12-{i:02d}', downloads=1) for i in range(1, 31)]
+            daily = dict(month, downloads=rows)
+            for point, series in [(None, None), (month, None), (dict(month, downloads=31), daily),
+                                  (month, dict(daily, package='other')), (month, dict(daily, downloads=rows[:-1])),
+                                  (month, dict(daily, downloads=rows[:-1] + [rows[0]]))]:
+                with self.subTest(point=point, series=series), \
+                        patch.object(adoption, '__file__', str(root / 'scripts/update-adoption.py')), \
+                        patch.object(adoption, 'github', side_effect=[{'stargazers_count': 0, 'forks_count': 0}, []]), \
+                        patch.object(adoption, 'fetch', side_effect=[{'name': 'pkg'}, point, series]), \
+                        patch('sys.stdout', new=io.StringIO()):
+                    with self.assertRaises(ValueError):
+                        adoption.main()
+                    self.assertEqual(target.read_text(), 'previous snapshot')
+
 
 if __name__ == '__main__':
     unittest.main()

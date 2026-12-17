@@ -26,10 +26,10 @@ Should you ask for another review, answer a comment or check a branch rule? The 
 
 ## Project status and adoption
 
-[Mangesh Raut](https://github.com/mangeshraut712) is the primary maintainer. By December 12, 2026, he had published [nine GitHub releases](https://github.com/mangeshraut712/mangeshs-merge-guide/releases).
+[Mangesh Raut](https://github.com/mangeshraut712) is the primary maintainer.
 
-- **[Version 0.1.9](https://github.com/mangeshraut712/mangeshs-merge-guide/releases/tag/v0.1.9)** added [blocked PR and thread checks](https://github.com/mangeshraut712/mangeshs-merge-guide/pull/28) and [preserved pending review states](https://github.com/mangeshraut712/mangeshs-merge-guide/pull/29). [All 12 checks passed](https://github.com/mangeshraut712/mangeshs-merge-guide/actions/runs/48879327624) before [publication to npm](https://github.com/mangeshraut712/mangeshs-merge-guide/actions/runs/48881159622).
-- **[2,012 npm downloads](https://api.npmjs.org/downloads/point/2026-11-13:2026-12-12/@mangeshraut712/merge-guide)** from November 13 through December 12, 2026. Of these, 1,425 fell on the six days when new versions shipped. Repeat and automated downloads can occur on any day, so the total cannot tell us how many people use the skill. [Snapshot](docs/adoption.json) · [How to verify the count](docs/analytics.md)
+- **[npm v0.1.10](https://www.npmjs.com/package/@mangeshraut712/merge-guide/v/0.1.10)** adds the five-line PR handoff and five linked review examples. [All 12 checks passed](https://github.com/mangeshraut712/mangeshs-merge-guide/actions/runs/50044856880) on the [tagged source](https://github.com/mangeshraut712/mangeshs-merge-guide/tree/v0.1.10) before [publication with provenance](https://github.com/mangeshraut712/mangeshs-merge-guide/actions/runs/50045128570).
+- **[318 npm downloads](https://api.npmjs.org/downloads/point/2026-12-10:2026-12-16/@mangeshraut712/merge-guide)** on December 10–16, 2026, up from [82 the previous week](https://api.npmjs.org/downloads/point/2026-12-03:2026-12-09/@mangeshraut712/merge-guide). The [30-day total](https://api.npmjs.org/downloads/point/2026-11-17:2026-12-16/@mangeshraut712/merge-guide) was **1,517**. These counts predate v0.1.10 and include repeat and automated downloads. [Snapshot](docs/adoption.json) · [Verify the counts](docs/analytics.md)
 - **[Three upstream case studies](docs/case-studies.md)** show how the maintainer tested fixes for a CLI, a Python warning and keyboard navigation. These examples document his own contributions. Adoption by those projects remains unverified.
 
 [Release validation](docs/results.md) · [Troubleshooting](docs/troubleshooting.md) · [Contributing](CONTRIBUTING.md) · [Security reporting](SECURITY.md) · [Maintenance](docs/maintenance.md)
