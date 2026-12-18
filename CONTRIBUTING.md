@@ -31,3 +31,7 @@ Prefer demonstrated problems and repeatable validation over new rules based on o
 ## Security and privacy
 
 Do not post secrets, private logs or exploitable vulnerability details in public issues. Use a private reporting method explicitly published by the maintainer if one is available; this repository does not currently document a verified private reporting channel or response SLA. If none is available, withhold sensitive details and ask how to share them privately without including the exploit or data. A public issue template is not a private channel.
+
+## Documentation map
+
+See [REPOSITORY_GUIDE.md](https://github.com/mangeshraut712/mangeshs-merge-guide/blob/main/REPOSITORY_GUIDE.md) for project references and documentation maintenance rules.

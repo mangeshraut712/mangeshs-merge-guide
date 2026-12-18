@@ -209,3 +209,5 @@ Changes should include relevant offline tests and sourced, scoped reasoning. Do 
 ## License
 
 [MIT](LICENSE). The installable skill includes the same license notice. Contributions are welcome under the project’s existing terms.
+
+[Repository guide](https://github.com/mangeshraut712/mangeshs-merge-guide/blob/main/REPOSITORY_GUIDE.md) · [Contributing](CONTRIBUTING.md) · [Agent instructions](https://github.com/mangeshraut712/mangeshs-merge-guide/blob/main/AGENTS.md)
