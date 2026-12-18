@@ -11,3 +11,11 @@ Ordinary reproducible bugs without sensitive details belong in the issue templat
 ## Version scope
 
 This source targets version 0.1.10; confirm the published registry version with `npm view @mangeshraut712/merge-guide version`. Review source/release notes before assuming later `main` fixes are in that artifact. No guaranteed support window or security response time is promised. This policy does not replace an upstream project's own disclosure rules.
+
+## Security review guidelines
+
+- Keep installation and evidence collection separate from posting or pushing changes.
+- Check that changes preserve access controls and keep each user's data isolated. For permission changes, look for tests covering both allowed and denied requests.
+- Check how new inputs reach file operations, queries, rendered output, and external services. Use the project's validation and safe handling patterns.
+- Keep credentials and personal data out of logs, examples, fixtures, and build artifacts. Review changes to dependencies and CI permissions for unnecessary access.
+- Use synthetic data for verification. If a finding involves sensitive information, describe the impact privately through the project's reporting process and omit confidential details from public comments.
