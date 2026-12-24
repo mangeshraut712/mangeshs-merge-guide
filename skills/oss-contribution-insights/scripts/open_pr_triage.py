@@ -333,7 +333,12 @@ def main(argv=None):
     except (TriageError, OSError) as exc:
         print(f"Triage failed: {exc}", file=sys.stderr)
         return 1
-    print(render(report))
+    text = render(report)
+    try:
+        print(text)
+    except UnicodeEncodeError:
+        encoding = sys.stdout.encoding or "ascii"
+        print(text.encode(encoding, errors="backslashreplace").decode(encoding))
     return 0
 
 

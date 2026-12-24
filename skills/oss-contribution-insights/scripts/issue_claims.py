@@ -194,7 +194,12 @@ def main(argv=None):
         print(f"Claim check failed: {exc}", file=sys.stderr)
         return 2
     result = assess(issue, comments, linked_prs(timeline, args.number, args.repository), args.me, sidebar_links=sidebar_links(timeline))
-    print(render(args.repository, args.number, result))
+    text = render(args.repository, args.number, result)
+    try:
+        print(text)
+    except UnicodeEncodeError:
+        encoding = sys.stdout.encoding or "ascii"
+        print(text.encode(encoding, errors="backslashreplace").decode(encoding))
     return 0 if result["verdict"] == "clear" else 1
 
 
