@@ -151,6 +151,37 @@ class PingTests(unittest.TestCase):
         snap["errors"]["issue_comments"] = "HTTP 502"
         result = noise.assess(snap)
         self.assertIn("issue_comments", result["incomplete"])
+        self.assertIsNone(result["waiting_on"])
+
+    def test_nudge_while_waiting_for_first_review_is_flagged(self):
+        result = noise.assess(snapshot(issue_comments=[
+            comment("me", "2026-11-10T00:00:00Z", "Gentle ping, any update?"),
+        ]))
+        self.assertEqual(result["waiting_on"], "first_review")
+        self.assertIn("waiting_nudge", result["flags"])
+        self.assertIn("first human review", noise.render(result))
+
+    def test_nudge_while_waiting_for_ci_approval_is_flagged(self):
+        snap = snapshot(
+            issue_comments=[
+                comment("maint", "2026-11-01T00:00:00Z", "Thanks for the patch"),
+                comment("me", "2026-11-10T00:00:00Z", "Could you take a look?"),
+            ],
+            reviews=[{"user": user("maint"), "submitted_at": "2026-11-02T00:00:00Z", "state": "COMMENTED", "body": "CI needs approval"}],
+        )
+        snap["sections"]["workflow_runs"] = [{"conclusion": "action_required", "head_sha": "a" * 40}]
+        result = noise.assess(snap)
+        self.assertEqual(result["waiting_on"], "ci_approval")
+        self.assertIn("waiting_nudge", result["flags"])
+        self.assertIn("maintainer CI approval", noise.render(result))
+
+    def test_technical_comment_while_waiting_is_not_a_nudge(self):
+        result = noise.assess(snapshot(issue_comments=[
+            comment("me", "2026-11-10T00:00:00Z", "Rebased onto current main; unit tests passed locally."),
+        ]))
+        self.assertEqual(result["waiting_on"], "first_review")
+        self.assertNotIn("waiting_nudge", result["flags"])
+        self.assertEqual(result["flags"], [])
 
 
 class CliTests(unittest.TestCase):

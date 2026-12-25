@@ -10,7 +10,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from collect_pr_evidence import CollectionError, pages
+from collect_pr_evidence import CollectionError, api, pages
 from noise_check import is_base_merge
 
 QUERY = """
@@ -20,7 +20,7 @@ query($q: String!, $after: String) {
     nodes {
       ... on PullRequest {
         url number title isDraft createdAt updatedAt baseRefName headRefOid isCrossRepository
-        repository { nameWithOwner }
+        repository { nameWithOwner isArchived }
         author { login }
         reviewDecision mergeable mergeStateStatus
         reviewThreads(first: 50) { pageInfo { hasNextPage } nodes { isResolved isOutdated } }
@@ -28,7 +28,7 @@ query($q: String!, $after: String) {
         commits(last: 1) { nodes { commit { committedDate statusCheckRollup { state
           contexts(first: 50) { nodes { __typename
             ... on CheckRun { name conclusion status }
-            ... on StatusContext { context state } } } } } } }
+            ... on StatusContext { context state description } } } } } } }
         allReviews: reviews(last: 30) { nodes { submittedAt author { login __typename } } }
         recent: commits(last: 30) { nodes { commit { messageHeadline } } }
         comments(last: 30) { nodes { author { login __typename } createdAt } }
@@ -48,9 +48,23 @@ BUCKETS = {
     "awaiting_rereview": "Review answered, waiting for re-review",
     "awaiting_review": "Waiting for a first review",
     "draft": "Drafts",
+    "archived": "Archived repositories",
 }
 FAILED = {"FAILURE", "ERROR", "TIMED_OUT", "CANCELLED", "ACTION_REQUIRED", "STARTUP_FAILURE"}
 LOGIN = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?")
+SCANNER = re.compile(
+    r"checkov|trivy|snyk|tfsec|terrascan|\bkics\b|semgrep|codeql|gitleaks|"
+    r"osv[-_ ]?scanner|dependabot|dependency[-_ ]review|\bfossa\b|sonar|"
+    r"prisma cloud|\bwiz\b|scorecard|iac scan|security scan",
+    re.I,
+)
+DEPLOY = re.compile(r"^(vercel|netlify|cloudflare pages|aws amplify|render)\b", re.I)
+DEPLOY_AUTH = re.compile(r"authori[sz]|approval required|permission required|deploy.*approv", re.I)
+APPROVAL_EXPIRY_DAYS = 28
+CI_GATES = {
+    "approval_required", "approval_expired", "startup_failure",
+    "zero_job_failure", "scanner_only", "deploy_authorization",
+}
 
 
 class TriageError(RuntimeError):
@@ -79,7 +93,7 @@ def graphql(variables):
 
 
 def fetch_open_prs(author, include_own, owner=None):
-    query = f"is:pr is:open author:{author}" + ("" if include_own else f" -user:{author}") + " archived:false"
+    query = f"is:pr is:open author:{author}" + ("" if include_own else f" -user:{author}")
     if owner:
         query += f" org:{owner}"
     nodes, after = [], None
@@ -110,12 +124,23 @@ def normalize(n):
     contexts = ((rollup or {}).get("contexts") or {}).get("nodes") or []
     failing = []
     action_required = []
+    startup_failure = []
+    deploy_authorization = []
+    names = []
     for c in contexts:
+        name = c.get("name") or c.get("context") or "unnamed check"
+        names.append(name)
         state = c.get("conclusion") or c.get("state")
+        description = c.get("description") or ""
         if state == "ACTION_REQUIRED":
-            action_required.append(c.get("name") or c.get("context") or "unnamed check")
+            action_required.append(name)
+        elif state == "STARTUP_FAILURE":
+            startup_failure.append(name)
+        elif DEPLOY.search(name) and (state in {"PENDING", "FAILURE", "ERROR"} and DEPLOY_AUTH.search(description)):
+            deploy_authorization.append(name)
         elif state in FAILED:
-            failing.append(c.get("name") or c.get("context") or "unnamed check")
+            failing.append(name)
+    scanner_only = bool(names) and all(SCANNER.search(name) for name in names)
     author = (n.get("author") or {}).get("login")
     # Comment-only reviews are excluded, so a later comment cannot hide an active change request.
     reviews = (n.get("latestOpinionatedReviews") or {}).get("nodes") or []
@@ -159,6 +184,10 @@ def normalize(n):
         "checks_state": (rollup or {}).get("state"),
         "failing_checks": failing,
         "action_required_checks": action_required,
+        "startup_failure_checks": startup_failure,
+        "deploy_authorization_checks": deploy_authorization,
+        "scanner_only": scanner_only,
+        "archived": bool((n.get("repository") or {}).get("isArchived")),
         "updated_at": _time(n.get("updatedAt")),
         "last_commit_at": _time(commit.get("committedDate")),
         "last_change_request_at": max(change_requests) if change_requests else None,
@@ -178,13 +207,17 @@ def _answered(pr):
 
 def classify(pr, now, stale_days):
     now = _time(now) if isinstance(now, str) else now
-    if pr["draft"]:
+    if pr.get("archived"):
+        bucket = "archived"
+    elif pr["draft"]:
         bucket = "draft"
     elif pr["mergeable"] == "CONFLICTING":
         bucket = "resolve_conflict"
     elif pr["review_decision"] == "CHANGES_REQUESTED" and not _answered(pr):
         bucket = "address_review"
-    elif pr.get("action_required_checks") and not pr["failing_checks"]:
+    elif (pr.get("action_required_checks") or pr.get("startup_failure_checks")
+          or pr.get("deploy_authorization_checks")
+          or (pr.get("scanner_only") and pr.get("checks_state") not in FAILED)) and not pr["failing_checks"]:
         bucket = "inspect_gates"
     elif pr["failing_checks"] or pr["checks_state"] in FAILED:
         bucket = "checks_failing"
@@ -208,18 +241,35 @@ def classify(pr, now, stale_days):
     if pr.get("unanswered_comments", 0) >= 2:
         noise.append(f"{pr['unanswered_comments']} comments with no reply")
     return {"bucket": bucket, "stale": stale, "failing_checks": pr["failing_checks"],
-            "action_required_checks": pr.get("action_required_checks", []), "noise": noise}
+            "action_required_checks": pr.get("action_required_checks", []),
+            "startup_failure_checks": pr.get("startup_failure_checks", []),
+            "deploy_authorization_checks": pr.get("deploy_authorization_checks", []),
+            "scanner_only": bool(pr.get("scanner_only")),
+            "archived": bool(pr.get("archived")),
+            "noise": noise}
 
 
 def workflow_endpoint(pr):
     sha = pr["head_sha"]
-    if not pr["has_check_contexts"] and isinstance(sha, str) and re.fullmatch(r"[0-9a-fA-F]{40,64}", sha):
+    needs_runs = (not pr["has_check_contexts"]) or pr.get("scanner_only")
+    if needs_runs and isinstance(sha, str) and re.fullmatch(r"[0-9a-fA-F]{40,64}", sha):
         return f"repos/{pr['repository']}/actions/runs?head_sha={sha}"
     return None
 
 
-def hosted_ci(pr, lookup):
-    if pr["has_check_contexts"]:
+def job_count(repository, run_id):
+    data = api(f"repos/{repository}/actions/runs/{run_id}/jobs")
+    if not isinstance(data, dict) or not isinstance(data.get("total_count"), int):
+        raise CollectionError("Unexpected jobs payload")
+    return data["total_count"]
+
+
+def hosted_ci(pr, lookup, now=None):
+    if pr.get("deploy_authorization_checks") and not pr.get("failing_checks"):
+        return {"state": "deploy_authorization"}
+    if pr["has_check_contexts"] and not pr.get("scanner_only"):
+        if pr.get("startup_failure_checks") and not pr.get("failing_checks"):
+            return {"state": "startup_failure"}
         return {"state": "checks_reported"}
     if lookup is None:
         return {"state": "unknown", "reason": "Exact head SHA unavailable"}
@@ -248,8 +298,38 @@ def hosted_ci(pr, lookup):
         for run in latest.values()
     ):
         state = "approval_required"
+    elif any(run.get("conclusion") == "startup_failure" for run in latest.values()):
+        state = "startup_failure"
     else:
-        state = "runs_found" if receipts else "no_run"
+        expired = False
+        zero_job = False
+        now_t = _time(now) if isinstance(now, str) else now
+        for run in latest.values():
+            if run.get("conclusion") != "failure" or not run.get("id"):
+                continue
+            try:
+                jobs = job_count(pr["repository"], run["id"])
+            except CollectionError:
+                continue
+            if jobs != 0:
+                continue
+            created = _time(run.get("created_at"))
+            if created and now_t and (now_t - created).days >= APPROVAL_EXPIRY_DAYS:
+                expired = True
+            else:
+                zero_job = True
+        if expired:
+            state = "approval_expired"
+        elif zero_job:
+            state = "zero_job_failure"
+        elif pr.get("scanner_only"):
+            state = "scanner_only"
+        elif receipts:
+            state = "runs_found"
+        else:
+            state = "no_run"
+    if pr.get("scanner_only") and state in {"runs_found", "no_run"}:
+        state = "scanner_only"
     return {"state": state, "runs": receipts}
 
 
@@ -261,8 +341,11 @@ def build_report(nodes, now, stale_days):
         lookups = {endpoint: pool.submit(pages, endpoint, "workflow_runs")
                    for endpoint in dict.fromkeys(endpoints) if endpoint is not None}
     for pr, endpoint in zip(prs, endpoints):
-        ci = hosted_ci(pr, lookups.get(endpoint))
+        ci = hosted_ci(pr, lookups.get(endpoint), now)
         verdict = classify(pr, now, stale_days)
+        if (ci["state"] in CI_GATES and not verdict["failing_checks"]
+                and verdict["bucket"] in {"awaiting_review", "approved", "awaiting_rereview"}):
+            verdict["bucket"] = "inspect_gates"
         rows.append({"repository": pr["repository"], "number": pr["number"], "title": pr["title"], "url": pr["url"],
                      "updated_at": pr["updated_at"].isoformat() if pr["updated_at"] else None,
                      "head_sha": pr["head_sha"], "hosted_ci": ci, **verdict,
@@ -284,6 +367,12 @@ def render(report):
             extra = f" [failing: {', '.join(r['failing_checks'])}]" if r["failing_checks"] else ""
             if r.get("action_required_checks"):
                 extra += f" [action required: {', '.join(r['action_required_checks'])}]"
+            if r.get("startup_failure_checks"):
+                extra += f" [startup failure: {', '.join(r['startup_failure_checks'])}]"
+            if r.get("deploy_authorization_checks"):
+                extra += f" [deploy authorization: {', '.join(r['deploy_authorization_checks'])}]"
+            if r.get("scanner_only"):
+                extra += " [scanner-only rollup]"
             if r.get("merge_state"):
                 extra += f" [merge: {r['merge_state']}]"
             if r.get("open_threads") or r.get("threads_partial"):
@@ -293,6 +382,11 @@ def render(report):
             noise = f" [noise: {'; '.join(r['noise'])}]" if r["noise"] else ""
             ci = {
                 "approval_required": " [CI: maintainer approval required]",
+                "approval_expired": " [CI: fork approval expired]",
+                "startup_failure": " [CI: workflow startup failure]",
+                "zero_job_failure": " [CI: failed run with 0 jobs]",
+                "scanner_only": " [CI: scanner-only rollup, not green]",
+                "deploy_authorization": " [CI: deploy authorization required]",
                 "no_run": " [CI: no hosted run found]",
                 "runs_found": " [CI: hosted runs found, no check rollup]",
                 "unknown": " [CI: exact-head workflow status unavailable]",

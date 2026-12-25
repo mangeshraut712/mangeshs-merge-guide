@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Flag reviewer-facing problems in saved PR snapshots: repeated base merges, unanswered pings and commits not linked to the author. Reads local files only."""
+"""Flag reviewer-facing problems in saved PR snapshots: repeated base merges, unanswered pings, nudges while waiting on first review or CI approval, and commits not linked to the author. Reads local files only."""
 import argparse
 import json
 import re
@@ -13,6 +13,7 @@ ADVICE = {
     "base_merges": "Stop merging the base branch to keep the PR fresh. Update it only when there is a conflict, a failing check caused by the base, or a maintainer asks.",
     "foreign_authors": "GitHub links these commits to a different account or to none. Check whether they are legitimate collaborator commits or an identity/configuration problem; the flag alone does not establish the cause. A project may require a recognized commit email for CLA or preview checks. Check with `git log --format='%an <%ae>'`, set your real email with `git config user.email`, and ask before rewriting history the maintainers have already reviewed.",
     "unanswered_comments": "Several of your comments have no reply yet. Wait for a maintainer before posting again, and put new information in one edited comment.",
+    "waiting_nudge": "This PR is waiting only on first human review or maintainer CI approval. Do not nudge. Follow up at most once, and only with new technical information.",
 }
 
 
@@ -31,6 +32,32 @@ def is_base_merge(entry, base):
         rf"Merge (?:[^\s/]+/)?{name}(?: into .+)?$",
     )
     return any(re.match(p, message) for p in patterns)
+
+
+def _human_other(account, author):
+    return bool(account) and not _is_bot(account) and account.get("login") != author
+
+
+def waiting_on_maintainer(snap):
+    """Return why the PR is waiting on a maintainer, or None if the author still owes work."""
+    sections = snap.get("sections") or {}
+    author = ((snap.get("pr") or {}).get("user") or {}).get("login")
+    for run in sections.get("workflow_runs") or []:
+        if run.get("conclusion") == "action_required":
+            return "ci_approval"
+    for check in sections.get("check_runs") or []:
+        if str(check.get("conclusion") or "").lower() == "action_required":
+            return "ci_approval"
+    if any(section not in sections for section in ("reviews", "issue_comments", "review_comments")):
+        return None
+    human_reviews = [r for r in sections.get("reviews") or [] if _human_other(r.get("user"), author)]
+    human_comments = [
+        c for c in (sections.get("issue_comments") or []) + (sections.get("review_comments") or [])
+        if _human_other(c.get("user"), author)
+    ]
+    if not human_reviews and not human_comments:
+        return "first_review"
+    return None
 
 
 def assess(snap):
@@ -73,10 +100,14 @@ def assess(snap):
         flags.append("unanswered_comments")
     if foreign:
         flags.append("foreign_authors")
+    waiting = waiting_on_maintainer(snap)
+    nudges = sum(bool(NUDGE.search(b)) for b in trailing)
+    if waiting and nudges:
+        flags.append("waiting_nudge")
     return {
         "repository": snap.get("repository"), "number": snap.get("number"), "base": base,
         "base_merges": base_merges, "unanswered_author_comments": len(trailing),
-        "nudges": sum(bool(NUDGE.search(b)) for b in trailing), "foreign_authors": foreign,
+        "nudges": nudges, "foreign_authors": foreign, "waiting_on": waiting,
         "flags": flags, "incomplete": incomplete,
     }
 
@@ -92,6 +123,9 @@ def render(result):
     if "foreign_authors" in result["flags"]:
         listed = ", ".join(f"{sha} ({'GitHub account ' + login if login else 'no GitHub account'})" for sha, login in result["foreign_authors"])
         lines.append(f"  Commits not linked to the PR author: {listed}. {ADVICE['foreign_authors']}")
+    if "waiting_nudge" in result["flags"]:
+        reason = "first human review" if result.get("waiting_on") == "first_review" else "maintainer CI approval"
+        lines.append(f"  Nudge while waiting on {reason}. {ADVICE['waiting_nudge']}")
     if not lines:
         lines.append("  No problems found.")
     if result["incomplete"]:

@@ -185,6 +185,68 @@ class ClassifyTests(unittest.TestCase):
         self.assertTrue(triage.classify(pr, now=NOW, stale_days=30)["stale"])
         self.assertFalse(triage.classify(triage.normalize(node()), now=NOW, stale_days=30)["stale"])
 
+    def test_archived_repository_is_classified_separately(self):
+        report = triage.build_report([node(repository={"nameWithOwner": "owner/repo", "isArchived": True})], NOW, 30)
+        row = report["pull_requests"][0]
+        self.assertEqual(row["bucket"], "archived")
+        self.assertTrue(row["archived"])
+        self.assertIn("Archived repositories (1)", triage.render(report))
+
+    def test_scanner_only_success_is_not_treated_as_green(self):
+        rollup = {"state": "SUCCESS", "contexts": {"nodes": [
+            {"__typename": "CheckRun", "name": "Checkov", "conclusion": "SUCCESS", "status": "COMPLETED"},
+        ]}}
+        commits = {"nodes": [{"commit": {"committedDate": "2026-11-20T00:00:00Z", "statusCheckRollup": rollup}}]}
+        pr = node(reviewDecision="APPROVED", commits=commits, headRefOid="a" * 40)
+        with patch.object(triage, "pages", return_value=[]):
+            report = triage.build_report([pr], NOW, 30)
+        row = report["pull_requests"][0]
+        self.assertTrue(row["scanner_only"])
+        self.assertEqual(row["bucket"], "inspect_gates")
+        self.assertEqual(row["hosted_ci"]["state"], "scanner_only")
+        self.assertIn("scanner-only rollup, not green", triage.render(report))
+
+    def test_project_tests_beside_a_scanner_are_not_scanner_only(self):
+        rollup = {"state": "SUCCESS", "contexts": {"nodes": [
+            {"__typename": "CheckRun", "name": "unit", "conclusion": "SUCCESS", "status": "COMPLETED"},
+            {"__typename": "CheckRun", "name": "Checkov", "conclusion": "SUCCESS", "status": "COMPLETED"},
+        ]}}
+        pr = triage.normalize(node(commits={"nodes": [{"commit": {
+            "committedDate": "2026-11-20T00:00:00Z", "statusCheckRollup": rollup}}]}))
+        self.assertFalse(pr["scanner_only"])
+        self.assertEqual(triage.classify(pr, now=NOW, stale_days=30)["bucket"], "awaiting_review")
+
+    def test_startup_failure_is_a_gate_not_a_failed_test(self):
+        rollup = {"state": "FAILURE", "contexts": {"nodes": [
+            {"__typename": "CheckRun", "name": "ci", "conclusion": "STARTUP_FAILURE", "status": "COMPLETED"},
+        ]}}
+        report = triage.build_report([node(commits={"nodes": [{"commit": {
+            "committedDate": "2026-11-20T00:00:00Z", "statusCheckRollup": rollup}}]})], NOW, 30)
+        row = report["pull_requests"][0]
+        self.assertEqual(row["bucket"], "inspect_gates")
+        self.assertEqual(row["failing_checks"], [])
+        self.assertEqual(row["startup_failure_checks"], ["ci"])
+        self.assertEqual(row["hosted_ci"]["state"], "startup_failure")
+        self.assertIn("startup failure: ci", triage.render(report))
+
+    def test_deploy_authorization_is_distinct_from_a_vercel_failure(self):
+        gated = {"state": "FAILURE", "contexts": {"nodes": [
+            {"__typename": "StatusContext", "context": "Vercel", "state": "FAILURE",
+             "description": "Authorization required to deploy"},
+        ]}}
+        report = triage.build_report([node(commits={"nodes": [{"commit": {
+            "committedDate": "2026-11-20T00:00:00Z", "statusCheckRollup": gated}}]})], NOW, 30)
+        row = report["pull_requests"][0]
+        self.assertEqual(row["bucket"], "inspect_gates")
+        self.assertEqual(row["failing_checks"], [])
+        self.assertEqual(row["hosted_ci"]["state"], "deploy_authorization")
+        self.assertIn("deploy authorization: Vercel", triage.render(report))
+        failed = {"state": "FAILURE", "contexts": {"nodes": [
+            {"__typename": "StatusContext", "context": "Vercel", "state": "FAILURE"},
+        ]}}
+        self.assertEqual(bucket(commits={"nodes": [{"commit": {
+            "committedDate": "2026-11-20T00:00:00Z", "statusCheckRollup": failed}}]}), "checks_failing")
+
 
 class NoiseSignalTests(unittest.TestCase):
     def signals(self, **overrides):
@@ -334,6 +396,33 @@ class HostedCiTests(unittest.TestCase):
 
     def test_non_pr_run_does_not_report_maintainer_approval(self):
         report = self.report([self.run_record(event="push")])
+        self.assertEqual(report["pull_requests"][0]["hosted_ci"]["state"], "runs_found")
+
+    def test_expired_approval_is_a_zero_job_failure_about_thirty_days_later(self):
+        run = self.run_record(conclusion="failure", created_at="2026-10-28T00:00:00Z")
+        with patch.object(triage, "job_count", return_value=0):
+            report = self.report([run])
+        row = report["pull_requests"][0]
+        self.assertEqual(row["hosted_ci"]["state"], "approval_expired")
+        self.assertEqual(row["bucket"], "inspect_gates")
+        self.assertIn("CI: fork approval expired", triage.render(report))
+
+    def test_recent_zero_job_failure_is_not_called_an_expired_approval(self):
+        run = self.run_record(conclusion="failure", created_at="2026-11-20T00:00:00Z")
+        with patch.object(triage, "job_count", return_value=0):
+            report = self.report([run])
+        self.assertEqual(report["pull_requests"][0]["hosted_ci"]["state"], "zero_job_failure")
+        self.assertIn("CI: failed run with 0 jobs", triage.render(report))
+
+    def test_startup_failure_run_is_classified_from_the_exact_head(self):
+        report = self.report([self.run_record(conclusion="startup_failure")])
+        self.assertEqual(report["pull_requests"][0]["hosted_ci"]["state"], "startup_failure")
+        self.assertIn("CI: workflow startup failure", triage.render(report))
+
+    def test_failed_run_with_jobs_is_not_an_expired_approval(self):
+        run = self.run_record(conclusion="failure", created_at="2026-10-28T00:00:00Z")
+        with patch.object(triage, "job_count", return_value=2):
+            report = self.report([run])
         self.assertEqual(report["pull_requests"][0]["hosted_ci"]["state"], "runs_found")
 
 
