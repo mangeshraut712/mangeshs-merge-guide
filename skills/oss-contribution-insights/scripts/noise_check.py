@@ -38,16 +38,69 @@ def _human_other(account, author):
     return bool(account) and not _is_bot(account) and account.get("login") != author
 
 
+FAILED_CHECK = {"failure", "timed_out", "cancelled", "startup_failure", "action_required"}
+
+
+def _latest_workflow_runs(snap):
+    sections = snap.get("sections") or {}
+    sha = snap.get("sampled_head_sha") or ((snap.get("pr") or {}).get("head") or {}).get("sha")
+    number = snap.get("number")
+    latest = {}
+    for run in sections.get("workflow_runs") or []:
+        if sha and run.get("head_sha") and run.get("head_sha") != sha:
+            continue
+        related = run.get("pull_requests") or []
+        if related and number and not any(p.get("number") == number for p in related):
+            continue
+        key = (run.get("workflow_id") or run.get("id"), run.get("event"))
+        if key not in latest or (run.get("id") or 0) > (latest[key].get("id") or 0):
+            latest[key] = run
+    return list(latest.values())
+
+
+def _latest_check_runs(snap):
+    sections = snap.get("sections") or {}
+    sha = snap.get("sampled_head_sha") or ((snap.get("pr") or {}).get("head") or {}).get("sha")
+    latest = {}
+    for check in sections.get("check_runs") or []:
+        if sha and check.get("head_sha") and check.get("head_sha") != sha:
+            continue
+        key = check.get("name") or check.get("id")
+        previous = latest.get(key)
+        if previous is None or (check.get("id") or 0) >= (previous.get("id") or 0):
+            latest[key] = check
+    return list(latest.values())
+
+
+def _author_owes_work(snap):
+    pr = snap.get("pr") or {}
+    sections = snap.get("sections") or {}
+    author = (pr.get("user") or {}).get("login")
+    if pr.get("mergeable") is False or pr.get("mergeable_state") == "dirty":
+        return True
+    for review in sections.get("reviews") or []:
+        if review.get("state") == "CHANGES_REQUESTED" and _human_other(review.get("user"), author):
+            return True
+    for check in _latest_check_runs(snap):
+        conclusion = str(check.get("conclusion") or "").lower()
+        if conclusion in FAILED_CHECK - {"action_required"}:
+            return True
+    for status in sections.get("commit_statuses") or []:
+        if str(status.get("state") or "").lower() in {"failure", "error"}:
+            return True
+    return False
+
+
 def waiting_on_maintainer(snap):
     """Return why the PR is waiting on a maintainer, or None if the author still owes work."""
+    if _author_owes_work(snap):
+        return None
     sections = snap.get("sections") or {}
     author = ((snap.get("pr") or {}).get("user") or {}).get("login")
-    for run in sections.get("workflow_runs") or []:
-        if run.get("conclusion") == "action_required":
-            return "ci_approval"
-    for check in sections.get("check_runs") or []:
-        if str(check.get("conclusion") or "").lower() == "action_required":
-            return "ci_approval"
+    if any(run.get("conclusion") == "action_required" for run in _latest_workflow_runs(snap)):
+        return "ci_approval"
+    if any(str(check.get("conclusion") or "").lower() == "action_required" for check in _latest_check_runs(snap)):
+        return "ci_approval"
     if any(section not in sections for section in ("reviews", "issue_comments", "review_comments")):
         return None
     human_reviews = [r for r in sections.get("reviews") or [] if _human_other(r.get("user"), author)]

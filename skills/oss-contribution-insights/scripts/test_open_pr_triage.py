@@ -425,6 +425,21 @@ class HostedCiTests(unittest.TestCase):
             report = self.report([run])
         self.assertEqual(report["pull_requests"][0]["hosted_ci"]["state"], "runs_found")
 
+    def test_old_zero_job_failure_on_a_same_repo_pr_is_not_an_expired_fork_approval(self):
+        pr = node(headRefOid=self.sha, isCrossRepository=False, commits={"nodes": []})
+        run = self.run_record(conclusion="failure", created_at="2026-10-28T00:00:00Z")
+        with patch.object(triage, "pages", return_value=[run]), patch.object(triage, "job_count", return_value=0):
+            report = triage.build_report([pr], NOW, 30)
+        self.assertEqual(report["pull_requests"][0]["hosted_ci"]["state"], "zero_job_failure")
+
+    def test_jobs_lookup_failure_is_reported_as_unavailable(self):
+        run = self.run_record(conclusion="failure", created_at="2026-10-28T00:00:00Z")
+        with patch.object(triage, "job_count", side_effect=triage.CollectionError("HTTP 403")):
+            report = self.report([run])
+        row = report["pull_requests"][0]
+        self.assertEqual(row["hosted_ci"]["state"], "unknown")
+        self.assertIn("CI: exact-head workflow status unavailable", triage.render(report))
+
 
 class CliTests(unittest.TestCase):
     def run_cli(self, argv, nodes):

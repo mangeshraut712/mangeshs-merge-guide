@@ -309,12 +309,17 @@ def hosted_ci(pr, lookup, now=None):
                 continue
             try:
                 jobs = job_count(pr["repository"], run["id"])
-            except CollectionError:
-                continue
+            except CollectionError as exc:
+                return {"state": "unknown", "reason": str(exc), "runs": receipts}
             if jobs != 0:
                 continue
             created = _time(run.get("created_at"))
-            if created and now_t and (now_t - created).days >= APPROVAL_EXPIRY_DAYS:
+            expired_fork = (
+                pr.get("cross_repository")
+                and run.get("event") == "pull_request"
+                and created and now_t and (now_t - created).days >= APPROVAL_EXPIRY_DAYS
+            )
+            if expired_fork:
                 expired = True
             else:
                 zero_job = True

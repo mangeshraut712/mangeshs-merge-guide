@@ -183,6 +183,44 @@ class PingTests(unittest.TestCase):
         self.assertNotIn("waiting_nudge", result["flags"])
         self.assertEqual(result["flags"], [])
 
+    def test_superseded_or_unrelated_approval_run_does_not_flag_a_nudge(self):
+        snap = snapshot(
+            issue_comments=[
+                comment("maint", "2026-11-01T00:00:00Z", "Thanks for the patch"),
+                comment("me", "2026-11-10T00:00:00Z", "Could you take a look?"),
+            ],
+            reviews=[{"user": user("maint"), "submitted_at": "2026-11-02T00:00:00Z", "state": "COMMENTED", "body": "Looks fine"}],
+        )
+        snap["sampled_head_sha"] = "a" * 40
+        snap["sections"]["workflow_runs"] = [
+            {"id": 1, "workflow_id": 3, "event": "pull_request", "head_sha": "a" * 40,
+             "conclusion": "action_required", "pull_requests": [{"number": 7}]},
+            {"id": 2, "workflow_id": 3, "event": "pull_request", "head_sha": "a" * 40,
+             "conclusion": "success", "pull_requests": [{"number": 7}]},
+            {"id": 9, "workflow_id": 4, "event": "pull_request", "head_sha": "a" * 40,
+             "conclusion": "action_required", "pull_requests": [{"number": 8}]},
+        ]
+        result = noise.assess(snap)
+        self.assertIsNone(result["waiting_on"])
+        self.assertNotIn("waiting_nudge", result["flags"])
+
+    def test_nudge_is_not_a_maintainer_wait_when_the_author_still_owes_work(self):
+        snap = snapshot(issue_comments=[comment("me", "2026-11-10T00:00:00Z", "Gentle ping, any update?")])
+        snap["pr"]["mergeable"] = False
+        snap["pr"]["mergeable_state"] = "dirty"
+        result = noise.assess(snap)
+        self.assertIsNone(result["waiting_on"])
+        self.assertNotIn("waiting_nudge", result["flags"])
+        snap = snapshot(
+            issue_comments=[comment("me", "2026-11-10T00:00:00Z", "Any update?")],
+            reviews=[{"user": user("maint"), "submitted_at": "2026-11-09T00:00:00Z",
+                      "state": "CHANGES_REQUESTED", "body": "Please add a test"}],
+        )
+        snap["sections"]["workflow_runs"] = [{"conclusion": "action_required"}]
+        result = noise.assess(snap)
+        self.assertIsNone(result["waiting_on"])
+        self.assertNotIn("waiting_nudge", result["flags"])
+
 
 class CliTests(unittest.TestCase):
     def write(self, folder, name, data):
