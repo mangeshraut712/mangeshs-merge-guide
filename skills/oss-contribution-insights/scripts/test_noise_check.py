@@ -151,6 +151,129 @@ class PingTests(unittest.TestCase):
         snap["errors"]["issue_comments"] = "HTTP 502"
         result = noise.assess(snap)
         self.assertIn("issue_comments", result["incomplete"])
+        self.assertIsNone(result["waiting_on"])
+
+    def test_nudge_while_waiting_for_first_review_is_flagged(self):
+        result = noise.assess(snapshot(issue_comments=[
+            comment("me", "2026-11-10T00:00:00Z", "Gentle ping, any update?"),
+        ]))
+        self.assertEqual(result["waiting_on"], "first_review")
+        self.assertIn("waiting_nudge", result["flags"])
+        self.assertIn("first human review", noise.render(result))
+
+    def test_nudge_while_waiting_for_ci_approval_is_flagged(self):
+        snap = snapshot(
+            issue_comments=[
+                comment("maint", "2026-11-01T00:00:00Z", "Thanks for the patch"),
+                comment("me", "2026-11-10T00:00:00Z", "Could you take a look?"),
+            ],
+            reviews=[{"user": user("maint"), "submitted_at": "2026-11-02T00:00:00Z", "state": "COMMENTED", "body": "CI needs approval"}],
+        )
+        snap["sections"]["workflow_runs"] = [{"conclusion": "action_required", "head_sha": "a" * 40}]
+        result = noise.assess(snap)
+        self.assertEqual(result["waiting_on"], "ci_approval")
+        self.assertIn("waiting_nudge", result["flags"])
+        self.assertIn("maintainer CI approval", noise.render(result))
+
+    def test_technical_comment_while_waiting_is_not_a_nudge(self):
+        result = noise.assess(snapshot(issue_comments=[
+            comment("me", "2026-11-10T00:00:00Z", "Rebased onto current main; unit tests passed locally."),
+        ]))
+        self.assertEqual(result["waiting_on"], "first_review")
+        self.assertNotIn("waiting_nudge", result["flags"])
+        self.assertEqual(result["flags"], [])
+
+    def test_superseded_or_unrelated_approval_run_does_not_flag_a_nudge(self):
+        snap = snapshot(
+            issue_comments=[
+                comment("maint", "2026-11-01T00:00:00Z", "Thanks for the patch"),
+                comment("me", "2026-11-10T00:00:00Z", "Could you take a look?"),
+            ],
+            reviews=[{"user": user("maint"), "submitted_at": "2026-11-02T00:00:00Z", "state": "COMMENTED", "body": "Looks fine"}],
+        )
+        snap["sampled_head_sha"] = "a" * 40
+        snap["sections"]["workflow_runs"] = [
+            {"id": 1, "workflow_id": 3, "event": "pull_request", "head_sha": "a" * 40,
+             "conclusion": "action_required", "pull_requests": [{"number": 7}]},
+            {"id": 2, "workflow_id": 3, "event": "pull_request", "head_sha": "a" * 40,
+             "conclusion": "success", "pull_requests": [{"number": 7}]},
+            {"id": 9, "workflow_id": 4, "event": "pull_request", "head_sha": "a" * 40,
+             "conclusion": "action_required", "pull_requests": [{"number": 8}]},
+        ]
+        result = noise.assess(snap)
+        self.assertIsNone(result["waiting_on"])
+        self.assertNotIn("waiting_nudge", result["flags"])
+
+    def test_nudge_is_not_a_maintainer_wait_when_the_author_still_owes_work(self):
+        snap = snapshot(issue_comments=[comment("me", "2026-11-10T00:00:00Z", "Gentle ping, any update?")])
+        snap["pr"]["mergeable"] = False
+        snap["pr"]["mergeable_state"] = "dirty"
+        result = noise.assess(snap)
+        self.assertIsNone(result["waiting_on"])
+        self.assertNotIn("waiting_nudge", result["flags"])
+        snap = snapshot(
+            issue_comments=[comment("me", "2026-11-10T00:00:00Z", "Any update?")],
+            reviews=[{"user": user("maint"), "submitted_at": "2026-11-09T00:00:00Z",
+                      "state": "CHANGES_REQUESTED", "body": "Please add a test"}],
+        )
+        snap["sections"]["workflow_runs"] = [{"conclusion": "action_required"}]
+        result = noise.assess(snap)
+        self.assertIsNone(result["waiting_on"])
+        self.assertNotIn("waiting_nudge", result["flags"])
+
+    def test_superseded_failure_status_or_change_request_does_not_hide_ci_wait(self):
+        snap = snapshot(
+            issue_comments=[
+                comment("maint", "2026-11-01T00:00:00Z", "Thanks for the patch"),
+                comment("me", "2026-11-10T00:00:00Z", "Could you take a look?"),
+            ],
+            reviews=[
+                {"user": user("maint"), "submitted_at": "2026-11-02T00:00:00Z",
+                 "state": "CHANGES_REQUESTED", "body": "Please add a test"},
+                {"user": user("maint"), "submitted_at": "2026-11-08T00:00:00Z",
+                 "state": "APPROVED", "body": "Thanks"},
+            ],
+        )
+        snap["sections"]["workflow_runs"] = [{"conclusion": "action_required"}]
+        snap["sections"]["commit_statuses"] = [
+            {"id": 1, "context": "Vercel", "state": "failure", "updated_at": "2026-11-02T00:00:00Z"},
+            {"id": 2, "context": "Vercel", "state": "success", "updated_at": "2026-11-08T00:00:00Z"},
+        ]
+        result = noise.assess(snap)
+        self.assertEqual(result["waiting_on"], "ci_approval")
+        self.assertIn("waiting_nudge", result["flags"])
+
+    def test_malformed_snapshot_entries_do_not_crash_the_nudge_check(self):
+        snap = snapshot(issue_comments=[
+            comment("maint", "2026-11-01T00:00:00Z", "Thanks"),
+            comment("me", "2026-11-10T00:00:00Z", "Could you take a look?"),
+        ])
+        snap["sections"]["workflow_runs"] = [None, "bad", {"conclusion": "action_required"}]
+        snap["sections"]["check_runs"] = [None]
+        snap["sections"]["reviews"] = [None, {"user": user("maint"), "submitted_at": "2026-11-02T00:00:00Z",
+                                              "state": "COMMENTED", "body": "Looks fine"}]
+        result = noise.assess(snap)
+        self.assertEqual(result["waiting_on"], "ci_approval")
+        self.assertIn("waiting_nudge", result["flags"])
+
+    def test_same_second_older_status_does_not_replace_the_newer_one(self):
+        snap = snapshot(
+            issue_comments=[
+                comment("maint", "2026-11-01T00:00:00Z", "Thanks for the patch"),
+                comment("me", "2026-11-10T00:00:00Z", "Could you take a look?"),
+            ],
+            reviews=[{"user": user("maint"), "submitted_at": "2026-11-08T00:00:00Z",
+                      "state": "APPROVED", "body": "Thanks"}],
+        )
+        snap["sections"]["workflow_runs"] = [{"conclusion": "action_required"}]
+        # GitHub returns statuses newest first. Equal timestamps must keep the newer id.
+        snap["sections"]["commit_statuses"] = [
+            {"id": 2, "context": "Vercel", "state": "success", "updated_at": "2026-11-08T00:00:00Z"},
+            {"id": 1, "context": "Vercel", "state": "failure", "updated_at": "2026-11-08T00:00:00Z"},
+        ]
+        result = noise.assess(snap)
+        self.assertEqual(result["waiting_on"], "ci_approval")
+        self.assertIn("waiting_nudge", result["flags"])
 
 
 class CliTests(unittest.TestCase):

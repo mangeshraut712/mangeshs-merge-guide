@@ -4,7 +4,9 @@ Use this guide to adapt assistance to the contributor's experience. Explain unfa
 
 ## Comparing projects for a first contribution
 
-Start with something the contributor uses or wants to learn. For each plausible project, find one concrete user need and check whether the contributor can reproduce it and run the relevant check with the tools, hardware and time they have.
+Start with something the contributor uses or wants to learn. Apply the [pre-PR gates](field-tested-decisions.md#pre-pr-gates) before investing in a target: skip archived repositories; skip a repository with no human outside-contributor merge in the last six months, or with more than 30 open outside PRs, unless the owner explicitly overrides; keep at most one or two open PRs per repository; and do not start another PR there while an earlier one still awaits first human review. Record the last outside-merge date and the open outside-PR count.
+
+For each remaining project, find one concrete user need and check whether the contributor can reproduce it and run the relevant check with the tools, hardware and time they have.
 
 Read a few recent external PRs in the same area, including one still waiting and one closed without merging when available. Distinguish a maintainer’s substantive reply from a bot acknowledgement. Check why work paused or closed: a duplicate, a release freeze, or a fix already on main each calls for a different decision. Read dates against the project’s release and volunteer cadence. A small sample can describe what happened; it cannot predict a response time.
 
@@ -17,14 +19,14 @@ For example, a busy project’s labelled installer bug already has a patch under
 ## First contribution
 
 1. Identify the actual user problem, a supported release, and an accessible development environment. A “good first issue” label is a lead, not proof that it is current or unclaimed.
-2. Read the contribution guide, code of conduct, issue/PR templates and AI policy. Check whether assignment, a design proposal, CLA or human sign-off is required. Explain legal attestations; never sign them for someone.
+2. Read the contribution guide, code of conduct, issue/PR templates and AI policy. Check whether assignment, a design proposal, CLA or human sign-off is required. Explain legal attestations; never sign them for someone. Track CLA status per organization. Do not treat an emailed or manual CLA as cleared without explicit confirmation from the project’s check, bot or maintainer.
 3. Search existing issues, merged and open PRs, and recent release notes. If someone owns the work, do not duplicate it. An unanswered "can I take this?" from someone else counts: reply to them or ask the maintainers first. If you have already opened a PR and then find an earlier offer, say so on the issue, credit them, and offer to step aside or collaborate. Prefer a wanted, bounded fix with an observable test, including documentation or accessibility defects when useful.
 4. Follow the project's environment instructions. Explain fork (your copy), branch (isolated changes), commit (saved revision), and PR (request to incorporate changes) as needed. Preserve uncommitted user work; do not prescribe destructive resets.
 5. Run the smallest baseline reproduction before changing code. Save the exact command, environment, revision and observed result. Distinguish environment failures from product defects.
 
 ## Check for an existing fix
 
-Search repository PRs by the affected behavior, symbols and file paths as well as the issue number. Include older open PRs and differently titled patches; inspect matching diffs and tests. Check relevant authorized prior contribution or review receipts before treating the work as new. An unassigned issue with no offers or linked PRs can still describe behavior already fixed by another open patch.
+Search repository PRs by the affected behavior, symbols and file paths as well as the issue number. Include older open PRs and differently titled patches; inspect matching diffs and tests. Check relevant authorized prior contribution or review receipts before treating the work as new. An unassigned issue with no offers or linked PRs can still describe behavior already fixed by another open patch. Skip overlapping PRs. Before opening, flag more than 400 changed lines, more than 10 files, a lockfile-heavy test dump, or a feature PR with no linked issue for scope review.
 
 If an existing PR covers the same core behavior, continue the existing contribution or evaluate it rather than opening another implementation of the same fix. Review or communicate only within existing authorization, and post substantive feedback only when new evidence adds to the discussion. Read your prior review and the current head first so you do not repeat an already documented finding. If a separate observable failure remains outside the existing patch's scope, describe that difference and check the project's ownership and scope expectations before starting distinct work; an alternate implementation alone does not establish a separate contribution.
 
@@ -52,7 +54,7 @@ Use these as structures, not automatically posted text:
 - **Blocked:** “[Check] cannot run because [observed error]. [Other checks] passed on [head]. The missing verification is [specific step].” Avoid presenting a workaround as permission to bypass a gate.
 - **Declined or superseded:** Thank the maintainer briefly if a response is warranted and authorized, record the outcome, and stop the declined line of work. Do not debate for credit or reopen automatically.
 
-For every review point, track requested change → code or explanation → evidence → unresolved/resolved status. Distinguish blocking review, suggestion, question and automated finding. Re-read materially edited comments. Do not pressure maintainers or use arbitrary follow-up quotas; respect explicit cadence and stop requests.
+For every review point, track requested change → code or explanation → evidence → unresolved/resolved status. Distinguish blocking review, suggestion, question and automated finding. Re-read materially edited comments. Do not pressure maintainers. Send no follow-up nudge while a PR is waiting only on maintainer CI approval or first review. After a human reply, at most one follow-up, and only with new technical information; run `noise_check.py` first. Respect explicit cadence and stop requests. If a maintainer pushes back on AI-assisted tooling or style, stop assistant-voiced comments on that repository and hand off to the human owner.
 
 ## Experienced contributors and maintainers
 

@@ -42,7 +42,7 @@ These helpers need Python 3.10 or later and an authenticated `gh` CLI (`gh auth 
 python3 scripts/open_pr_triage.py --author YOUR_LOGIN
 ```
 
-Act on the groups at the top: conflicts and unanswered change requests need you. "Approved" and "Waiting for a first review" need a maintainer, so leave those alone. A `[noise]` tag means the PR already has repeated merges from `main` or comments nobody has answered, so don't add another.
+Act on the groups at the top: conflicts and unanswered change requests need you. "Approved" and "Waiting for a first review" need a maintainer, so leave those alone. A blank or scanner-only check list is not a green CI result. A `[noise]` tag means the PR already has repeated merges from `main` or comments nobody has answered, so don't add another.
 
 To look closer at one PR before you post on it, save a snapshot and check it for noise. The collector won't overwrite a file, so use a new file name each time:
 
@@ -52,7 +52,7 @@ python3 scripts/collect_pr_evidence.py OWNER/REPO NUMBER --output ~/pr-notes/REP
 python3 scripts/noise_check.py ~/pr-notes/REPO-NUMBER.json
 ```
 
-If it reports repeated merges from `main` or several unanswered comments in a row, don't add another one. Post again only when you have new information or a maintainer asks.
+If it reports repeated merges from `main`, several unanswered comments in a row, or a nudge while the PR is still waiting for first review or CI approval, don't add another one. After a human reply, post at most once, and only with new technical information or because a maintainer asks.
 
 ## 6. Learn from your own history
 
