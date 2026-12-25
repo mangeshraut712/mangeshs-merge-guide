@@ -243,6 +243,25 @@ class PingTests(unittest.TestCase):
         self.assertEqual(result["waiting_on"], "ci_approval")
         self.assertIn("waiting_nudge", result["flags"])
 
+    def test_same_second_older_status_does_not_replace_the_newer_one(self):
+        snap = snapshot(
+            issue_comments=[
+                comment("maint", "2026-11-01T00:00:00Z", "Thanks for the patch"),
+                comment("me", "2026-11-10T00:00:00Z", "Could you take a look?"),
+            ],
+            reviews=[{"user": user("maint"), "submitted_at": "2026-11-08T00:00:00Z",
+                      "state": "APPROVED", "body": "Thanks"}],
+        )
+        snap["sections"]["workflow_runs"] = [{"conclusion": "action_required"}]
+        # GitHub returns statuses newest first. Equal timestamps must keep the newer id.
+        snap["sections"]["commit_statuses"] = [
+            {"id": 2, "context": "Vercel", "state": "success", "updated_at": "2026-11-08T00:00:00Z"},
+            {"id": 1, "context": "Vercel", "state": "failure", "updated_at": "2026-11-08T00:00:00Z"},
+        ]
+        result = noise.assess(snap)
+        self.assertEqual(result["waiting_on"], "ci_approval")
+        self.assertIn("waiting_nudge", result["flags"])
+
 
 class CliTests(unittest.TestCase):
     def write(self, folder, name, data):

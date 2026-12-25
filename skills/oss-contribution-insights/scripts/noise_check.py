@@ -67,7 +67,7 @@ def _latest_check_runs(snap):
             continue
         key = check.get("name") or check.get("id")
         previous = latest.get(key)
-        if previous is None or (check.get("id") or 0) >= (previous.get("id") or 0):
+        if previous is None or (check.get("id") or 0) > (previous.get("id") or 0):
             latest[key] = check
     return list(latest.values())
 
@@ -79,9 +79,10 @@ def _latest_commit_statuses(snap):
         previous = latest.get(key)
         stamp = status.get("updated_at") or status.get("created_at") or ""
         previous_stamp = ((previous or {}).get("updated_at") or (previous or {}).get("created_at") or "")
-        if previous is None or stamp >= previous_stamp or (
-            stamp == previous_stamp and (status.get("id") or 0) >= (previous.get("id") or 0)
-        ):
+        newer = previous is None or stamp > previous_stamp or (
+            stamp == previous_stamp and (status.get("id") or 0) > ((previous or {}).get("id") or 0)
+        )
+        if newer:
             latest[key] = status
     return list(latest.values())
 
@@ -97,7 +98,11 @@ def _latest_opinionated_reviews(snap):
         login = (review.get("user") or {}).get("login")
         previous = latest.get(login)
         stamp = review.get("submitted_at") or ""
-        if previous is None or stamp >= (previous.get("submitted_at") or ""):
+        previous_stamp = (previous or {}).get("submitted_at") or ""
+        newer = previous is None or stamp > previous_stamp or (
+            stamp == previous_stamp and (review.get("id") or 0) > ((previous or {}).get("id") or 0)
+        )
+        if newer:
             latest[login] = review
     return list(latest.values())
 
