@@ -243,6 +243,19 @@ class PingTests(unittest.TestCase):
         self.assertEqual(result["waiting_on"], "ci_approval")
         self.assertIn("waiting_nudge", result["flags"])
 
+    def test_malformed_snapshot_entries_do_not_crash_the_nudge_check(self):
+        snap = snapshot(issue_comments=[
+            comment("maint", "2026-11-01T00:00:00Z", "Thanks"),
+            comment("me", "2026-11-10T00:00:00Z", "Could you take a look?"),
+        ])
+        snap["sections"]["workflow_runs"] = [None, "bad", {"conclusion": "action_required"}]
+        snap["sections"]["check_runs"] = [None]
+        snap["sections"]["reviews"] = [None, {"user": user("maint"), "submitted_at": "2026-11-02T00:00:00Z",
+                                              "state": "COMMENTED", "body": "Looks fine"}]
+        result = noise.assess(snap)
+        self.assertEqual(result["waiting_on"], "ci_approval")
+        self.assertIn("waiting_nudge", result["flags"])
+
     def test_same_second_older_status_does_not_replace_the_newer_one(self):
         snap = snapshot(
             issue_comments=[

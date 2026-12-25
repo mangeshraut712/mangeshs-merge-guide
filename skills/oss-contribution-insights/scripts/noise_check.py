@@ -18,7 +18,7 @@ ADVICE = {
 
 
 def _is_bot(account):
-    account = account or {}
+    account = account if isinstance(account, dict) else {}
     return account.get("type") == "Bot" or str(account.get("login", "")).endswith("[bot]")
 
 
@@ -35,7 +35,7 @@ def is_base_merge(entry, base):
 
 
 def _human_other(account, author):
-    return bool(account) and not _is_bot(account) and account.get("login") != author
+    return isinstance(account, dict) and bool(account.get("login")) and not _is_bot(account) and account.get("login") != author
 
 
 FAILED_CHECK = {"failure", "timed_out", "cancelled", "startup_failure", "action_required"}
@@ -47,6 +47,8 @@ def _latest_workflow_runs(snap):
     number = snap.get("number")
     latest = {}
     for run in sections.get("workflow_runs") or []:
+        if not isinstance(run, dict):
+            continue
         if sha and run.get("head_sha") and run.get("head_sha") != sha:
             continue
         related = run.get("pull_requests") or []
@@ -63,6 +65,8 @@ def _latest_check_runs(snap):
     sha = snap.get("sampled_head_sha") or ((snap.get("pr") or {}).get("head") or {}).get("sha")
     latest = {}
     for check in sections.get("check_runs") or []:
+        if not isinstance(check, dict):
+            continue
         if sha and check.get("head_sha") and check.get("head_sha") != sha:
             continue
         key = check.get("name") or check.get("id")
@@ -75,6 +79,8 @@ def _latest_check_runs(snap):
 def _latest_commit_statuses(snap):
     latest = {}
     for status in (snap.get("sections") or {}).get("commit_statuses") or []:
+        if not isinstance(status, dict):
+            continue
         key = status.get("context") or status.get("id")
         previous = latest.get(key)
         stamp = status.get("updated_at") or status.get("created_at") or ""
@@ -91,6 +97,8 @@ def _latest_opinionated_reviews(snap):
     author = (((snap.get("pr") or {}).get("user") or {}).get("login"))
     latest = {}
     for review in (snap.get("sections") or {}).get("reviews") or []:
+        if not isinstance(review, dict):
+            continue
         if review.get("state") not in {"APPROVED", "CHANGES_REQUESTED", "DISMISSED"}:
             continue
         if not _human_other(review.get("user"), author):
@@ -157,7 +165,7 @@ def assess(snap):
     # The REST commit list sets `author` to the linked GitHub account, or null when the email matches none.
     foreign = []
     for c in sections.get("commits") or []:
-        if "author" not in c or _is_bot(c.get("author")):
+        if not isinstance(c, dict) or "author" not in c or _is_bot(c.get("author")):
             continue
         login = (c.get("author") or {}).get("login")
         if login != author:
@@ -165,8 +173,11 @@ def assess(snap):
 
     events = []
     for c in (sections.get("issue_comments") or []) + (sections.get("review_comments") or []):
-        events.append((c.get("created_at") or "", c.get("user"), c.get("body") or ""))
+        if isinstance(c, dict):
+            events.append((c.get("created_at") or "", c.get("user"), c.get("body") or ""))
     for r in sections.get("reviews") or []:
+        if not isinstance(r, dict):
+            continue
         # An inline comment arrives with an empty COMMENTED review around it; count the comment once.
         if r.get("state") == "COMMENTED" and not (r.get("body") or "").strip() and (r.get("user") or {}).get("login") == author:
             continue
@@ -174,7 +185,8 @@ def assess(snap):
     events = sorted((e for e in events if e[0] and not _is_bot(e[1])), key=lambda e: e[0])
     trailing = []
     for when, account, body in reversed(events):
-        if (account or {}).get("login") != author:
+        login = account.get("login") if isinstance(account, dict) else None
+        if login != author:
             break
         trailing.append(body)
 

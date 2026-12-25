@@ -27,12 +27,14 @@ Inspect the checkout log or tested Git revision before equating a workflow's eve
 Never treat a blank check rollup, or a rollup whose only contexts are IaC or security scanners, as green. Inspect exact-head workflow runs and check-runs. Classify the receipt separately:
 
 - **Green.** Required project checks completed successfully on this head.
-- **`action_required`.** A fork workflow is waiting for maintainer approval.
+- **`action_required`.** A fork workflow is waiting for maintainer approval. The triage helper reports this as `approval_required`.
 - **Approval expired.** A run concluded `failure` with 0 jobs about 30 days after creation. That is an expired approval window, not a test failure.
+- **Zero-job failure.** A failed run with 0 jobs that is still inside the approval window. Not a test failure.
 - **Deploy authorization.** A preview host such as Vercel is waiting for authorization, not reporting a code regression.
 - **`startup_failure`.** The workflow did not start because of trigger or policy configuration.
 - **Scanner-only.** Only scanners reported. Look up the project's own workflows before calling CI green.
 - **No CI configured.** No rollup and no hosted run. Confirm the repository has no workflows before treating review as the only remaining gate.
+- **Unknown.** The exact-head workflow lookup was unavailable. Do not treat that as green or as no CI.
 
 When a PR has no check rollup, inspect the snapshot's `sections.workflow_runs`. It contains upstream repository runs filtered by the sampled head SHA. Match the event and PR before attributing a run; two branches can point to the same commit. A run with `action_required` needs an upstream decision. Report its URL, the head and the next owner. An empty array means the search returned no runs for that SHA; PR merge-ref workflows or external CI may still exist. If the section is absent, check `errors` and the collector version.
 

@@ -132,12 +132,15 @@ def normalize(n):
         names.append(name)
         state = c.get("conclusion") or c.get("state")
         description = c.get("description") or ""
-        if state == "ACTION_REQUIRED":
+        if DEPLOY.search(name) and (
+            state == "ACTION_REQUIRED"
+            or (state in {"PENDING", "FAILURE", "ERROR"} and DEPLOY_AUTH.search(description))
+        ):
+            deploy_authorization.append(name)
+        elif state == "ACTION_REQUIRED":
             action_required.append(name)
         elif state == "STARTUP_FAILURE":
             startup_failure.append(name)
-        elif DEPLOY.search(name) and (state in {"PENDING", "FAILURE", "ERROR"} and DEPLOY_AUTH.search(description)):
-            deploy_authorization.append(name)
         elif state in FAILED:
             failing.append(name)
     scanner_only = bool(names) and all(SCANNER.search(name) for name in names)

@@ -48,7 +48,7 @@ Track CLA status per organization. An emailed or manually submitted CLA is not c
 
 ### Exact-head CI
 
-Never treat a blank rollup, or a rollup that contains only an IaC or security scanner, as green. Inspect exact-head workflow runs and check-runs and classify them separately: green; `action_required` while a fork workflow awaits approval; approval expired (`failure` with 0 jobs about 30 days after creation); a deploy authorization gate such as Vercel; trigger-policy `startup_failure`; or no CI configured. Use [the hosted CI receipt guide](validation.md#read-a-hosted-ci-receipt).
+Never treat a blank rollup, or a rollup that contains only an IaC or security scanner, as green. Inspect exact-head workflow runs and check-runs and classify them separately: green; `action_required` while a fork workflow awaits approval; approval expired (`failure` with 0 jobs about 30 days after creation); a recent `zero_job_failure`; a deploy authorization gate such as Vercel; trigger-policy `startup_failure`; scanner-only; no CI configured; or an unavailable lookup. Use [the hosted CI receipt guide](validation.md#read-a-hosted-ci-receipt).
 
 ### Follow-up ceiling
 

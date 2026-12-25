@@ -241,6 +241,14 @@ class ClassifyTests(unittest.TestCase):
         self.assertEqual(row["failing_checks"], [])
         self.assertEqual(row["hosted_ci"]["state"], "deploy_authorization")
         self.assertIn("deploy authorization: Vercel", triage.render(report))
+        action = {"state": "FAILURE", "contexts": {"nodes": [
+            {"__typename": "StatusContext", "context": "Vercel", "state": "ACTION_REQUIRED",
+             "description": "Authorization required to deploy"},
+        ]}}
+        report = triage.build_report([node(commits={"nodes": [{"commit": {
+            "committedDate": "2026-11-20T00:00:00Z", "statusCheckRollup": action}}]})], NOW, 30)
+        self.assertEqual(report["pull_requests"][0]["deploy_authorization_checks"], ["Vercel"])
+        self.assertEqual(report["pull_requests"][0]["hosted_ci"]["state"], "deploy_authorization")
         failed = {"state": "FAILURE", "contexts": {"nodes": [
             {"__typename": "StatusContext", "context": "Vercel", "state": "FAILURE"},
         ]}}
