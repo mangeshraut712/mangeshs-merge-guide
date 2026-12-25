@@ -221,6 +221,28 @@ class PingTests(unittest.TestCase):
         self.assertIsNone(result["waiting_on"])
         self.assertNotIn("waiting_nudge", result["flags"])
 
+    def test_superseded_failure_status_or_change_request_does_not_hide_ci_wait(self):
+        snap = snapshot(
+            issue_comments=[
+                comment("maint", "2026-11-01T00:00:00Z", "Thanks for the patch"),
+                comment("me", "2026-11-10T00:00:00Z", "Could you take a look?"),
+            ],
+            reviews=[
+                {"user": user("maint"), "submitted_at": "2026-11-02T00:00:00Z",
+                 "state": "CHANGES_REQUESTED", "body": "Please add a test"},
+                {"user": user("maint"), "submitted_at": "2026-11-08T00:00:00Z",
+                 "state": "APPROVED", "body": "Thanks"},
+            ],
+        )
+        snap["sections"]["workflow_runs"] = [{"conclusion": "action_required"}]
+        snap["sections"]["commit_statuses"] = [
+            {"id": 1, "context": "Vercel", "state": "failure", "updated_at": "2026-11-02T00:00:00Z"},
+            {"id": 2, "context": "Vercel", "state": "success", "updated_at": "2026-11-08T00:00:00Z"},
+        ]
+        result = noise.assess(snap)
+        self.assertEqual(result["waiting_on"], "ci_approval")
+        self.assertIn("waiting_nudge", result["flags"])
+
 
 class CliTests(unittest.TestCase):
     def write(self, folder, name, data):

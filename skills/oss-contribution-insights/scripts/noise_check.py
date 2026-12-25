@@ -72,20 +72,47 @@ def _latest_check_runs(snap):
     return list(latest.values())
 
 
+def _latest_commit_statuses(snap):
+    latest = {}
+    for status in (snap.get("sections") or {}).get("commit_statuses") or []:
+        key = status.get("context") or status.get("id")
+        previous = latest.get(key)
+        stamp = status.get("updated_at") or status.get("created_at") or ""
+        previous_stamp = ((previous or {}).get("updated_at") or (previous or {}).get("created_at") or "")
+        if previous is None or stamp >= previous_stamp or (
+            stamp == previous_stamp and (status.get("id") or 0) >= (previous.get("id") or 0)
+        ):
+            latest[key] = status
+    return list(latest.values())
+
+
+def _latest_opinionated_reviews(snap):
+    author = (((snap.get("pr") or {}).get("user") or {}).get("login"))
+    latest = {}
+    for review in (snap.get("sections") or {}).get("reviews") or []:
+        if review.get("state") not in {"APPROVED", "CHANGES_REQUESTED", "DISMISSED"}:
+            continue
+        if not _human_other(review.get("user"), author):
+            continue
+        login = (review.get("user") or {}).get("login")
+        previous = latest.get(login)
+        stamp = review.get("submitted_at") or ""
+        if previous is None or stamp >= (previous.get("submitted_at") or ""):
+            latest[login] = review
+    return list(latest.values())
+
+
 def _author_owes_work(snap):
     pr = snap.get("pr") or {}
-    sections = snap.get("sections") or {}
-    author = (pr.get("user") or {}).get("login")
     if pr.get("mergeable") is False or pr.get("mergeable_state") == "dirty":
         return True
-    for review in sections.get("reviews") or []:
-        if review.get("state") == "CHANGES_REQUESTED" and _human_other(review.get("user"), author):
-            return True
+    if any(review.get("state") == "CHANGES_REQUESTED" for review in _latest_opinionated_reviews(snap)):
+        return True
     for check in _latest_check_runs(snap):
         conclusion = str(check.get("conclusion") or "").lower()
         if conclusion in FAILED_CHECK - {"action_required"}:
             return True
-    for status in sections.get("commit_statuses") or []:
+    for status in _latest_commit_statuses(snap):
         if str(status.get("state") or "").lower() in {"failure", "error"}:
             return True
     return False
