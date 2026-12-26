@@ -1,0 +1,143 @@
+"""Offline exact-head merge-readiness tests; synthetic snapshots only."""
+import copy
+import importlib.util
+import unittest
+from pathlib import Path
+
+spec = importlib.util.spec_from_file_location("ready", Path(__file__).with_name("merge_readiness.py"))
+ready = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(ready)
+
+HEAD = "a" * 40
+OLD = "b" * 40
+
+
+def snapshot(**overrides):
+    base = {
+        "schema_version": 1,
+        "repository": "owner/repo",
+        "number": 7,
+        "sampled_head_sha": HEAD,
+        "collection_complete": True,
+        "errors": {},
+        "pr": {"head": {"sha": HEAD}, "mergeable": True, "mergeable_state": "clean"},
+        "sections": {
+            "reviews": [{
+                "id": 1, "user": {"login": "maint"}, "state": "APPROVED",
+                "commit_id": HEAD, "submitted_at": "2026-12-01T00:00:00Z",
+            }],
+            "check_runs": [{
+                "id": 2, "name": "unit", "status": "completed",
+                "conclusion": "success", "head_sha": HEAD,
+            }],
+            "review_comments": [],
+            "commits": [{"sha": HEAD}],
+            "review_threads": [{"isResolved": True, "isOutdated": False}],
+        },
+        "review_threads": [{"isResolved": True, "isOutdated": False}],
+        "pagination": {
+            "reviews": {"has_next_page": False},
+            "check_runs": {"has_next_page": False},
+            "review_comments": {"has_next_page": False},
+            "review_threads": {"has_next_page": False},
+        },
+    }
+    base.update(overrides)
+    return base
+
+
+class ReadinessTests(unittest.TestCase):
+    def evaluate(self, snap, required=("unit",)):
+        return ready.evaluate(snap, required_checks=list(required))
+
+    def test_complete_exact_head_approval_and_checks_are_ready(self):
+        result = self.evaluate(snapshot())
+        self.assertTrue(result["ready"])
+        self.assertEqual(result["blockers"], [])
+
+    def test_approval_on_an_older_commit_is_not_ready(self):
+        snap = snapshot()
+        snap["sections"]["reviews"][0]["commit_id"] = OLD
+        result = self.evaluate(snap)
+        self.assertFalse(result["ready"])
+        self.assertIn("stale_approval", result["blockers"])
+
+    def test_dismissed_approval_is_not_ready(self):
+        snap = snapshot()
+        snap["sections"]["reviews"] = [
+            {"id": 1, "user": {"login": "maint"}, "state": "APPROVED",
+             "commit_id": HEAD, "submitted_at": "2026-12-01T00:00:00Z"},
+            {"id": 2, "user": {"login": "maint"}, "state": "DISMISSED",
+             "commit_id": HEAD, "submitted_at": "2026-12-02T00:00:00Z"},
+        ]
+        result = self.evaluate(snap)
+        self.assertFalse(result["ready"])
+        self.assertTrue({"approval_dismissed", "missing_approval"} & set(result["blockers"]))
+
+    def test_partial_review_or_check_pagination_is_not_ready(self):
+        reviews = snapshot()
+        reviews["pagination"]["reviews"]["has_next_page"] = True
+        self.assertIn("partial_pagination:reviews", self.evaluate(reviews)["blockers"])
+        checks = snapshot()
+        checks["pagination"]["check_runs"]["truncated"] = True
+        self.assertFalse(self.evaluate(checks)["ready"])
+        self.assertIn("partial_pagination:check_runs", self.evaluate(checks)["blockers"])
+
+    def test_missing_neutral_pending_and_action_required_checks_are_not_ready(self):
+        missing = snapshot()
+        missing["sections"]["check_runs"] = []
+        self.assertIn("missing_check:unit", self.evaluate(missing)["blockers"])
+        for conclusion, status, token in (
+            ("neutral", "completed", "neutral_check:unit"),
+            (None, "in_progress", "pending_check:unit"),
+            ("action_required", "completed", "action_required_check:unit"),
+        ):
+            snap = snapshot()
+            snap["sections"]["check_runs"][0]["conclusion"] = conclusion
+            snap["sections"]["check_runs"][0]["status"] = status
+            result = self.evaluate(snap)
+            self.assertFalse(result["ready"], conclusion)
+            self.assertIn(token, result["blockers"])
+
+    def test_unresolved_review_threads_are_not_ready(self):
+        snap = snapshot()
+        snap["review_threads"] = [{"isResolved": False, "isOutdated": False}]
+        snap["sections"]["review_threads"] = snap["review_threads"]
+        result = self.evaluate(snap)
+        self.assertFalse(result["ready"])
+        self.assertIn("unresolved_review_threads", result["blockers"])
+
+    def test_outdated_unresolved_threads_still_block(self):
+        snap = snapshot()
+        snap["review_threads"] = [{"isResolved": False, "isOutdated": True}]
+        self.assertIn("unresolved_review_threads", self.evaluate(snap)["blockers"])
+
+    def test_incomplete_snapshot_never_returns_ready(self):
+        snap = snapshot()
+        snap["collection_complete"] = False
+        snap["errors"] = {"reviews": "blocked"}
+        result = self.evaluate(snap)
+        self.assertFalse(result["ready"])
+        self.assertIn("incomplete_snapshot", result["blockers"])
+
+    def test_missing_review_threads_fail_closed(self):
+        snap = snapshot()
+        snap.pop("review_threads")
+        snap["sections"].pop("review_threads")
+        result = self.evaluate(snap)
+        self.assertFalse(result["ready"])
+        self.assertIn("missing_review_threads", result["blockers"])
+
+    def test_check_from_another_head_does_not_satisfy_this_head(self):
+        snap = snapshot()
+        snap["sections"]["check_runs"][0]["head_sha"] = OLD
+        result = self.evaluate(snap)
+        self.assertFalse(result["ready"])
+        self.assertIn("missing_check:unit", result["blockers"])
+
+    def test_copy_of_ready_snapshot_stays_ready(self):
+        self.assertTrue(self.evaluate(copy.deepcopy(snapshot()))["ready"])
+
+
+if __name__ == "__main__":
+    unittest.main()

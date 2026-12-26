@@ -84,7 +84,7 @@ In Claude Code 2.1.275 or later, install the guide as a plugin from this reposit
 /plugin install mangeshs-merge-guide --marketplace mangeshraut712/mangeshs-merge-guide
 ```
 
-On earlier versions, add the marketplace first with `/plugin marketplace add mangeshraut712/mangeshs-merge-guide`, then run `/plugin install mangeshs-merge-guide@mangeshraut712`. Invoke the skill as `/mangeshs-merge-guide:oss-contribution-insights`. The plugin ships only the skill folder's instructions, references and optional Python helpers; it adds no hooks, MCP servers or background processes. Four helpers reach the network, and only when you ask Claude to run them: `scripts/collect_pr_evidence.py` and `scripts/issue_claims.py` make read-only `GET` requests to the GitHub REST API, `scripts/merge_stats.py` makes read-only `GET` search requests, and `scripts/open_pr_triage.py` sends read-only GraphQL searches and checks hosted Actions records for an empty rollup, all through your own authenticated `gh` CLI. They print to the terminal and write only to an `--output` path you give. `scripts/ledger.py` and `scripts/noise_check.py` only read local files. Nothing runs or sends data unless you ask for it. Updates arrive when the `version` in `.claude-plugin/plugin.json` changes.
+On earlier versions, add the marketplace first with `/plugin marketplace add mangeshraut712/mangeshs-merge-guide`, then run `/plugin install mangeshs-merge-guide@mangeshraut712`. Invoke the skill as `/mangeshs-merge-guide:oss-contribution-insights`. The plugin ships only the skill folder's instructions, references and optional Python helpers; it adds no hooks, MCP servers or background processes. Six helpers can reach the network, and only when you ask Claude to run them: `scripts/collect_pr_evidence.py`, `scripts/collect_pr_batch.py` and `scripts/issue_claims.py` make read-only `GET` requests to the GitHub REST API, `scripts/merge_stats.py` makes read-only `GET` search requests, and `scripts/open_pr_triage.py` and live `scripts/pr_inbox.py --author` send read-only GraphQL searches and checks hosted Actions records for an empty rollup, all through your own authenticated `gh` CLI. They print to the terminal and write only to an `--output` path you give. `scripts/ledger.py`, `scripts/noise_check.py`, `scripts/pr_inbox.py --from-triage`, `scripts/verification_cache.py`, `scripts/merge_readiness.py` and `scripts/ci_bottleneck.py` only read local files. Nothing runs or sends data unless you ask for it. Updates arrive when the `version` in `.claude-plugin/plugin.json` changes.
 
 ## Terminal installer
 
@@ -181,6 +181,11 @@ python3 skills/oss-contribution-insights/scripts/issue_claims.py OWNER/REPO ISSU
 python3 skills/oss-contribution-insights/scripts/noise_check.py /path/to/private/snapshot.json [...]
 python3 skills/oss-contribution-insights/scripts/merge_stats.py --author YOUR_LOGIN [--exclude-owner OWNER] [--since YYYY-MM-DD]
 python3 skills/oss-contribution-insights/scripts/open_pr_triage.py --author YOUR_LOGIN [--owner ORGANIZATION] [--stale-days 30] [--output /path/to/private/new-triage.json]
+python3 skills/oss-contribution-insights/scripts/pr_inbox.py --from-triage /path/to/private/triage.json
+python3 skills/oss-contribution-insights/scripts/collect_pr_batch.py OWNER/REPO NUMBER HEAD_SHA [OWNER/REPO NUMBER HEAD_SHA ...] --output /path/to/private/new-batch.json
+python3 skills/oss-contribution-insights/scripts/verification_cache.py lookup --cache-dir /path/to/private/cache --head HEAD_SHA --base BASE_SHA --env ENV_FINGERPRINT
+python3 skills/oss-contribution-insights/scripts/merge_readiness.py /path/to/private/snapshot.json --require CHECK
+python3 skills/oss-contribution-insights/scripts/ci_bottleneck.py /path/to/private/runs.json
 python3 -m unittest discover -s skills/oss-contribution-insights/scripts -p 'test_*.py' -v
 ```
 
