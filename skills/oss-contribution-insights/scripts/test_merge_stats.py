@@ -58,14 +58,25 @@ class SummaryTests(unittest.TestCase):
 
 
 class SearchTests(unittest.TestCase):
+    def assert_since_rejected(self, date, message):
+        stderr = io.StringIO()
+        with patch.object(stats, "search", return_value=[]) as search:
+            with contextlib.redirect_stderr(stderr), contextlib.redirect_stdout(io.StringIO()):
+                with self.assertRaises(SystemExit) as error:
+                    stats.main(["--author", "me", "--since", date])
+            self.assertEqual(error.exception.code, 2)
+            self.assertIn(message, stderr.getvalue())
+            search.assert_not_called()
+
+    def test_empty_or_malformed_since_does_not_trigger_unbounded_search(self):
+        for date in ("", "20260203", "2026-2-03"):
+            with self.subTest(date=date):
+                self.assert_since_rejected(date, "--since must be YYYY-MM-DD")
+
     def test_invalid_calendar_dates_fail_before_search(self):
-        for date in ("2026-02-29", "2026-04-31", "2026-13-01", "20260203"):
-            with self.subTest(date=date), patch.object(stats, "search", return_value=[]) as search:
-                with contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
-                    with self.assertRaises(SystemExit) as error:
-                        stats.main(["--author", "me", "--since", date])
-                self.assertEqual(error.exception.code, 2)
-                search.assert_not_called()
+        for date in ("2026-02-29", "2026-04-31", "2026-13-01"):
+            with self.subTest(date=date):
+                self.assert_since_rejected(date, "--since must be a valid calendar date")
 
     def test_leap_day_scopes_both_searches(self):
         with patch.object(stats, "search", return_value=[]) as search, contextlib.redirect_stdout(io.StringIO()):
