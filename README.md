@@ -179,7 +179,7 @@ python3 skills/oss-contribution-insights/scripts/ledger.py summary skills/oss-co
 python3 skills/oss-contribution-insights/scripts/collect_pr_evidence.py OWNER/REPO NUMBER --output /path/to/private/new-snapshot.json
 python3 skills/oss-contribution-insights/scripts/issue_claims.py OWNER/REPO ISSUE --me YOUR_LOGIN
 python3 skills/oss-contribution-insights/scripts/noise_check.py /path/to/private/snapshot.json [...]
-python3 skills/oss-contribution-insights/scripts/merge_stats.py --author YOUR_LOGIN [--exclude-owner OWNER]
+python3 skills/oss-contribution-insights/scripts/merge_stats.py --author YOUR_LOGIN [--exclude-owner OWNER] [--since YYYY-MM-DD]
 python3 skills/oss-contribution-insights/scripts/open_pr_triage.py --author YOUR_LOGIN [--owner ORGANIZATION] [--stale-days 30] [--output /path/to/private/new-triage.json]
 python3 -m unittest discover -s skills/oss-contribution-insights/scripts -p 'test_*.py' -v
 ```
