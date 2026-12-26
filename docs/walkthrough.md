@@ -46,6 +46,8 @@ Act on the groups at the top: conflicts and unanswered change requests need you.
 
 For one inbox view of the same PRs, save the triage JSON and run `python3 scripts/pr_inbox.py --from-triage ~/pr-notes/triage.json`. Unknown or incomplete rows are not ready.
 
+When review comments arrive, map each finding with `python3 scripts/review_fix_map.py ~/pr-notes/findings.json`. Keep approval, merge and maintainer-gated reruns with the maintainer. A possible duplicate suggestion from `duplicate_pr_detector.py` is advisory only; do not close a PR that is waiting on review with green CI.
+
 To look closer at one PR before you post on it, save a snapshot and check it for noise. The collector won't overwrite a file, so use a new file name each time:
 
 ```bash

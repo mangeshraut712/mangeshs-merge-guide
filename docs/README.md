@@ -11,6 +11,7 @@ Start with the [project README](../README.md) for installation and first use.
 - [Installer](installer.md)
 - [Maintenance](maintenance.md)
 - [Results](results.md)
+- [Release candidate verification matrix](rc-verification-matrix.md)
 - [Troubleshooting](troubleshooting.md)
 - [Compatibility and validation](compatibility.md)
 

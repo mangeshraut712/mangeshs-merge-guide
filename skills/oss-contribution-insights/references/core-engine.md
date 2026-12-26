@@ -1,6 +1,6 @@
 # Core engine helpers
 
-These optional Python 3.10+ helpers sit on top of `open_pr_triage.py`, `collect_pr_evidence.py` and `noise_check.py`. They do not replace those tools. Features 7–10 from a later batch are not included here.
+These optional Python 3.10+ helpers sit on top of `open_pr_triage.py`, `collect_pr_evidence.py` and `noise_check.py`. They do not replace those tools. Review-to-fix mapping, advisory duplicate detection, batch handoff and contribution reports are in [the workflow helpers](workflow-release.md).
 
 Offline tests use synthetic fixtures. A green suite is not live GitHub access, merge readiness, or a promised speedup.
 
