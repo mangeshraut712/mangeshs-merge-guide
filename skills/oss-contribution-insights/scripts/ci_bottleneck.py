@@ -42,6 +42,10 @@ def _jobs(record):
     return [job for job in jobs if isinstance(job, dict)]
 
 
+def _missing_step_evidence(steps):
+    return not isinstance(steps, list) or not steps
+
+
 def classify_failure(record):
     conclusion = str(record.get("conclusion") or "").lower()
     status = str(record.get("status") or "").lower()
@@ -65,7 +69,7 @@ def classify_failure(record):
             conclusion in TEST_CONCLUSIONS and not runner and not started
         ):
             return "infra_failure"
-        if conclusion in TEST_CONCLUSIONS and isinstance(steps, list) and not steps:
+        if conclusion in TEST_CONCLUSIONS and _missing_step_evidence(steps):
             return "unknown"
         if conclusion in TEST_CONCLUSIONS:
             return "test_failure"
@@ -81,7 +85,7 @@ def classify_failure(record):
                 job_conclusion in TEST_CONCLUSIONS and not runner and not started
             ):
                 infra_jobs.append(job)
-            elif job_conclusion in TEST_CONCLUSIONS and isinstance(steps, list) and not steps:
+            elif job_conclusion in TEST_CONCLUSIONS and _missing_step_evidence(steps):
                 continue
             elif job_conclusion in TEST_CONCLUSIONS:
                 test_jobs.append(job)
@@ -91,7 +95,7 @@ def classify_failure(record):
             return "test_failure"
         if any(
             str(job.get("conclusion") or "").lower() in TEST_CONCLUSIONS
-            and isinstance(job.get("steps"), list) and not job.get("steps")
+            and _missing_step_evidence(job.get("steps"))
             for job in jobs
         ):
             return "unknown"

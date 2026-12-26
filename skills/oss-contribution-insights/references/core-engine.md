@@ -80,7 +80,7 @@ Failure kinds stay separate:
 - `fork_approval` — `action_required` or a waiting fork workflow.
 - `zero_job_failure` — `failure` with zero jobs.
 - `infra_failure` — `startup_failure`, cancellation, or a failed job with no runner and no start.
-- `unknown` — a failed job that started on a runner but has no step evidence.
+- `unknown` — a failed job that started on a runner but has missing, empty, or invalid step evidence.
 - `test_failure` — a job that started on a runner and then failed.
 
 A gate or infrastructure fault is not reported as a test failure.
