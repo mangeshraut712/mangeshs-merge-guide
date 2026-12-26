@@ -16,9 +16,9 @@ MAINTAINER_ACTIONS = {
     "approval", "approve", "required_review", "branch_protection", "merge",
     "auto_merge", "rerun_maintainer_workflow", "maintainer_rerun",
     "fork_approval", "deploy_authorization", "awaiting_review",
-    "awaiting_rereview", "inspect_gates",
+    "awaiting_rereview",
 }
-FAILING = {"fail", "failed", "failure", "error"}
+FAILING = {"fail", "failed", "failure"}
 PASSING = {"pass", "passed", "success"}
 
 
@@ -40,14 +40,14 @@ def _action_name(finding):
 
 
 def classify_owner(finding):
-    """Return author, maintainer, or unknown. Maintainer gates never become author-fixable."""
+    """Return author, maintainer, or unknown. Action decides ownership; claims cannot skip proof."""
     action = _action_name(finding)
     claimed = str(finding.get("owner") or "").strip().lower()
-    if action in MAINTAINER_ACTIONS or claimed == "maintainer":
+    if action in MAINTAINER_ACTIONS:
         return "maintainer"
     if action in AUTHOR_ACTIONS:
         return "author"
-    if claimed == "author" and action:
+    if claimed in {"author", "maintainer"} and action:
         return "unknown"
     return "unknown"
 

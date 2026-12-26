@@ -66,7 +66,7 @@ def incomplete_reasons(row):
 def _ci_green(row):
     hosted = row.get("hosted_ci") if isinstance(row.get("hosted_ci"), dict) else {}
     state = str(row.get("ci_status") or hosted.get("state") or "").strip().lower()
-    return state in GREEN or state == "checks_reported" and not row.get("failing_checks")
+    return state in GREEN
 
 
 def _waiting_on_maintainer(row):
@@ -83,7 +83,9 @@ def _declined_evidence(row):
             if source and actor:
                 return {"source": source, "actor": actor}
         if _text(evidence):
-            return {"source": evidence.strip(), "actor": _text(row.get("declined_by"))}
+            actor = _text(row.get("declined_by"))
+            if actor:
+                return {"source": evidence.strip(), "actor": actor}
         return None
     return False
 
@@ -101,16 +103,25 @@ def _overlap(left, right):
 
 def _index(rows):
     indexed = {}
+    duplicates = set()
     for row in rows:
         repo = _repo(row.get("repository"))
         number = row.get("number")
         if repo and isinstance(number, int) and not isinstance(number, bool):
-            indexed[(repo.casefold(), number)] = row
-    return indexed
+            key = (repo.casefold(), number)
+            if key in indexed:
+                duplicates.add(key)
+            indexed[key] = row
+    return indexed, duplicates
 
 
-def classify_row(row, indexed):
+def classify_row(row, indexed, duplicates=None):
+    duplicates = duplicates or set()
     reasons = incomplete_reasons(row)
+    repo = _repo(row.get("repository")) if isinstance(row, dict) else None
+    number = row.get("number") if isinstance(row, dict) else None
+    if repo and isinstance(number, int) and not isinstance(number, bool) and (repo.casefold(), number) in duplicates:
+        reasons.append("duplicate_identity")
     identity = {
         "repository": row.get("repository") if isinstance(row, dict) else None,
         "number": row.get("number") if isinstance(row, dict) else None,
@@ -158,8 +169,9 @@ def classify_row(row, indexed):
                 "reason": "superseded_by is present but not a valid pull request number.",
                 "provenance": {"kind": "incomplete_supersession"},
             }
-        other = indexed.get((_repo(row["repository"]).casefold(), replacement))
-        if other is None or incomplete_reasons(other):
+        replacement_key = (_repo(row["repository"]).casefold(), replacement)
+        other = indexed.get(replacement_key)
+        if replacement_key in duplicates or other is None or incomplete_reasons(other):
             return {
                 **base,
                 "suggestion": "insufficient_metadata",
@@ -227,8 +239,8 @@ def detect(payload):
         raise DetectorError("Expected a pull_requests list or an object with pull_requests")
     if any(not isinstance(row, dict) for row in rows):
         raise DetectorError("Each pull request record must be an object")
-    indexed = _index(rows)
-    classified = [classify_row(row, indexed) for row in rows]
+    indexed, duplicates = _index(rows)
+    classified = [classify_row(row, indexed, duplicates) for row in rows]
     if any(item["close_action"] or item["autonomous_close"] for item in classified):
         raise DetectorError("Advisory detector must never emit a close action")
     counts = {}

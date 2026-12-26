@@ -12,7 +12,7 @@ python3 scripts/review_fix_map.py /path/to/private/findings.json
 
 Each finding needs a `finding_id`, target file and line, and an action. Author-only actions are a code fix, test, push or reply. Maintainer-only actions are approval, branch protection, merge, and rerun of a maintainer-gated workflow. A maintainer gate is never marked author-fixable, even if the input claims otherwise.
 
-A verified author fix also needs a focused regression test and before/after receipts: the before receipt must fail on one revision, and the after receipt must pass on a different revision. Missing proof fails closed.
+A verified author fix also needs a focused regression test and before/after receipts: the before receipt must fail on one revision, and the after receipt must pass on a different revision. An `error` receipt is not failing proof. Missing proof fails closed. Action decides ownership: a claimed maintainer owner cannot skip author proof, and `inspect_gates` is not treated as a completed maintainer gate.
 
 ## Duplicate / low-value PR detector
 
@@ -23,9 +23,9 @@ python3 scripts/duplicate_pr_detector.py /path/to/private/prs.json
 The detector is advisory only. Every suggestion includes provenance. It never emits a close action.
 
 - `consider_superseded` requires a named replacement, overlapping files or the same linked issue, and a merged or otherwise verified replacement.
-- `consider_declined_scope` requires maintainer decline evidence.
-- `preserve_waiting` keeps an open PR that is waiting on maintainer review with green CI.
-- Incomplete metadata fails closed as `insufficient_metadata`. Title similarity alone is not supersession.
+- `consider_declined_scope` requires maintainer decline evidence, including the maintainer actor.
+- `preserve_waiting` keeps an open PR that is waiting on maintainer review with green CI. `checks_reported` is not green.
+- Incomplete metadata, duplicate repository/number rows, and unverified replacements fail closed as `insufficient_metadata`. Title similarity alone is not supersession.
 
 ## Multi-agent batch handoff
 
@@ -42,6 +42,6 @@ python3 scripts/contribution_report.py /path/to/private/contributions.json
 python3 scripts/contribution_report.py skills/oss-contribution-insights/assets/example-ledger.json
 ```
 
-Credits are deduplicated by stable PR, commit, review or issue IDs. Default-branch landings are only `main` or `master`. Open or pending branch work stays separate. Reviews and issues do not inflate landing counts. Incomplete coverage, missing IDs and undeclared scope are reported as limitations. The bundled example ledger is synthetic.
+Credits are deduplicated by stable PR, commit, review or issue IDs. A missing kind is not treated as a pull request. Default-branch landings are only `main` or `master`, and only for pull requests or commits with a recorded landed branch. A repository `default_branch` is not used as the merge target. Open or pending branch work stays separate. Reviews and issues do not inflate landing counts. Incomplete coverage, missing IDs and undeclared scope are reported as limitations. The bundled example ledger is synthetic.
 
-A complete inventory must declare `"coverage": "complete"`. Partial datasets stay incomplete.
+A complete inventory must declare `"coverage": "complete"`. Partial datasets stay incomplete. A merge onto a known non-default branch is not a default-branch landing and does not by itself make the inventory incomplete.

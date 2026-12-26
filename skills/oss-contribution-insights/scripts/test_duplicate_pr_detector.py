@@ -115,6 +115,27 @@ class DuplicateDetectorTests(unittest.TestCase):
         self.assertEqual(row["suggestion"], "insufficient_metadata")
         self.assertFalse(row["close_action"])
 
+    def test_duplicate_replacement_rows_fail_closed(self):
+        report = self.classify([
+            pr(number=7, superseded_by=9),
+            pr(number=9, state="merged", merged=True, head_sha=OTHER),
+            pr(number=9, state="open", head_sha="c" * 40, files=["other.py"], linked_issue=99),
+        ])
+        self.assertEqual(report["pull_requests"][0]["suggestion"], "insufficient_metadata")
+        self.assertIn("duplicate_identity", report["pull_requests"][1]["provenance"]["missing"])
+
+    def test_string_decline_without_actor_fails_closed(self):
+        report = self.classify([
+            pr(maintainer_declined=True, declined_scope_evidence="https://github.com/owner/repo/pull/7#issuecomment-1"),
+        ])
+        self.assertEqual(report["pull_requests"][0]["suggestion"], "insufficient_metadata")
+
+    def test_checks_reported_is_not_green_ci(self):
+        report = self.classify([
+            pr(bucket="awaiting_review", ci_status=None, hosted_ci={"state": "checks_reported"}, failing_checks=[]),
+        ])
+        self.assertNotEqual(report["pull_requests"][0]["suggestion"], "preserve_waiting")
+
     def test_cli_incomplete_metadata_exits_2_and_writes_no_close_action(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "prs.json"

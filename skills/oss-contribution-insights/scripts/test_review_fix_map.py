@@ -113,6 +113,29 @@ class ReviewFixMapTests(unittest.TestCase):
         self.assertEqual(report["findings"][0]["status"], "unverified")
         self.assertIn("before_after_same_revision", report["findings"][0]["reasons"])
 
+    def test_claimed_maintainer_owner_cannot_skip_author_proof(self):
+        row = fixmap.map_finding(finding(owner="maintainer", action="code_fix"))
+        self.assertEqual(row["owner"], "author")
+        self.assertTrue(row["author_fixable"])
+        missing = finding(owner="maintainer", action="code_fix")
+        missing.pop("after")
+        report = fixmap.map_findings([missing])
+        self.assertEqual(report["findings"][0]["status"], "unverified")
+        self.assertTrue(report["fail_closed"])
+
+    def test_error_before_receipt_is_not_failing_proof(self):
+        bad = finding()
+        bad["before"]["status"] = "error"
+        report = fixmap.map_findings([bad])
+        self.assertEqual(report["findings"][0]["status"], "unverified")
+        self.assertTrue(report["fail_closed"])
+
+    def test_inspect_gates_is_not_a_completed_maintainer_gate(self):
+        row = fixmap.map_finding(finding(action="inspect_gates", finding_id="RF-gates"))
+        self.assertEqual(row["owner"], "unknown")
+        self.assertFalse(row["author_fixable"])
+        self.assertEqual(row["status"], "incomplete")
+
     def test_cli_exits_2_when_proof_is_missing(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "findings.json"

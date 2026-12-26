@@ -36,7 +36,10 @@ def _kind(value):
 
 
 def _stable_id(row):
-    kind = _kind(row.get("kind") or row.get("type") or "pr")
+    raw_kind = row.get("kind") if row.get("kind") not in {None, ""} else row.get("type")
+    if raw_kind in {None, ""}:
+        return None
+    kind = _kind(raw_kind)
     identity = _text(
         row.get("id")
         or row.get("stable_id")
@@ -60,7 +63,7 @@ def _from_ledger(data):
             "repository": row.get("repository"),
             "number": row.get("number"),
             "state": row.get("github_lifecycle"),
-            "landed_branch": row.get("landed_branch") or row.get("base_ref") or row.get("default_branch"),
+            "landed_branch": row.get("landed_branch") or row.get("base_ref"),
             "default_branch": row.get("default_branch"),
             "merged": row.get("github_lifecycle") == "github_merged",
         })
@@ -97,7 +100,7 @@ def _landed_on_default(row):
         return True, None
     if default_branch and branch_key == default_branch.casefold() and default_branch.casefold() in DEFAULT_BRANCHES:
         return True, None
-    return False, "non_default_branch_landing"
+    return False, None
 
 
 def report(payload):
@@ -112,9 +115,9 @@ def report(payload):
     if metadata.get("collection_complete") is False:
         limitations.append("incomplete_collection")
     coverage = metadata.get("coverage")
-    if coverage in {None, "", "partial", "unknown", "sample"}:
-        if coverage != "complete":
-            limitations.append("coverage_not_complete" if coverage else "coverage_undeclared")
+    coverage_key = coverage.strip().lower() if isinstance(coverage, str) else ""
+    if coverage_key != "complete":
+        limitations.append("coverage_not_complete" if coverage_key else "coverage_undeclared")
     if metadata.get("errors"):
         limitations.append("collection_errors")
 
@@ -141,9 +144,11 @@ def report(payload):
     other = []
     for identity, row in unique.items():
         kind = identity.split(":", 1)[0]
-        landed, land_limit = _landed_on_default(row)
-        if land_limit:
-            limitations.append(land_limit)
+        landed, land_limit = (False, None)
+        if kind in {"pr", "commit"}:
+            landed, land_limit = _landed_on_default(row)
+            if land_limit:
+                limitations.append(land_limit)
         item = {
             "stable_id": identity,
             "kind": kind,
@@ -155,12 +160,13 @@ def report(payload):
         }
         if landed:
             landings.append(item)
+        elif kind in {"pr", "commit"} and str(row.get("state") or "").lower() in {"open", "pending", "draft"}:
+            pending.append(item)
         elif kind in {"pr", "commit"} and (
             row.get("merged") is True
-            or str(row.get("state") or "").lower() in {"open", "pending", "draft"}
-            or land_limit == "non_default_branch_landing"
+            or str(row.get("state") or "").lower() in {"merged", "github_merged", "landed"}
         ):
-            pending.append(item)
+            other.append(item)
         elif kind in {"pr", "commit"} and str(row.get("state") or "").lower() in {
             "closed_without_github_merge", "closed",
         }:
