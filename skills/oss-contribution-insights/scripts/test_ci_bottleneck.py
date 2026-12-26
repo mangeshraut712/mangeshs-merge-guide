@@ -113,6 +113,22 @@ class BottleneckTests(unittest.TestCase):
         self.assertEqual(row["failure_kind"], "unknown")
         self.assertNotEqual(row["failure_kind"], "test_failure")
 
+    def test_started_job_with_empty_steps_is_unknown_not_infrastructure(self):
+        bare = {
+            "name": "unit",
+            "conclusion": "failure",
+            "runner_name": "GitHub Actions 1",
+            "started_at": "2026-12-01T00:01:00Z",
+            "created_at": "2026-12-01T00:00:00Z",
+            "completed_at": "2026-12-01T00:02:00Z",
+            "steps": [],
+        }
+        self.assertEqual(self.analyze(bare)["failure_kind"], "unknown")
+        nested = self.analyze(run(conclusion="failure", jobs=[bare]))
+        self.assertEqual(nested["failure_kind"], "unknown")
+        self.assertEqual(nested["jobs"][0]["failure_kind"], "unknown")
+        self.assertNotEqual(nested["failure_kind"], "infra_failure")
+
     def test_bare_failed_job_without_runner_is_infrastructure(self):
         row = self.analyze({
             "name": "unit",

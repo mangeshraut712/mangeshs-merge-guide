@@ -58,8 +58,10 @@ python3 scripts/merge_readiness.py /path/to/private/snapshot.json --require unit
 The helper fails closed. It never returns ready when any of these are true:
 
 - the latest approval is missing, dismissed, or recorded on a different commit than the sampled head;
-- review, check or thread pagination is partial or truncated, or the snapshot is incomplete;
+- review, check, commit-status or thread pagination is partial or truncated, or the snapshot is incomplete;
 - a required check is missing, neutral, pending, or `action_required`;
+- a check run has no verifiable `head_sha` for the sampled head;
+- the initial or ending PR lifecycle is draft, closed, merged, or archived;
 - a review thread is unresolved, including an outdated unresolved thread;
 - review-thread data is absent.
 
@@ -78,6 +80,7 @@ Failure kinds stay separate:
 - `fork_approval` — `action_required` or a waiting fork workflow.
 - `zero_job_failure` — `failure` with zero jobs.
 - `infra_failure` — `startup_failure`, cancellation, or a failed job with no runner and no start.
+- `unknown` — a failed job that started on a runner but has no step evidence.
 - `test_failure` — a job that started on a runner and then failed.
 
 A gate or infrastructure fault is not reported as a test failure.

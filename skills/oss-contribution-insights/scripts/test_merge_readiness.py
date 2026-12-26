@@ -42,7 +42,9 @@ def snapshot(**overrides):
             "check_runs": {"has_next_page": False},
             "review_comments": {"has_next_page": False},
             "review_threads": {"has_next_page": False},
+            "commit_statuses": {"has_next_page": False},
         },
+        "ending_pr": {"state": "open", "merged": False, "draft": False},
     }
     base.update(overrides)
     return base
@@ -171,7 +173,41 @@ class ReadinessTests(unittest.TestCase):
         snap["sections"]["check_runs"][0].pop("head_sha")
         result = self.evaluate(snap)
         self.assertFalse(result["ready"])
+        self.assertIn("unverified_check_head:unit", result["blockers"])
         self.assertIn("missing_check:unit", result["blockers"])
+
+    def test_headless_failed_check_blocks_even_when_another_check_succeeds(self):
+        snap = snapshot()
+        snap["sections"]["check_runs"].append({
+            "id": 8, "name": "lint", "status": "completed", "conclusion": "failure",
+        })
+        result = self.evaluate(snap, required=())
+        self.assertFalse(result["ready"])
+        self.assertIn("unverified_check_head:lint", result["blockers"])
+
+    def test_ending_lifecycle_change_is_not_ready(self):
+        closed = snapshot()
+        closed["ending_pr"] = {"state": "closed", "merged": False, "draft": False}
+        self.assertIn("ending_not_open", self.evaluate(closed)["blockers"])
+        merged = snapshot()
+        merged["ending_pr"] = {"state": "closed", "merged": True, "draft": False}
+        self.assertIn("ending_merged", self.evaluate(merged)["blockers"])
+        draft = snapshot()
+        draft["ending_pr"] = {"state": "open", "merged": False, "draft": True}
+        self.assertIn("ending_draft", self.evaluate(draft)["blockers"])
+        archived = snapshot()
+        archived["pr"]["base"] = {"repo": {"archived": True}}
+        self.assertIn("archived", self.evaluate(archived)["blockers"])
+
+    def test_partial_commit_status_pagination_is_not_ready(self):
+        snap = snapshot()
+        snap["pagination"]["commit_statuses"] = {"has_next_page": True}
+        result = self.evaluate(snap)
+        self.assertFalse(result["ready"])
+        self.assertIn("partial_pagination:commit_statuses", result["blockers"])
+        truncated = snapshot()
+        truncated["statuses_partial"] = True
+        self.assertIn("partial_pagination:statuses_partial", self.evaluate(truncated)["blockers"])
 
     def test_draft_closed_or_conflicting_pr_is_not_ready(self):
         draft = snapshot()

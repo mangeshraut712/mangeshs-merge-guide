@@ -65,8 +65,8 @@ def classify_failure(record):
             conclusion in TEST_CONCLUSIONS and not runner and not started
         ):
             return "infra_failure"
-        if conclusion == "failure" and isinstance(steps, list) and not steps:
-            return "infra_failure"
+        if conclusion in TEST_CONCLUSIONS and isinstance(steps, list) and not steps:
+            return "unknown"
         if conclusion in TEST_CONCLUSIONS:
             return "test_failure"
     if jobs:
@@ -81,14 +81,20 @@ def classify_failure(record):
                 job_conclusion in TEST_CONCLUSIONS and not runner and not started
             ):
                 infra_jobs.append(job)
+            elif job_conclusion in TEST_CONCLUSIONS and isinstance(steps, list) and not steps:
+                continue
             elif job_conclusion in TEST_CONCLUSIONS:
                 test_jobs.append(job)
-            elif job_conclusion == "failure" and isinstance(steps, list) and not steps:
-                infra_jobs.append(job)
         if infra_jobs and not test_jobs:
             return "infra_failure"
         if test_jobs:
             return "test_failure"
+        if any(
+            str(job.get("conclusion") or "").lower() in TEST_CONCLUSIONS
+            and isinstance(job.get("steps"), list) and not job.get("steps")
+            for job in jobs
+        ):
+            return "unknown"
     if conclusion in TEST_CONCLUSIONS:
         # A failed run with no job evidence cannot be called a test failure.
         return "unknown"

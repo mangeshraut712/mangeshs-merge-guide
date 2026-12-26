@@ -62,6 +62,18 @@ def _latest_checks(snapshot, head):
     return latest
 
 
+def _unverified_check_blockers(snapshot):
+    blockers = []
+    for check in (snapshot.get("sections") or {}).get("check_runs") or []:
+        if not isinstance(check, dict):
+            blockers.append("unverified_check_head:invalid")
+            continue
+        if not _sha(check.get("head_sha")):
+            name = check.get("name") or check.get("id") or "unnamed"
+            blockers.append(f"unverified_check_head:{name}")
+    return blockers
+
+
 def _latest_statuses(snapshot):
     latest = {}
     for status in (snapshot.get("sections") or {}).get("commit_statuses") or []:
@@ -93,11 +105,11 @@ def _pagination_blockers(snapshot):
         if name not in sections:
             blockers.append(f"missing_section:{name}")
     pagination = snapshot.get("pagination") or {}
-    for name in ("reviews", "check_runs", "review_comments", "review_threads"):
+    for name in ("reviews", "check_runs", "commit_statuses", "review_comments", "review_threads"):
         page = pagination.get(name) or {}
         if page.get("has_next_page") or page.get("truncated"):
             blockers.append(f"partial_pagination:{name}")
-    for flag in ("reviews_partial", "checks_partial", "threads_partial", "review_comments_partial"):
+    for flag in ("reviews_partial", "checks_partial", "statuses_partial", "threads_partial", "review_comments_partial"):
         if snapshot.get(flag):
             blockers.append(f"partial_pagination:{flag}")
     return blockers
@@ -178,6 +190,17 @@ def _check_blockers(snapshot, head, required_checks):
     return blockers
 
 
+def _repo_archived(snapshot, pr):
+    if snapshot.get("archived") or pr.get("archived"):
+        return True
+    repo = ((pr.get("base") or {}).get("repo") or {})
+    if repo.get("archived"):
+        return True
+    ending = snapshot.get("ending_pr") or {}
+    ending_repo = ((ending.get("base") or {}).get("repo") or {})
+    return bool(ending.get("archived") or ending_repo.get("archived"))
+
+
 def _lifecycle_blockers(snapshot):
     blockers = []
     pr = snapshot.get("pr") or {}
@@ -193,6 +216,17 @@ def _lifecycle_blockers(snapshot):
         blockers.append("merge_conflict")
     if pr.get("mergeable") is None or mergeable_state in {"", "unknown"}:
         blockers.append("unknown_mergeable")
+    ending = snapshot.get("ending_pr")
+    if isinstance(ending, dict):
+        if ending.get("draft"):
+            blockers.append("ending_draft")
+        ending_state = str(ending.get("state") or "").lower()
+        if ending_state and ending_state != "open":
+            blockers.append("ending_not_open")
+        if ending.get("merged"):
+            blockers.append("ending_merged")
+    if _repo_archived(snapshot, pr):
+        blockers.append("archived")
     return blockers
 
 
@@ -234,6 +268,7 @@ def evaluate(snapshot, required_checks=None):
     blockers.extend(_pagination_blockers(snapshot))
     blockers.extend(_lifecycle_blockers(snapshot))
     blockers.extend(_approval_blockers(snapshot, head))
+    blockers.extend(_unverified_check_blockers(snapshot))
     blockers.extend(_check_blockers(snapshot, head, required_checks or []))
     blockers.extend(_thread_blockers(snapshot))
     # Preserve order while dropping duplicates.

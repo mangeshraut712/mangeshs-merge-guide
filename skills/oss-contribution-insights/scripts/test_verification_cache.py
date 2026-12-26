@@ -102,6 +102,20 @@ class CacheTests(unittest.TestCase):
         if os.name == "posix":
             self.assertEqual(path.stat().st_mode & 0o777, 0o600)
 
+    def test_store_does_not_chmod_an_existing_cache_directory(self):
+        if os.name != "posix":
+            self.skipTest("POSIX directory modes only")
+        Path(self.dir).chmod(0o755)
+        cache.store(self.dir, HEAD, BASE, ENV, EVIDENCE)
+        self.assertEqual(Path(self.dir).stat().st_mode & 0o777, 0o755)
+
+    def test_store_sets_private_mode_on_a_new_cache_directory(self):
+        if os.name != "posix":
+            self.skipTest("POSIX directory modes only")
+        fresh = Path(self.dir) / "new-cache"
+        cache.store(fresh, HEAD, BASE, ENV, EVIDENCE)
+        self.assertEqual(fresh.stat().st_mode & 0o777, 0o700)
+
     def test_stale_cached_volatile_fields_are_stripped_on_lookup(self):
         path = cache.cache_path(self.dir, HEAD, BASE, ENV)
         Path(self.dir).mkdir(parents=True, exist_ok=True)

@@ -40,8 +40,9 @@ def _immutable_only(evidence):
 
 def store(cache_dir, head_sha, base_sha, environment_fingerprint, evidence, complete=True, failed=False):
     cache_dir = Path(cache_dir)
+    created = not cache_dir.exists()
     cache_dir.mkdir(parents=True, exist_ok=True)
-    if os.name == "posix":
+    if created and os.name == "posix":
         os.chmod(cache_dir, 0o700)
     record = {
         "schema_version": 1,
