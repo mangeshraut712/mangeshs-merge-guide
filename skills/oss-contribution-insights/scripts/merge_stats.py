@@ -134,6 +134,11 @@ def main(argv=None):
         parser.error("Provide valid GitHub logins")
     if args.since and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", args.since):
         parser.error("--since must be YYYY-MM-DD")
+    if args.since:
+        try:
+            dt.date.fromisoformat(args.since)
+        except ValueError:
+            parser.error("--since must be a valid calendar date in YYYY-MM-DD format")
     scope = f"is:pr author:{args.author} -user:{args.author}" + "".join(f" -user:{o}" for o in args.exclude_owner)
     scope += f" created:>={args.since}" if args.since else ""
     try:

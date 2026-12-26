@@ -58,6 +58,23 @@ class SummaryTests(unittest.TestCase):
 
 
 class SearchTests(unittest.TestCase):
+    def test_invalid_calendar_dates_fail_before_search(self):
+        for date in ("2026-02-29", "2026-04-31", "2026-13-01", "20260203"):
+            with self.subTest(date=date), patch.object(stats, "search", return_value=[]) as search:
+                with contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
+                    with self.assertRaises(SystemExit) as error:
+                        stats.main(["--author", "me", "--since", date])
+                self.assertEqual(error.exception.code, 2)
+                search.assert_not_called()
+
+    def test_leap_day_scopes_both_searches(self):
+        with patch.object(stats, "search", return_value=[]) as search, contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(stats.main(["--author", "me", "--since", "2024-02-29"]), 0)
+        self.assertEqual(search.call_count, 2)
+        for call in search.call_args_list:
+            self.assertIn("created:>=2024-02-29", call.args[0])
+
+
     def test_pages_through_read_only_search(self):
         calls = []
 
