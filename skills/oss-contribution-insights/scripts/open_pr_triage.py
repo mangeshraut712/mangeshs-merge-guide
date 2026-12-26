@@ -16,6 +16,7 @@ from noise_check import is_base_merge
 QUERY = """
 query($q: String!, $after: String) {
   search(query: $q, type: ISSUE, first: 10, after: $after) {
+    issueCount
     pageInfo { hasNextPage endCursor }
     nodes {
       ... on PullRequest {
@@ -98,13 +99,30 @@ def fetch_open_prs(author, include_own, owner=None):
         query += f" org:{owner}"
     nodes, after = [], None
     seen_cursors = set()
+    seen_prs = set()
+    expected = None
     while True:
         variables = {"q": query}
         if after:
             variables["after"] = after
         page = graphql(variables)
-        nodes += [n for n in page["nodes"] if n and n.get("number")]
+        total = page.get("issueCount")
+        if type(total) is not int or total < 0:
+            raise TriageError("GitHub search returned no valid PR count. Retry triage.")
+        if expected is not None and total != expected:
+            raise TriageError("GitHub search count changed during pagination. Retry triage.")
+        expected = total
+        for pr in page["nodes"]:
+            if not pr or not pr.get("number"):
+                continue
+            key = (pr["repository"]["nameWithOwner"].casefold(), pr["number"])
+            if key in seen_prs:
+                raise TriageError("GitHub search returned a duplicate PR. Retry triage.")
+            seen_prs.add(key)
+            nodes.append(pr)
         if not page["pageInfo"]["hasNextPage"]:
+            if len(nodes) != total:
+                raise TriageError(f"GitHub search returned {len(nodes)} of {total} PRs. Retry or narrow with --owner.")
             return nodes
         after = page["pageInfo"].get("endCursor")
         if not after or after in seen_cursors:
