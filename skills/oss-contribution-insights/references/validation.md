@@ -38,6 +38,8 @@ Never treat a blank check rollup, or a rollup whose only contexts are IaC or sec
 
 When a PR has no check rollup, inspect the snapshot's `sections.workflow_runs`. It contains upstream repository runs filtered by the sampled head SHA. Match the event and PR before attributing a run; two branches can point to the same commit. A run with `action_required` needs an upstream decision. Report its URL, the head and the next owner. An empty array means the search returned no runs for that SHA; PR merge-ref workflows or external CI may still exist. If the section is absent, check `errors` and the collector version.
 
+`ci_bottleneck.py` can separate queue wait (`started_at - created_at`, or `run_started_at`) from execution (`completed_at - started_at`). Keep `action_required`, zero-job failures and runner/`startup_failure` faults distinct from a job that started and then failed its tests. `merge_readiness.py` treats missing, neutral, pending or `action_required` checks as not ready. See [the core engine helpers](core-engine.md).
+
 For a first contribution, ask “What can I verify locally on this PR?” Pick the changed behavior, run its focused test, then the project-prescribed suite. Report the runner, revision, passed and skipped counts, plus any hosted scenario left to exercise. A contributor with release experience can also compare the head with the last validated revision: changes to a dependency lockfile, package version or runner image may require a new consumer test even when the workflow file is identical.
 
 ## Compare failures and classify gates before changing code
