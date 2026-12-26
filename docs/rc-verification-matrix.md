@@ -3,7 +3,8 @@
 This matrix records the Merge Guide 2027 January 1 source helpers on the release-candidate branch. It is not an npm publication, version bump, or maintainer acceptance.
 
 - **Base revision:** `8e347cc6df725ed42ecbe849c179feee3569e434` (`main`, including PR #34 and Batch 2 PR #35)
-- **Revised revision:** recorded in the Batch 3 pull request after commit
+- **Revised implementation revision:** `7ff9f7c3f9a415ae01a51012d337fd10cdce1463`
+- **Revised candidate head:** the Batch 3 pull request head after this matrix records that implementation revision
 - **Published npm version:** still `0.1.10`. This candidate does not bump `package.json` and does not publish to npm.
 - **Local verification on this environment:** Python helper suites, `npm test`, and `npm run test:package`. Live GitHub collection was not run.
 
