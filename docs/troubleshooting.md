@@ -21,6 +21,10 @@ Start with the [README installation steps](../README.md). The installed skill is
 | `merge_readiness.py` exits 2 | A readiness blocker is listed | Fix or refresh that blocker; a missing `review_threads` list stays not ready |
 | `verification_cache.py` lookup exits 2 | Head, base, environment, or cache integrity changed | Rerun the tests; do not reuse review or check status from the cache |
 | `collect_pr_batch.py --benchmark` | Needs 4 PRs in 4 repositories, each with an exact head SHA | Compare the printed fingerprints and measured times from that run only |
+| `review_fix_map.py` exits 2 | A finding is incomplete or lacks before/after proof | Add the missing receipt; do not treat a maintainer gate as author-fixable |
+| `duplicate_pr_detector.py` exits 2 | Metadata is incomplete | Refresh the inventory; suggestions stay advisory and never close a PR |
+| `batch_handoff.py` exits 2 | Collision, stale base, missing claim fields, or a forbidden publish/quota task | Give each repository one owner and drop auto-publish or quota work |
+| `contribution_report.py` exits 2 | Coverage is partial, undeclared, or a record lacks a stable ID | Report the limitation; do not inflate landing counts |
 
 Installation means files were copied. Discovery means the runtime found an enabled skill. Invocation means a task actually ran using it. None proves a contribution was accepted.
 

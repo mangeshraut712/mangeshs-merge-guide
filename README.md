@@ -45,7 +45,7 @@ Should you ask for another review, answer a comment or check a branch rule? The 
 - **[318 npm downloads](https://api.npmjs.org/downloads/point/2026-12-10:2026-12-16/@mangeshraut712/merge-guide)** on December 10–16, 2026, up from [82 the previous week](https://api.npmjs.org/downloads/point/2026-12-03:2026-12-09/@mangeshraut712/merge-guide). The [30-day total](https://api.npmjs.org/downloads/point/2026-11-17:2026-12-16/@mangeshraut712/merge-guide) was **1,517**. These counts predate v0.1.10 and include repeat and automated downloads. [Snapshot](docs/adoption.json) · [Verify the counts](docs/analytics.md)
 - **[Three upstream case studies](docs/case-studies.md)** show how the maintainer tested fixes for a CLI, a Python warning and keyboard navigation. These examples document his own contributions. Adoption by those projects remains unverified.
 
-[Release validation](docs/results.md) · [Troubleshooting](docs/troubleshooting.md) · [Contributing](CONTRIBUTING.md) · [Security reporting](SECURITY.md) · [Maintenance](docs/maintenance.md)
+[Release validation](docs/results.md) · [Release candidate matrix](docs/rc-verification-matrix.md) · [Troubleshooting](docs/troubleshooting.md) · [Contributing](CONTRIBUTING.md) · [Security reporting](SECURITY.md) · [Maintenance](docs/maintenance.md)
 
 ## Workflow at a glance
 
@@ -84,7 +84,7 @@ In Claude Code 2.1.275 or later, install the guide as a plugin from this reposit
 /plugin install mangeshs-merge-guide --marketplace mangeshraut712/mangeshs-merge-guide
 ```
 
-On earlier versions, add the marketplace first with `/plugin marketplace add mangeshraut712/mangeshs-merge-guide`, then run `/plugin install mangeshs-merge-guide@mangeshraut712`. Invoke the skill as `/mangeshs-merge-guide:oss-contribution-insights`. The plugin ships only the skill folder's instructions, references and optional Python helpers; it adds no hooks, MCP servers or background processes. Six helpers can reach the network, and only when you ask Claude to run them: `scripts/collect_pr_evidence.py`, `scripts/collect_pr_batch.py` and `scripts/issue_claims.py` make read-only `GET` requests to the GitHub REST API, `scripts/merge_stats.py` makes read-only `GET` search requests, and `scripts/open_pr_triage.py` and live `scripts/pr_inbox.py --author` send read-only GraphQL searches and checks hosted Actions records for an empty rollup, all through your own authenticated `gh` CLI. They print to the terminal and write only to an `--output` path you give. `scripts/ledger.py`, `scripts/noise_check.py`, `scripts/pr_inbox.py --from-triage`, `scripts/verification_cache.py`, `scripts/merge_readiness.py` and `scripts/ci_bottleneck.py` only read local files. Nothing runs or sends data unless you ask for it. Updates arrive when the `version` in `.claude-plugin/plugin.json` changes.
+On earlier versions, add the marketplace first with `/plugin marketplace add mangeshraut712/mangeshs-merge-guide`, then run `/plugin install mangeshs-merge-guide@mangeshraut712`. Invoke the skill as `/mangeshs-merge-guide:oss-contribution-insights`. The plugin ships only the skill folder's instructions, references and optional Python helpers; it adds no hooks, MCP servers or background processes. Six helpers can reach the network, and only when you ask Claude to run them: `scripts/collect_pr_evidence.py`, `scripts/collect_pr_batch.py` and `scripts/issue_claims.py` make read-only `GET` requests to the GitHub REST API, `scripts/merge_stats.py` makes read-only `GET` search requests, and `scripts/open_pr_triage.py` and live `scripts/pr_inbox.py --author` send read-only GraphQL searches and checks hosted Actions records for an empty rollup, all through your own authenticated `gh` CLI. They print to the terminal and write only to an `--output` path you give. `scripts/ledger.py`, `scripts/noise_check.py`, `scripts/pr_inbox.py --from-triage`, `scripts/verification_cache.py`, `scripts/merge_readiness.py`, `scripts/ci_bottleneck.py`, `scripts/review_fix_map.py`, `scripts/duplicate_pr_detector.py`, `scripts/batch_handoff.py` and `scripts/contribution_report.py` only read local files. Nothing runs or sends data unless you ask for it. Updates arrive when the `version` in `.claude-plugin/plugin.json` changes.
 
 ## Terminal installer
 
@@ -186,10 +186,14 @@ python3 skills/oss-contribution-insights/scripts/collect_pr_batch.py OWNER/REPO 
 python3 skills/oss-contribution-insights/scripts/verification_cache.py lookup --cache-dir /path/to/private/cache --head HEAD_SHA --base BASE_SHA --env ENV_FINGERPRINT
 python3 skills/oss-contribution-insights/scripts/merge_readiness.py /path/to/private/snapshot.json --require CHECK
 python3 skills/oss-contribution-insights/scripts/ci_bottleneck.py /path/to/private/runs.json
+python3 skills/oss-contribution-insights/scripts/review_fix_map.py /path/to/private/findings.json
+python3 skills/oss-contribution-insights/scripts/duplicate_pr_detector.py /path/to/private/prs.json
+python3 skills/oss-contribution-insights/scripts/batch_handoff.py /path/to/private/plan.json
+python3 skills/oss-contribution-insights/scripts/contribution_report.py /path/to/private/contributions.json
 python3 -m unittest discover -s skills/oss-contribution-insights/scripts -p 'test_*.py' -v
 ```
 
-The collector performs GET requests only. It records partial failures and head changes; it does not fetch repository policy, diffs or logs, verify tests, or publish anything. Offline tests use mocked responses; a green test suite is not proof of live GitHub access.
+The collector performs GET requests only. It records partial failures and head changes; it does not fetch repository policy, diffs or logs, verify tests, or publish anything. Offline tests use mocked responses; a green test suite is not proof of live GitHub access. The source helpers above include the 2027 release-candidate set; the published npm package remains `0.1.10` until an owner-approved version promotion. See the [release candidate verification matrix](docs/rc-verification-matrix.md).
 
 ## Privacy and scope
 

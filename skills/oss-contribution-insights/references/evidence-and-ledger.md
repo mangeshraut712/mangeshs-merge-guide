@@ -102,6 +102,10 @@ When a target organization still has no merges, do not report raw open-PR volume
 - `verification_cache.py` stores immutable test evidence under `(head_sha, base_sha, environment_fingerprint)`. Head, base, environment, incomplete, failed or corrupt data invalidate the entry. Volatile review, check and mergeable signals are always refreshed separately.
 - `merge_readiness.py SNAPSHOT --require CHECK` fails closed on stale or dismissed approvals, partial pagination, missing/neutral/pending/`action_required` checks, and unresolved threads.
 - `ci_bottleneck.py RUNS.json` measures queue wait versus execution and separates fork approval, zero-job failures, infrastructure faults and test failures.
+- `review_fix_map.py FINDINGS.json` maps each review finding to a regression test and before/after receipt. Maintainer-only gates are never author-fixable. Missing proof fails closed.
+- `duplicate_pr_detector.py PRS.json` suggests superseded or declined-scope PRs with provenance. It is advisory only and never closes a pull request. Viable waiting PRs are preserved.
+- `batch_handoff.py PLAN.json` checks single-owner repository locks, serial sibling PRs, collisions and stale bases. Automatic publishing and quota-driven tasks are rejected.
+- `contribution_report.py DATASET.json` deduplicates credits by stable IDs, separates `main`/`master` landings from pending work, and reports coverage limitations. Details: [workflow helpers](workflow-release.md).
 - `ledger.py summary PATH` validates record identities and computes descriptive totals. It reports recorded coverage, not independent verification of the underlying claims.
 - `ledger.py show PATH --repository OWNER/REPO --number N` extracts one local row.
 - `ledger.py diff OLD NEW --output NEW_PATH` compares local snapshots without altering either, preserving added, changed, and absent records. An absent record is a reconciliation warning, not permission to delete it. Output files must be new; none are overwritten.
