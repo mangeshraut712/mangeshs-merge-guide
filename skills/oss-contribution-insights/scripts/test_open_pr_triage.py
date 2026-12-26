@@ -304,8 +304,8 @@ class NoiseSignalTests(unittest.TestCase):
 
 
 class CollectionTests(unittest.TestCase):
-    def page(self, nodes, has_next, cursor):
-        return {"data": {"search": {"pageInfo": {"hasNextPage": has_next, "endCursor": cursor}, "nodes": nodes}}}
+    def page(self, nodes, has_next, cursor, total=1):
+        return {"data": {"search": {"issueCount": total, "pageInfo": {"hasNextPage": has_next, "endCursor": cursor}, "nodes": nodes}}}
 
     def test_search_stops_on_missing_or_cyclic_cursor(self):
         for cursors in [(None,), ("a", "b", "a")]:
@@ -314,8 +314,41 @@ class CollectionTests(unittest.TestCase):
                 with self.assertRaisesRegex(triage.TriageError, "cursor"):
                     triage.fetch_open_prs("me", include_own=False)
 
+    def test_inconsistent_search_does_not_write_a_report(self):
+        first = self.page([node()], True, "next", 2)
+        repeated = node(repository={"nameWithOwner": "Owner/Repo"})
+        cases = [
+            ([first, self.page([repeated], False, None, 2)], "duplicate"),
+            ([first, self.page([node(number=8)], False, None, 3)], "changed"),
+            ([self.page([node()], False, None, 2)], "1 of 2"),
+            ([self.page([], False, None, None)], "valid PR count"),
+        ]
+        for pages, message in cases:
+            with self.subTest(message=message), tempfile.TemporaryDirectory() as folder:
+                output = Path(folder) / "triage.json"
+                responses = [page["data"]["search"] for page in pages]
+                stderr = io.StringIO()
+                with patch.object(triage, "graphql", side_effect=responses), \
+                        contextlib.redirect_stderr(stderr), contextlib.redirect_stdout(io.StringIO()):
+                    code = triage.main(["--author", "me", "--output", str(output)])
+                self.assertEqual(code, 1)
+                self.assertIn(message, stderr.getvalue())
+                self.assertFalse(output.exists())
+
+    def test_empty_inventory_is_valid(self):
+        page = self.page([], False, None, 0)["data"]["search"]
+        with patch.object(triage, "graphql", return_value=page):
+            self.assertEqual(triage.fetch_open_prs("me", False), [])
+
+    def test_same_number_in_two_repositories_is_distinct(self):
+        other = node(repository={"nameWithOwner": "owner/other"})
+        page = self.page([node(), other], False, None, 2)["data"]["search"]
+        with patch.object(triage, "graphql", return_value=page):
+            self.assertEqual(triage.fetch_open_prs("me", False), [node(), other])
+
     def test_paginates_with_read_only_graphql(self):
-        pages = [self.page([node(number=1)], True, "c1"), self.page([node(number=2), None, {}], False, None)]
+        pages = [self.page([node(number=1)], True, "c1", 2),
+                 self.page([node(number=2), None, {}], False, None, 2)]
         calls = []
 
         def fake_run(command, **kwargs):
@@ -327,6 +360,7 @@ class CollectionTests(unittest.TestCase):
         self.assertEqual([n["number"] for n in nodes], [1, 2])
         self.assertEqual(calls[0][:4], ["gh", "api", "graphql", "--hostname"])
         joined = " ".join(calls[0])
+        self.assertIn("issueCount", joined)
         self.assertIn("is:pr is:open author:me -user:me", joined)
         self.assertNotIn("mutation", joined)
         self.assertIn("after=c1", " ".join(calls[1]))
