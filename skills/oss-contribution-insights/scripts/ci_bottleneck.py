@@ -56,6 +56,19 @@ def classify_failure(record):
         return "zero_job_failure"
     if conclusion in INFRA_CONCLUSIONS:
         return "infra_failure"
+    looks_like_job = any(key in record for key in ("runner_name", "runner_id", "steps", "run_id"))
+    if looks_like_job and jobs is None:
+        runner = record.get("runner_name") or record.get("runner_id")
+        started = record.get("started_at")
+        steps = record.get("steps")
+        if conclusion in INFRA_CONCLUSIONS or (
+            conclusion in TEST_CONCLUSIONS and not runner and not started
+        ):
+            return "infra_failure"
+        if conclusion == "failure" and isinstance(steps, list) and not steps:
+            return "infra_failure"
+        if conclusion in TEST_CONCLUSIONS:
+            return "test_failure"
     if jobs:
         infra_jobs = []
         test_jobs = []
@@ -77,7 +90,8 @@ def classify_failure(record):
         if test_jobs:
             return "test_failure"
     if conclusion in TEST_CONCLUSIONS:
-        return "test_failure"
+        # A failed run with no job evidence cannot be called a test failure.
+        return "unknown"
     if conclusion in {"success", "neutral", "skipped"}:
         return "none"
     if not conclusion:
@@ -177,7 +191,10 @@ def main(argv=None):
     try:
         payload = json.loads(args.path.read_text(encoding="utf-8"))
         if isinstance(payload, dict) and isinstance(payload.get("sections"), dict):
-            payload = payload["sections"].get("workflow_runs") or payload
+            runs = payload["sections"].get("workflow_runs")
+            if not isinstance(runs, list):
+                raise BottleneckError("Snapshot has no workflow_runs list")
+            payload = runs
         report = analyze(payload)
     except (OSError, UnicodeDecodeError, json.JSONDecodeError, BottleneckError) as exc:
         print(f"Bottleneck analysis failed: {exc}", file=sys.stderr)

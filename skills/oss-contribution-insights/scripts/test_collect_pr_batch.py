@@ -101,6 +101,19 @@ class CollectionTests(unittest.TestCase):
         second["finished_at"] = "2026-12-01T00:00:05Z"
         self.assertEqual(batch.gate_fingerprint(first), batch.gate_fingerprint(second))
 
+    def test_fingerprint_survives_a_deleted_review_author(self):
+        snap = snapshot("owner/one", 1)
+        snap["sections"]["reviews"].append({
+            "user": None, "state": "COMMENTED", "commit_id": None, "submitted_at": None,
+        })
+        self.assertTrue(batch.gate_fingerprint(snap))
+
+    def test_uppercase_requested_head_matches_lowercase_sample(self):
+        jobs = [{"repository": "owner/one", "number": 1, "expected_head_sha": ("1" * 40).upper()}]
+        result = batch.collect_jobs(jobs, mode="serial", collector=snapshot)
+        self.assertTrue(result["snapshots"][0]["collection_complete"])
+        self.assertNotIn("expected_head", result["snapshots"][0].get("errors") or {})
+
     def test_fingerprint_changes_when_a_gate_changes(self):
         first = snapshot("owner/one", 1)
         second = snapshot("owner/one", 1)

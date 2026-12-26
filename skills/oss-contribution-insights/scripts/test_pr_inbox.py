@@ -77,6 +77,9 @@ class InboxClassifyTests(unittest.TestCase):
 
     def test_draft_is_unknown_not_clean(self):
         self.assertEqual(self.bucket(bucket="draft", draft=True), "unknown")
+        triage_row = row(bucket="draft")
+        triage_row.pop("draft")
+        self.assertEqual(inbox.inbox_bucket(triage_row)[0], "unknown")
 
     def test_action_required_is_not_classified_as_ci_failure(self):
         self.assertNotEqual(self.bucket(bucket="inspect_gates", hosted_ci={"state": "approval_required"}),

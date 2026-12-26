@@ -58,7 +58,7 @@ def unknown_reasons(row):
         reasons.append("unknown_merge_state")
     if row.get("mergeable") in {None, "", "UNKNOWN"} and "mergeable" in row:
         reasons.append("unknown_mergeable")
-    if row.get("draft") and row.get("bucket") == "draft":
+    if row.get("draft") or row.get("bucket") == "draft":
         reasons.append("draft")
     if row.get("checks_partial") or row.get("reviews_partial"):
         reasons.append("partial_pagination")

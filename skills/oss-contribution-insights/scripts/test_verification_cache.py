@@ -1,6 +1,7 @@
 """Offline tests for the immutable verification cache."""
 import importlib.util
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -76,6 +77,30 @@ class CacheTests(unittest.TestCase):
         self.assertEqual(combined["volatile"]["check_runs"][0]["conclusion"], "failure")
         self.assertEqual(combined["volatile"]["mergeable_state"], "dirty")
         self.assertEqual(combined["volatile"]["source"], "live")
+
+    def test_volatile_only_cache_entry_is_not_a_hit(self):
+        path = cache.cache_path(self.dir, HEAD, BASE, ENV)
+        Path(self.dir).mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({
+            "schema_version": 1,
+            "head_sha": HEAD,
+            "base_sha": BASE,
+            "environment_fingerprint": ENV,
+            "complete": True,
+            "failed": False,
+            "immutable_evidence": {
+                "review_status": "APPROVED",
+                "mergeable_state": "clean",
+            },
+        }), encoding="utf-8")
+        result = cache.lookup(self.dir, HEAD, BASE, ENV)
+        self.assertEqual(result["status"], "invalid")
+        self.assertIsNone(result["immutable_evidence"])
+
+    def test_store_writes_private_cache_files(self):
+        path = cache.store(self.dir, HEAD, BASE, ENV, EVIDENCE)
+        if os.name == "posix":
+            self.assertEqual(path.stat().st_mode & 0o777, 0o600)
 
     def test_stale_cached_volatile_fields_are_stripped_on_lookup(self):
         path = cache.cache_path(self.dir, HEAD, BASE, ENV)

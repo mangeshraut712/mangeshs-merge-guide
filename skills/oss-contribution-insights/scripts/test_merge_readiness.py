@@ -20,7 +20,8 @@ def snapshot(**overrides):
         "sampled_head_sha": HEAD,
         "collection_complete": True,
         "errors": {},
-        "pr": {"head": {"sha": HEAD}, "mergeable": True, "mergeable_state": "clean"},
+        "pr": {"head": {"sha": HEAD}, "state": "open", "draft": False, "merged": False,
+               "mergeable": True, "mergeable_state": "clean"},
         "sections": {
             "reviews": [{
                 "id": 1, "user": {"login": "maint"}, "state": "APPROVED",
@@ -30,6 +31,7 @@ def snapshot(**overrides):
                 "id": 2, "name": "unit", "status": "completed",
                 "conclusion": "success", "head_sha": HEAD,
             }],
+            "commit_statuses": [],
             "review_comments": [],
             "commits": [{"sha": HEAD}],
             "review_threads": [{"isResolved": True, "isOutdated": False}],
@@ -137,6 +139,51 @@ class ReadinessTests(unittest.TestCase):
 
     def test_copy_of_ready_snapshot_stays_ready(self):
         self.assertTrue(self.evaluate(copy.deepcopy(snapshot()))["ready"])
+
+    def test_outstanding_change_request_is_not_ready(self):
+        snap = snapshot()
+        snap["sections"]["reviews"].append({
+            "id": 3, "user": {"login": "other"}, "state": "CHANGES_REQUESTED",
+            "commit_id": HEAD, "submitted_at": "2026-12-02T00:00:00Z",
+        })
+        result = self.evaluate(snap)
+        self.assertFalse(result["ready"])
+        self.assertIn("changes_requested", result["blockers"])
+
+    def test_later_comment_does_not_hide_an_exact_head_approval(self):
+        snap = snapshot()
+        snap["sections"]["reviews"].append({
+            "id": 4, "user": {"login": "maint"}, "state": "COMMENTED",
+            "commit_id": HEAD, "submitted_at": "2026-12-03T00:00:00Z",
+        })
+        self.assertTrue(self.evaluate(snap)["ready"])
+
+    def test_failing_or_pending_commit_status_blocks_readiness(self):
+        failing = snapshot()
+        failing["sections"]["commit_statuses"] = [{"id": 9, "context": "legacy", "state": "failure"}]
+        self.assertIn("failing_check:legacy", self.evaluate(failing, required=())["blockers"])
+        pending = snapshot()
+        pending["sections"]["commit_statuses"] = [{"id": 10, "context": "legacy", "state": "pending"}]
+        self.assertFalse(self.evaluate(pending, required=())["ready"])
+
+    def test_check_without_head_sha_cannot_satisfy_this_head(self):
+        snap = snapshot()
+        snap["sections"]["check_runs"][0].pop("head_sha")
+        result = self.evaluate(snap)
+        self.assertFalse(result["ready"])
+        self.assertIn("missing_check:unit", result["blockers"])
+
+    def test_draft_closed_or_conflicting_pr_is_not_ready(self):
+        draft = snapshot()
+        draft["pr"]["draft"] = True
+        self.assertIn("draft", self.evaluate(draft)["blockers"])
+        closed = snapshot()
+        closed["pr"]["state"] = "closed"
+        self.assertIn("not_open", self.evaluate(closed)["blockers"])
+        conflict = snapshot()
+        conflict["pr"]["mergeable"] = False
+        conflict["pr"]["mergeable_state"] = "dirty"
+        self.assertIn("merge_conflict", self.evaluate(conflict)["blockers"])
 
 
 if __name__ == "__main__":

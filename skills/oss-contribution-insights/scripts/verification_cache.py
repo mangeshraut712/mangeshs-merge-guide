@@ -39,7 +39,10 @@ def _immutable_only(evidence):
 
 
 def store(cache_dir, head_sha, base_sha, environment_fingerprint, evidence, complete=True, failed=False):
-    Path(cache_dir).mkdir(parents=True, exist_ok=True)
+    cache_dir = Path(cache_dir)
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    if os.name == "posix":
+        os.chmod(cache_dir, 0o700)
     record = {
         "schema_version": 1,
         "head_sha": head_sha.lower(),
@@ -51,8 +54,12 @@ def store(cache_dir, head_sha, base_sha, environment_fingerprint, evidence, comp
     }
     path = cache_path(cache_dir, head_sha, base_sha, environment_fingerprint)
     tmp = path.with_suffix(".tmp")
-    tmp.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    payload = json.dumps(record, ensure_ascii=False, indent=2) + "\n"
+    with os.fdopen(os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w", encoding="utf-8") as out:
+        out.write(payload)
     os.replace(tmp, path)
+    if os.name == "posix":
+        os.chmod(path, 0o600)
     return path
 
 
@@ -87,10 +94,11 @@ def lookup(cache_dir, head_sha, base_sha, environment_fingerprint):
     if record.get("failed") is True:
         return {"status": "invalid", "reason": "failed", "immutable_evidence": None}
     evidence = record.get("immutable_evidence")
-    if not isinstance(evidence, dict) or not evidence:
+    if not isinstance(evidence, dict):
         return {"status": "invalid", "reason": "incomplete", "immutable_evidence": None}
-    if any(field in evidence for field in VOLATILE_FIELDS):
-        evidence = _immutable_only(evidence)
+    evidence = _immutable_only(evidence)
+    if not evidence:
+        return {"status": "invalid", "reason": "incomplete", "immutable_evidence": None}
     return {"status": "hit", "reason": "exact_match", "immutable_evidence": evidence}
 
 

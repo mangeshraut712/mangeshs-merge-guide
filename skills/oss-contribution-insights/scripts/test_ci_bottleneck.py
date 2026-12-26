@@ -1,5 +1,9 @@
 """Offline CI bottleneck tests; synthetic workflow timestamps only."""
+import contextlib
 import importlib.util
+import io
+import json
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -101,6 +105,38 @@ class BottleneckTests(unittest.TestCase):
         row = self.analyze(run(created_at=None, started_at=None, run_started_at=None, completed_at=None))
         self.assertEqual(row["bound"], "unknown")
         self.assertIsNone(row["queue_wait_seconds"])
+
+    def test_failed_run_without_jobs_is_unknown_not_a_test_failure(self):
+        record = run(conclusion="failure")
+        record.pop("jobs")
+        row = self.analyze(record)
+        self.assertEqual(row["failure_kind"], "unknown")
+        self.assertNotEqual(row["failure_kind"], "test_failure")
+
+    def test_bare_failed_job_without_runner_is_infrastructure(self):
+        row = self.analyze({
+            "name": "unit",
+            "conclusion": "failure",
+            "runner_name": None,
+            "started_at": None,
+            "created_at": "2026-12-01T00:00:00Z",
+            "completed_at": "2026-12-01T00:01:00Z",
+            "steps": [],
+        })
+        self.assertEqual(row["failure_kind"], "infra_failure")
+
+    def test_empty_snapshot_workflow_runs_are_not_analyzed_as_one_run(self):
+        with tempfile.TemporaryDirectory() as folder:
+            empty = Path(folder) / "empty.json"
+            empty.write_text(json.dumps({"schema_version": 1, "sections": {"workflow_runs": []}}), encoding="utf-8")
+            stdout = io.StringIO()
+            with contextlib.redirect_stdout(stdout):
+                self.assertEqual(bottleneck.main([str(empty)]), 0)
+            self.assertIn("0 runs", stdout.getvalue())
+            missing = Path(folder) / "missing.json"
+            missing.write_text(json.dumps({"schema_version": 1, "sections": {}}), encoding="utf-8")
+            with contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(bottleneck.main([str(missing)]), 1)
 
     def test_report_counts_separate_failure_kinds(self):
         report = bottleneck.analyze([

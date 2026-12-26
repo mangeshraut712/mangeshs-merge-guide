@@ -12,7 +12,8 @@ BLOCKING_CHECK = {
     "skipped", "cancelled", "timed_out", "startup_failure", "stale",
 }
 PASSING_CHECK = {"success"}
-REQUIRED_SECTIONS = ("reviews", "check_runs", "review_comments", "commits")
+REQUIRED_SECTIONS = ("reviews", "check_runs", "commit_statuses", "review_comments", "commits")
+OPINIONATED = {"APPROVED", "CHANGES_REQUESTED", "DISMISSED"}
 
 
 class ReadinessError(RuntimeError):
@@ -32,6 +33,8 @@ def _latest_reviews(snapshot):
     for review in (snapshot.get("sections") or {}).get("reviews") or []:
         if not isinstance(review, dict):
             continue
+        if str(review.get("state") or "").upper() not in OPINIONATED:
+            continue
         login = ((review.get("user") or {}).get("login")) or f"id:{review.get('id')}"
         previous = latest.get(login)
         stamp = review.get("submitted_at") or ""
@@ -50,12 +53,29 @@ def _latest_checks(snapshot, head):
         if not isinstance(check, dict):
             continue
         check_head = _sha(check.get("head_sha"))
-        if head and check_head and check_head != head:
+        if not check_head or (head and check_head != head):
             continue
         key = check.get("name") or check.get("id")
         previous = latest.get(key)
         if previous is None or (check.get("id") or 0) > (previous.get("id") or 0):
             latest[key] = check
+    return latest
+
+
+def _latest_statuses(snapshot):
+    latest = {}
+    for status in (snapshot.get("sections") or {}).get("commit_statuses") or []:
+        if not isinstance(status, dict):
+            continue
+        key = status.get("context") or status.get("id")
+        previous = latest.get(key)
+        stamp = status.get("updated_at") or status.get("created_at") or ""
+        previous_stamp = ((previous or {}).get("updated_at") or (previous or {}).get("created_at") or "")
+        newer = previous is None or stamp > previous_stamp or (
+            stamp == previous_stamp and (status.get("id") or 0) > ((previous or {}).get("id") or 0)
+        )
+        if newer:
+            latest[key] = status
     return latest
 
 
@@ -88,6 +108,9 @@ def _approval_blockers(snapshot, head):
     reviews = _latest_reviews(snapshot)
     approvals = [review for review in reviews if str(review.get("state") or "").upper() == "APPROVED"]
     dismissed = [review for review in reviews if str(review.get("state") or "").upper() == "DISMISSED"]
+    changes = [review for review in reviews if str(review.get("state") or "").upper() == "CHANGES_REQUESTED"]
+    if changes:
+        blockers.append("changes_requested")
     if dismissed and not approvals:
         blockers.append("approval_dismissed")
     if not approvals:
@@ -108,16 +131,34 @@ def _approval_blockers(snapshot, head):
     return blockers
 
 
+def _status_blockers(snapshot, required_checks):
+    blockers = []
+    statuses = _latest_statuses(snapshot)
+    names = [name for name in required_checks if name in statuses] if required_checks else list(statuses)
+    for name in names:
+        state = str((statuses.get(name) or {}).get("state") or "").lower()
+        if state in {"pending", ""}:
+            blockers.append(f"pending_check:{name}")
+        elif state in {"failure", "error"}:
+            blockers.append(f"failing_check:{name}")
+        elif state != "success":
+            blockers.append(f"{state or 'missing'}_check:{name}")
+    return blockers
+
+
 def _check_blockers(snapshot, head, required_checks):
     blockers = []
     checks = _latest_checks(snapshot, head)
+    statuses = _latest_statuses(snapshot)
     names = required_checks or list(checks)
-    if not names:
+    if not names and not statuses:
         blockers.append("missing_checks")
         return blockers
     for name in names:
         check = checks.get(name)
         if check is None:
+            if name in statuses:
+                continue
             blockers.append(f"missing_check:{name}")
             continue
         status = str(check.get("status") or "").lower()
@@ -133,6 +174,25 @@ def _check_blockers(snapshot, head, required_checks):
             continue
         if conclusion not in PASSING_CHECK:
             blockers.append(f"failing_check:{name}")
+    blockers.extend(_status_blockers(snapshot, required_checks or []))
+    return blockers
+
+
+def _lifecycle_blockers(snapshot):
+    blockers = []
+    pr = snapshot.get("pr") or {}
+    if pr.get("draft"):
+        blockers.append("draft")
+    state = str(pr.get("state") or "").lower()
+    if state and state != "open":
+        blockers.append("not_open")
+    if pr.get("merged"):
+        blockers.append("already_merged")
+    mergeable_state = str(pr.get("mergeable_state") or "").lower()
+    if pr.get("mergeable") is False or mergeable_state in {"dirty", "conflicting"}:
+        blockers.append("merge_conflict")
+    if pr.get("mergeable") is None or mergeable_state in {"", "unknown"}:
+        blockers.append("unknown_mergeable")
     return blockers
 
 
@@ -172,6 +232,7 @@ def evaluate(snapshot, required_checks=None):
         blockers.append("missing_head_sha")
         head = ""
     blockers.extend(_pagination_blockers(snapshot))
+    blockers.extend(_lifecycle_blockers(snapshot))
     blockers.extend(_approval_blockers(snapshot, head))
     blockers.extend(_check_blockers(snapshot, head, required_checks or []))
     blockers.extend(_thread_blockers(snapshot))

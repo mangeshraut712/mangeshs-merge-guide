@@ -63,15 +63,20 @@ def gate_fingerprint(snapshot):
     checks = []
     for check in sections.get("check_runs") or []:
         if isinstance(check, dict):
-            checks.append((check.get("name"), check.get("status"), check.get("conclusion"), check.get("head_sha")))
+            checks.append((
+                check.get("name") or "",
+                check.get("status") or "",
+                check.get("conclusion") or "",
+                check.get("head_sha") or "",
+            ))
     reviews = []
     for review in sections.get("reviews") or []:
         if isinstance(review, dict):
             reviews.append((
-                (review.get("user") or {}).get("login"),
-                review.get("state"),
-                review.get("commit_id"),
-                review.get("submitted_at"),
+                (review.get("user") or {}).get("login") or "",
+                review.get("state") or "",
+                review.get("commit_id") or "",
+                review.get("submitted_at") or "",
             ))
     payload = {
         "repository": snapshot.get("repository"),
@@ -85,7 +90,7 @@ def gate_fingerprint(snapshot):
         "check_runs": sorted(checks),
         "reviews": sorted(reviews),
         "workflow_conclusions": sorted(
-            (run.get("id"), run.get("conclusion"), run.get("head_sha"))
+            (run.get("id") or 0, run.get("conclusion") or "", run.get("head_sha") or "")
             for run in sections.get("workflow_runs") or [] if isinstance(run, dict)
         ),
     }
@@ -97,7 +102,7 @@ def _collect_one(job, collector):
     snapshot = collector(job["repository"], job["number"])
     expected = job.get("expected_head_sha")
     sampled = snapshot.get("sampled_head_sha")
-    if expected and sampled != expected:
+    if expected and str(sampled or "").lower() != str(expected).lower():
         snapshot = dict(snapshot)
         errors = dict(snapshot.get("errors") or {})
         errors["expected_head"] = f"Sampled head {sampled} does not match requested head {expected}"
