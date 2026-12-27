@@ -158,6 +158,15 @@ class BatchHandoffTests(unittest.TestCase):
         self.assertTrue(report["accepted"])
         self.assertEqual(report["claims"][0]["current_base_sha"], BASE)
 
+    def test_bare_claim_with_current_base_keeps_forbidden_flags(self):
+        report = handoff.evaluate([{
+            "repository": "owner/one", "number": 1, "head_sha": HEAD_A, "base_sha": BASE,
+            "current_base_sha": BASE, "auto_publish": True, "action": "publish",
+        }], agent_id="agent-a")
+        self.assertFalse(report["accepted"])
+        self.assertTrue(any("forbidden_flag:auto_publish" in item or "forbidden_task:publish" in item
+                            for item in report["blockers"]))
+
     def test_triage_rows_without_base_sha_fail_closed(self):
         report = handoff.evaluate({"pull_requests": [{
             "repository": "owner/one", "number": 1, "head_sha": HEAD_A, "state": "open",

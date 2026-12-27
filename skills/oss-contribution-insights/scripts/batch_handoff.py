@@ -58,24 +58,31 @@ def _claim_from_row(row, agent_id, sampled=False):
     current = row.get("current_base_sha") or row.get("live_base_sha")
     if sampled and not current:
         current = _sampled_base(row)
-    return {
+    adapted = dict(row)
+    adapted.update({
         "agent_id": row.get("agent_id") or row.get("owner") or row.get("agent") or agent_id,
         "repository": row.get("repository"),
         "pr_number": row.get("pr_number", row.get("number")),
         "head_sha": row.get("head_sha") or row.get("sampled_head_sha"),
         "base_sha": row.get("base_sha") or ((row.get("pr") or {}).get("base") or {}).get("sha"),
         "current_base_sha": current,
-        "task": row.get("task") or row.get("bucket") or "address_review",
-    }
+        "task": row.get("task") or row.get("action") or row.get("kind") or row.get("bucket") or "address_review",
+    })
+    return adapted
 
 
-def _looks_like_claim(row):
-    return isinstance(row, dict) and any(key in row for key in ("agent_id", "owner", "agent", "pr_number"))
+def _looks_like_triage_row(row):
+    if not isinstance(row, dict):
+        return False
+    claim_markers = ("agent_id", "owner", "agent", "pr_number", "task", "action", "kind", "tasks") + FORBIDDEN_FLAGS
+    if any(key in row for key in claim_markers):
+        return False
+    return "bucket" in row or ("state" in row and "number" in row)
 
 
 def _claims(payload, agent_id=None):
     if isinstance(payload, list):
-        if payload and isinstance(payload[0], dict) and "repository" in payload[0] and not _looks_like_claim(payload[0]):
+        if payload and _looks_like_triage_row(payload[0]):
             return [_claim_from_row(row, agent_id, sampled=True) for row in payload]
         return payload
     if isinstance(payload, dict) and isinstance(payload.get("claims"), list):
