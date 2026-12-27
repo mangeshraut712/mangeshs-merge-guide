@@ -1,5 +1,6 @@
 """Offline tests for bounded parallel evidence collection and the benchmark harness."""
 import importlib.util
+import re
 import threading
 import time
 import unittest
@@ -153,11 +154,16 @@ class BenchmarkTests(unittest.TestCase):
         self.assertGreater(result["serial_seconds"], 0)
         self.assertGreater(result["parallel_seconds"], 0)
         self.assertIsInstance(result["measured_speedup"], float)
-        self.assertNotIn("50x", result["note"])
+        # A measured ratio such as 3.650x contains the characters "50x".
+        # Reject only a standalone fixed-multiplier claim.
+        fixed_claim = re.compile(r"(?<![\d.])50x\b")
+        self.assertIsNone(fixed_claim.search(result["note"]))
         text = batch.render_benchmark(result)
         self.assertIn("identical", text)
         self.assertIn("Measured speedup", text)
-        self.assertNotIn("50x", text)
+        self.assertIsNone(fixed_claim.search(text))
+        self.assertIsNone(fixed_claim.search("Measured speedup: 3.650x"))
+        self.assertIsNotNone(fixed_claim.search("Do not report a fixed 50x multiplier."))
 
     def test_parallel_mode_caps_workers_at_four_repos(self):
         result = batch.collect_jobs(jobs(), mode="parallel", collector=snapshot)
