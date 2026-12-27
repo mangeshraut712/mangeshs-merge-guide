@@ -144,13 +144,14 @@ def findings_from_snapshot(snapshot):
     snapshot = unwrap_snapshot(snapshot, MapError)
     errors = snapshot.get("errors") or {}
     sections = snapshot.get("sections") or {}
-    if any(key in errors for key in ("review_threads", "review_comments", "review_thread_comments")):
-        raise MapError("Snapshot review evidence is incomplete")
     threads = snapshot.get("review_threads")
     if threads is None:
         threads = sections.get("review_threads")
-    if threads is None and "review_comments" not in sections:
-        raise MapError("Snapshot has no review threads or review comments to map")
+    if threads is None:
+        if "review_threads" in errors or "review_comments" in errors or "review_comments" not in sections:
+            raise MapError("Snapshot review evidence is incomplete")
+    elif "review_threads" in errors or "review_thread_comments" in errors:
+        raise MapError("Snapshot review evidence is incomplete")
     if isinstance(threads, dict):
         threads = threads.get("nodes") or threads.get("threads") or []
     findings = []

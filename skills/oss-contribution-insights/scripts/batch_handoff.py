@@ -43,28 +43,40 @@ def _task_name(claim):
     return str(raw).strip().lower().replace("-", "_").replace(" ", "_")
 
 
-def _claim_from_row(row, agent_id):
+def _sampled_base(row):
+    return (
+        row.get("current_base_sha")
+        or row.get("live_base_sha")
+        or row.get("base_sha")
+        or ((row.get("pr") or {}).get("base") or {}).get("sha")
+    )
+
+
+def _claim_from_row(row, agent_id, sampled=False):
     if not isinstance(row, dict):
         return row
+    current = row.get("current_base_sha") or row.get("live_base_sha")
+    if sampled and not current:
+        current = _sampled_base(row)
     return {
         "agent_id": row.get("agent_id") or row.get("owner") or row.get("agent") or agent_id,
         "repository": row.get("repository"),
         "pr_number": row.get("pr_number", row.get("number")),
         "head_sha": row.get("head_sha") or row.get("sampled_head_sha"),
         "base_sha": row.get("base_sha") or ((row.get("pr") or {}).get("base") or {}).get("sha"),
-        "current_base_sha": row.get("current_base_sha") or row.get("live_base_sha"),
+        "current_base_sha": current,
         "task": row.get("task") or row.get("bucket") or "address_review",
     }
 
 
 def _looks_like_claim(row):
-    return isinstance(row, dict) and any(key in row for key in ("agent_id", "owner", "agent", "pr_number", "current_base_sha", "live_base_sha"))
+    return isinstance(row, dict) and any(key in row for key in ("agent_id", "owner", "agent", "pr_number"))
 
 
 def _claims(payload, agent_id=None):
     if isinstance(payload, list):
         if payload and isinstance(payload[0], dict) and "repository" in payload[0] and not _looks_like_claim(payload[0]):
-            return [_claim_from_row(row, agent_id) for row in payload]
+            return [_claim_from_row(row, agent_id, sampled=True) for row in payload]
         return payload
     if isinstance(payload, dict) and isinstance(payload.get("claims"), list):
         return payload["claims"]
@@ -74,11 +86,11 @@ def _claims(payload, agent_id=None):
         snapshots = payload.get("snapshots") or []
         if not snapshots:
             raise HandoffError("Batch JSON has no snapshots[] to hand off")
-        return [_claim_from_row(item, agent_id) for item in snapshots]
+        return [_claim_from_row(item, agent_id, sampled=True) for item in snapshots]
     if is_collector_snapshot(payload):
-        return [_claim_from_row(payload, agent_id)]
+        return [_claim_from_row(payload, agent_id, sampled=True)]
     if isinstance(payload, dict) and isinstance(payload.get("pull_requests"), list):
-        return [_claim_from_row(row, agent_id) for row in payload["pull_requests"]]
+        return [_claim_from_row(row, agent_id, sampled=True) for row in payload["pull_requests"]]
     raise HandoffError("Expected a claims list or an object with claims or agents")
 
 

@@ -182,6 +182,26 @@ class ReviewFixMapTests(unittest.TestCase):
         with self.assertRaisesRegex(fixmap.MapError, "incomplete"):
             fixmap.map_findings(snapshot)
 
+    def test_thread_mapping_survives_a_review_comment_collection_error(self):
+        snapshot = {
+            "schema_version": 1,
+            "sampled_head_sha": HEAD,
+            "collection_complete": False,
+            "errors": {"review_comments": "blocked"},
+            "pr": {"head": {"sha": HEAD}},
+            "sections": {"review_threads": [{
+                "id": "THREAD1", "isResolved": False, "path": "src/app.py", "line": 42,
+                "comments": [{"body": "please add a test"}],
+            }]},
+            "review_threads": [{
+                "id": "THREAD1", "isResolved": False, "path": "src/app.py", "line": 42,
+                "comments": [{"body": "please add a test"}],
+            }],
+        }
+        report = fixmap.map_findings(snapshot)
+        self.assertEqual(report["findings"][0]["finding_id"], "THREAD1")
+        self.assertTrue(report["fail_closed"])
+
 
 if __name__ == "__main__":
     unittest.main()

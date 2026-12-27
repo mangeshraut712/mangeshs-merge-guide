@@ -138,6 +138,26 @@ class BatchHandoffTests(unittest.TestCase):
         self.assertFalse(report["accepted"])
         self.assertTrue(any(item.startswith("missing_current_base_sha") for item in report["blockers"]))
 
+    def test_bare_triage_row_list_adapts_with_agent_id(self):
+        report = handoff.evaluate([{
+            "repository": "owner/one", "number": 1, "head_sha": HEAD_A, "base_sha": BASE,
+            "current_base_sha": BASE, "state": "open", "bucket": "address_review",
+        }], agent_id="agent-a")
+        self.assertTrue(report["accepted"])
+        self.assertEqual(report["claims"][0]["agent_id"], "agent-a")
+
+    def test_collector_snapshot_uses_sampled_base_as_current_base(self):
+        report = handoff.evaluate({
+            "schema_version": 1,
+            "repository": "owner/one",
+            "number": 1,
+            "sampled_head_sha": HEAD_A,
+            "pr": {"head": {"sha": HEAD_A}, "base": {"sha": BASE}},
+            "sections": {},
+        }, agent_id="agent-a")
+        self.assertTrue(report["accepted"])
+        self.assertEqual(report["claims"][0]["current_base_sha"], BASE)
+
     def test_triage_rows_without_base_sha_fail_closed(self):
         report = handoff.evaluate({"pull_requests": [{
             "repository": "owner/one", "number": 1, "head_sha": HEAD_A, "state": "open",
