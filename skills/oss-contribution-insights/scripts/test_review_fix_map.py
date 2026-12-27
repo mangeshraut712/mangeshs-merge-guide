@@ -170,6 +170,18 @@ class ReviewFixMapTests(unittest.TestCase):
             fixmap.map_findings({"schema_version": 1, "mode": "serial", "jobs": [{}, {}],
                                  "snapshots": [{}, {}]})
 
+    def test_missing_review_collection_fails_closed(self):
+        snapshot = {
+            "schema_version": 1,
+            "sampled_head_sha": HEAD,
+            "collection_complete": False,
+            "errors": {"review_threads": "GraphQL unavailable", "review_comments": "blocked"},
+            "pr": {"head": {"sha": HEAD}},
+            "sections": {},
+        }
+        with self.assertRaisesRegex(fixmap.MapError, "incomplete"):
+            fixmap.map_findings(snapshot)
+
 
 if __name__ == "__main__":
     unittest.main()

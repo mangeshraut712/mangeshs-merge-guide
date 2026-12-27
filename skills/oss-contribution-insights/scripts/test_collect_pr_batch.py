@@ -120,6 +120,15 @@ class CollectionTests(unittest.TestCase):
         second["sections"]["check_runs"][0]["conclusion"] = "failure"
         self.assertNotEqual(batch.gate_fingerprint(first), batch.gate_fingerprint(second))
 
+    def test_fingerprint_changes_when_only_review_threads_change(self):
+        first = snapshot("owner/one", 1)
+        first["review_threads"] = [{"id": "T1", "isResolved": True, "isOutdated": False, "path": "a.py", "line": 1}]
+        first["sections"]["review_threads"] = first["review_threads"]
+        second = snapshot("owner/one", 1)
+        second["review_threads"] = [{"id": "T1", "isResolved": False, "isOutdated": False, "path": "a.py", "line": 1}]
+        second["sections"]["review_threads"] = second["review_threads"]
+        self.assertNotEqual(batch.gate_fingerprint(first), batch.gate_fingerprint(second))
+
 
 class BenchmarkTests(unittest.TestCase):
     def test_benchmark_requires_four_independent_exact_heads(self):
