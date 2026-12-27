@@ -25,12 +25,16 @@ try {
   assert.equal(packed?.id, `${manifest.name}@${manifest.version}`);
   assert.ok(packed.files.some(f => f.path === 'skills/oss-contribution-insights/LICENSE'));
   assert.ok(packed.files.every(f => !f.path.includes('__pycache__') && !/\.py[co]$/.test(f.path)));
+  assert.ok(packed.files.every(f => !/(^|\/)test_[^/]+\.py$/.test(f.path)));
+  assert.ok(packed.files.some(f => f.path === 'skills/oss-contribution-insights/scripts/helper_io.py'));
   const tarball = path.join(temp, packed.filename);
   const exec = ['exec', '--yes', '--package', tarball, '--', 'merge-guide'];
   assert.match(run([...exec, '--help'], temp), /Mangesh’s Merge Guide installer/);
+  assert.equal(run([...exec, '--version'], temp).trim(), manifest.version);
+  assert.equal(run([...exec, '-V'], temp).trim(), manifest.version);
   for (const [target, directory] of [['codex', '.agents'], ['claude', '.claude'], ['cursor', '.cursor']]) {
     const dest = path.join(temp, directory, 'skills', 'oss-contribution-insights');
-    run([...exec, 'install', '--target', target, '--scope', 'project', '--dry-run'], temp);
+    run([...exec, 'install', `--target=${target}`, '--scope', 'project', '--dry-run'], temp);
     await assert.rejects(fs.stat(dest), {code: 'ENOENT'});
     run([...exec, 'install', '--target', target, '--scope', 'project'], temp);
     const marker = JSON.parse(await fs.readFile(path.join(dest, '.merge-guide-install.json'), 'utf8'));
@@ -48,8 +52,8 @@ try {
     run(upgrade, temp);
     const siblings = await fs.readdir(path.dirname(dest));
     const backups = siblings.filter(name => name.startsWith('oss-contribution-insights.backup-'));
-    assert.equal(backups.length, 1);
-    assert.equal(await fs.readFile(path.join(path.dirname(dest), backups[0], 'SKILL.md'), 'utf8'), before);
+    assert.equal(backups.length, 0);
+    assert.equal(await fs.readFile(path.join(dest, 'SKILL.md'), 'utf8'), before);
     const edited = before + '\nLocal contribution notes.\n';
     await fs.writeFile(path.join(dest, 'SKILL.md'), edited);
     assert.match(run(upgrade, temp, 1), /modified or added/);

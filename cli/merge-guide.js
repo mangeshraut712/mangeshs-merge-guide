@@ -86,12 +86,29 @@ export async function install({dest,source=path.join(packageRoot,'skills',NAME),
       const out=path.join(stage,...rel.split('/'));await fs.mkdir(path.dirname(out),{recursive:true});await fs.writeFile(out,data,{flag:'wx'});
     }
     await fs.writeFile(path.join(stage,MARKER),JSON.stringify({schema:1,name:NAME,version,files:hashes(files)},null,2)+'\n',{flag:'wx',mode:0o600});
-    if(prior) {backup=dest+'.backup-'+crypto.randomUUID();await fs.rename(dest,backup);}
-    try {await fs.rename(stage,dest);stage=null;} catch(e) {if(backup) {await fs.rename(backup,dest);backup=null;}throw e;}
-    return {destination:dest,action:prior?'upgraded':'installed',backup:backup??null,files:Object.keys(files).length};
+    if(prior) {
+      const backupRoot=await fs.mkdtemp(path.join(os.tmpdir(),'merge-guide-backup-'));
+      backup=path.join(backupRoot,path.basename(dest));
+      await moveDir(dest,backup);
+    }
+    try {await fs.rename(stage,dest);stage=null;} catch(e) {if(backup) {await moveDir(backup,dest);backup=null;}throw e;}
+    if(backup) {
+      await fs.rm(path.dirname(backup),{recursive:true,force:true});
+      backup=null;
+    }
+    return {destination:dest,action:prior?'upgraded':'installed',backup:null,files:Object.keys(files).length};
   } finally {
     if(stage) await fs.rm(stage,{recursive:true,force:true});
     await lockHandle.close();await fs.unlink(lock);
+  }
+}
+
+async function moveDir(from,to) {
+  try { await fs.rename(from,to); }
+  catch(e) {
+    if(e.code!=='EXDEV') throw e;
+    await fs.cp(from,to,{recursive:true});
+    await fs.rm(from,{recursive:true,force:true});
   }
 }
 
@@ -103,12 +120,25 @@ No credentials, telemetry, background jobs or automatic updates. Existing files 
 `;
 export async function main(args=process.argv.slice(2)) {
   if(!args.length || args.includes('--help') || args.includes('-h')) {console.log(HELP);return;}
+  if(args.includes('--version') || args.includes('-V') || args[0]==='version') {
+    const pkg=JSON.parse(await fs.readFile(path.join(packageRoot,'package.json'),'utf8'));
+    console.log(pkg.version);
+    return;
+  }
   if(args[0]!=='install') throw new Error('Expected install; use --help.');
   const options={};
   for(let i=1;i<args.length;i++) {
     const a=args[i];
     if(['--dry-run','--upgrade'].includes(a)) options[a==='--dry-run'?'dryRun':'upgrade']=true;
     else if(['--target','--scope','--dest'].includes(a)) {const v=args[++i];if(!v || v.startsWith('--')) throw new Error(`Missing value for ${a}`);if(options[a.slice(2)])throw new Error(`Duplicate ${a}`);options[a.slice(2)]=v;}
+    else if(a.startsWith('--target=') || a.startsWith('--scope=') || a.startsWith('--dest=')) {
+      const eq=a.indexOf('=');
+      const key=a.slice(2,eq);
+      const v=a.slice(eq+1);
+      if(!v) throw new Error(`Missing value for --${key}`);
+      if(options[key]) throw new Error(`Duplicate --${key}`);
+      options[key]=v;
+    }
     else throw new Error(`Unknown argument: ${a}`);
   }
   const pkg=JSON.parse(await fs.readFile(path.join(packageRoot,'package.json'),'utf8'));

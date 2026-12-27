@@ -31,6 +31,15 @@ class LedgerTests(unittest.TestCase):
         self.assertEqual(result["pr_records"], 3)
         self.assertEqual(result["github_lifecycle"], {"github_merged": 1, "open": 1, "closed_without_github_merge": 1})
 
+    def test_state_alias_fills_lifecycle_and_disposition(self):
+        row = record(9)
+        del row["github_lifecycle"]
+        del row["disposition"]
+        row["state"] = "open"
+        result = ledger.summary(data(row))
+        self.assertEqual(result["github_lifecycle"], {"open": 1})
+        self.assertEqual(result["dispositions"], {"open": 1})
+
     def test_partial_credit_and_supersession_are_not_full_landings(self):
         result = ledger.summary(data(record(1, "github_merged", "github_merged"), record(2, "closed_without_github_merge", "verified_full_landed_elsewhere"), record(3, "closed_without_github_merge", "verified_partial_landed_elsewhere"), record(4, "closed_without_github_merge", "superseded")))
         self.assertEqual(result["native_or_full_landed_pr_records"], 2)

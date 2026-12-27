@@ -143,6 +143,25 @@ class DuplicateDetectorTests(unittest.TestCase):
             with contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(dupes.main([str(path)]), 2)
 
+    def test_triage_rows_with_state_are_not_insufficient_metadata(self):
+        report = dupes.detect({"pull_requests": [{
+            "repository": "owner/repo", "number": 7, "title": "fix",
+            "state": "open", "head_sha": HEAD, "bucket": "awaiting_review",
+            "hosted_ci": {"state": "checks_reported"},
+        }]})
+        self.assertNotEqual(report["pull_requests"][0]["suggestion"], "insufficient_metadata")
+
+    def test_batch_snapshots_are_adapted_or_fail_closed(self):
+        snapshot = {
+            "repository": "owner/repo", "number": 7, "sampled_head_sha": HEAD,
+            "collection_complete": True, "errors": {},
+            "pr": {"state": "open", "title": "fix", "merged": False},
+            "sections": {},
+        }
+        report = dupes.detect({"schema_version": 1, "mode": "serial", "jobs": [{}], "snapshots": [snapshot]})
+        self.assertEqual(report["pull_requests"][0]["repository"], "owner/repo")
+        self.assertNotIn("close_action", [row["suggestion"] for row in report["pull_requests"]])
+
     def test_detector_never_emits_close_actions(self):
         report = self.classify([
             pr(number=7, superseded_by=9),

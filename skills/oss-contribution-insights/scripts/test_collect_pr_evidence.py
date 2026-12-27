@@ -16,7 +16,21 @@ spec.loader.exec_module(collector)
 SHA = "a" * 40
 
 
+def thread_payload(nodes=None, has_next=False, cursor=None):
+    return {"data": {"repository": {"pullRequest": {"reviewThreads": {
+        "pageInfo": {"hasNextPage": has_next, "endCursor": cursor},
+        "nodes": nodes if nodes is not None else [{
+            "id": "THREAD1", "isResolved": True, "isOutdated": False, "path": "app.py", "line": 4,
+            "comments": {"pageInfo": {"hasNextPage": False}, "nodes": [
+                {"id": "C1", "body": "looks good", "createdAt": "2026-12-01T00:00:00Z", "author": {"login": "maint"}}
+            ]},
+        }],
+    }}}}}
+
+
 def good_response(command, **kwargs):
+    if command[:3] == ["gh", "api", "graphql"]:
+        return subprocess.CompletedProcess(command, 0, json.dumps(thread_payload()), "")
     assert command[:6] == ["gh", "api", "--hostname", "github.com", "--method", "GET"]
     endpoint = command[6]
     if endpoint.endswith("/pulls/7"):
@@ -55,16 +69,21 @@ class CollectorTests(unittest.TestCase):
     def test_all_reads_and_pagination(self):
         with patch.object(collector.subprocess, "run", side_effect=good_response) as run:
             result = collector.collect("owner/repo", 7)
-        self.assertEqual(run.call_count, 9)
+        self.assertEqual(run.call_count, 10)
         self.assertTrue(result["collection_complete"])
         self.assertEqual(len(result["sections"]["reviews"]), 2)
         self.assertEqual(result["sections"]["check_runs"][0]["name"], "unit")
         self.assertEqual(result["sampled_head_sha"], SHA)
         self.assertEqual(result["sections"]["workflow_runs"][0]["conclusion"], "action_required")
+        self.assertEqual(result["sections"]["review_threads"][0]["path"], "app.py")
+        self.assertTrue(result["review_threads"][0]["isResolved"])
+        self.assertEqual(result["review_threads"][0]["comments"][0]["author"], "maint")
 
     def test_commit_endpoint_cap_is_partial(self):
         def capped_response(command, **kwargs):
             response = good_response(command, **kwargs)
+            if command[:3] == ["gh", "api", "graphql"]:
+                return response
             if command[6].endswith("/pulls/7"):
                 response.stdout = json.dumps({"head": {"sha": SHA}, "state": "open", "commits": 300})
             elif "/commits?" in command[6]:
@@ -78,6 +97,8 @@ class CollectorTests(unittest.TestCase):
     def test_missing_commit_count_does_not_claim_complete_history(self):
         def missing_count(command, **kwargs):
             response = good_response(command, **kwargs)
+            if command[:3] == ["gh", "api", "graphql"]:
+                return response
             if command[6].endswith("/pulls/7"):
                 response.stdout = json.dumps({"head": {"sha": SHA}, "state": "open"})
             return response
@@ -98,7 +119,7 @@ class CollectorTests(unittest.TestCase):
 
     def test_partial_error_does_not_hide_other_sections(self):
         def fail_reviews(command, **kwargs):
-            if "/reviews?" in command[6]:
+            if len(command) > 6 and "/reviews?" in str(command[6]):
                 return subprocess.CompletedProcess(command, 1, "", "API access forbidden")
             return good_response(command, **kwargs)
         with patch.object(collector.subprocess, "run", side_effect=fail_reviews):
@@ -112,7 +133,7 @@ class CollectorTests(unittest.TestCase):
         def change_head(command, **kwargs):
             nonlocal calls
             response = good_response(command, **kwargs)
-            if command[6].endswith("/pulls/7"):
+            if command[:3] != ["gh", "api", "graphql"] and command[6].endswith("/pulls/7"):
                 calls += 1
                 if calls == 2:
                     response.stdout = json.dumps({"head": {"sha": "b" * 40}, "state": "open"})
@@ -168,6 +189,43 @@ class CollectorTests(unittest.TestCase):
             self.assertEqual(json.loads(output.read_text()), partial)
             if os.name == "posix":
                 self.assertEqual(output.stat().st_mode & 0o777, 0o600)
+
+    def test_review_threads_are_paginated_into_the_snapshot(self):
+        pages = [
+            thread_payload(
+                [{"id": "T1", "isResolved": False, "isOutdated": True, "path": "a.py", "line": 2,
+                  "comments": {"pageInfo": {"hasNextPage": False}, "nodes": []}}],
+                True, "cursor-1",
+            ),
+            thread_payload(
+                [{"id": "T2", "isResolved": True, "isOutdated": False, "path": "b.py", "line": 9,
+                  "comments": {"pageInfo": {"hasNextPage": False}, "nodes": []}}],
+                False, None,
+            ),
+        ]
+
+        def paginated(command, **kwargs):
+            if command[:3] == ["gh", "api", "graphql"]:
+                index = 1 if any(str(part).startswith("after=") for part in command) else 0
+                return subprocess.CompletedProcess(command, 0, json.dumps(pages[index]), "")
+            return good_response(command, **kwargs)
+
+        with patch.object(collector.subprocess, "run", side_effect=paginated):
+            result = collector.collect("owner/repo", 7)
+        self.assertEqual([thread["id"] for thread in result["review_threads"]], ["T1", "T2"])
+        self.assertFalse(result["review_threads"][0]["isResolved"])
+        self.assertTrue(result["collection_complete"])
+
+    def test_missing_review_threads_marks_the_snapshot_partial(self):
+        def fail_threads(command, **kwargs):
+            if command[:3] == ["gh", "api", "graphql"]:
+                return subprocess.CompletedProcess(command, 1, "", "GraphQL unavailable")
+            return good_response(command, **kwargs)
+        with patch.object(collector.subprocess, "run", side_effect=fail_threads):
+            result = collector.collect("owner/repo", 7)
+        self.assertFalse(result["collection_complete"])
+        self.assertIn("review_threads", result["errors"])
+        self.assertNotIn("review_threads", result["sections"])
 
 
 if __name__ == "__main__":

@@ -188,6 +188,52 @@ class BottleneckTests(unittest.TestCase):
         self.assertEqual(report["counts"]["infra_failure"], 1)
         self.assertEqual(report["counts"]["test_failure"], 0)
 
+    def test_updated_at_fills_missing_completed_at(self):
+        row = self.analyze(run(completed_at=None, updated_at="2026-12-01T00:11:00Z"))
+        self.assertEqual(row["execution_seconds"], 600)
+        self.assertEqual(row["bound"], "execution_bound")
+
+    def test_snapshot_filters_to_current_head_and_pull_request_runs(self):
+        payload = {
+            "schema_version": 1,
+            "number": 7,
+            "sampled_head_sha": "a" * 40,
+            "sections": {"workflow_runs": [
+                run(head_sha="a" * 40, event="pull_request", workflow_id=1, pull_requests=[{"number": 7}]),
+                run(name="old", head_sha="b" * 40, event="pull_request", workflow_id=1),
+                run(name="push", head_sha="a" * 40, event="push", workflow_id=2),
+            ]},
+        }
+        report = bottleneck.analyze(payload)
+        self.assertEqual(len(report["runs"]), 1)
+        self.assertEqual(report["runs"][0]["name"], "unit")
+        self.assertNotEqual(report["runs"][0]["execution_seconds"], None)
+
+    def test_batch_wrapper_with_one_snapshot_is_unpacked(self):
+        snapshot = {
+            "schema_version": 1,
+            "sampled_head_sha": "a" * 40,
+            "number": 7,
+            "pr": {"head": {"sha": "a" * 40}},
+            "sections": {"workflow_runs": [run(head_sha="a" * 40, event="pull_request", workflow_id=1)]},
+        }
+        report = bottleneck.analyze({"schema_version": 1, "mode": "serial", "jobs": [{}], "snapshots": [snapshot]})
+        self.assertEqual(len(report["runs"]), 1)
+        self.assertEqual(report["runs"][0]["name"], "unit")
+
+    def test_batch_wrapper_with_many_snapshots_fails_closed(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "batch.json"
+            path.write_text(json.dumps({
+                "schema_version": 1, "mode": "serial", "jobs": [{}, {}],
+                "snapshots": [{"sections": {}}, {"sections": {}}],
+            }), encoding="utf-8")
+            stderr = io.StringIO()
+            with contextlib.redirect_stderr(stderr):
+                self.assertEqual(bottleneck.main([str(path)]), 1)
+            self.assertIn("snapshots", stderr.getvalue())
+            self.assertNotIn("None: unknown", stderr.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()

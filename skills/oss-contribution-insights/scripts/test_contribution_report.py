@@ -10,6 +10,7 @@ from pathlib import Path
 spec = importlib.util.spec_from_file_location("contrib", Path(__file__).with_name("contribution_report.py"))
 contrib = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(contrib)
+HEAD = "a" * 40
 
 
 def dataset(contributions, **metadata):
@@ -176,6 +177,44 @@ class ContributionReportTests(unittest.TestCase):
         self.assertEqual(result["counts"]["default_branch_landings"], 0)
         self.assertIn("missing_landed_branch", result["limitations"])
         self.assertFalse(result["complete"])
+
+    def test_disposition_can_stand_in_for_state(self):
+        result = contrib.report(dataset([
+            {"kind": "pr", "id": "PR_1", "disposition": "open"},
+        ]))
+        self.assertEqual(result["counts"]["pending_work"], 1)
+
+    def test_example_ledger_is_valid_for_ledger_but_report_exits_2_without_coverage(self):
+        ledger_path = Path(__file__).resolve().parents[1] / "assets/example-ledger.json"
+        payload = json.loads(ledger_path.read_text(encoding="utf-8"))
+        result = contrib.report(payload)
+        self.assertEqual(result["counts"]["unique_credits"], 3)
+        self.assertFalse(result["complete"])
+        self.assertIn("coverage_undeclared", result["limitations"])
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "ledger.json"
+            path.write_text(json.dumps(payload), encoding="utf-8")
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(contrib.main([str(path)]), 2)
+
+    def test_passing_example_contributions_are_complete(self):
+        path = Path(__file__).resolve().parents[1] / "assets/example-contributions.json"
+        result = contrib.report(json.loads(path.read_text(encoding="utf-8")))
+        self.assertTrue(result["complete"])
+        self.assertEqual(result["counts"]["default_branch_landings"], 1)
+
+    def test_triage_rows_and_snapshots_are_adapted_as_partial_inventories(self):
+        triage = contrib.report({"pull_requests": [{
+            "repository": "owner/repo", "number": 7, "state": "open", "head_sha": HEAD,
+        }]})
+        self.assertEqual(triage["counts"]["unique_credits"], 1)
+        self.assertFalse(triage["complete"])
+        snapshot = contrib.report({
+            "schema_version": 1, "repository": "owner/repo", "number": 8,
+            "sampled_head_sha": HEAD, "pr": {"state": "open", "node_id": "PR_8"},
+            "sections": {},
+        })
+        self.assertEqual(snapshot["pending_work"][0]["id"], "PR_8")
 
 
 if __name__ == "__main__":

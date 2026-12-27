@@ -7,6 +7,8 @@ import re
 import sys
 from pathlib import Path
 
+from helper_io import is_batch_wrapper, is_collector_snapshot
+
 SHA = re.compile(r"[0-9a-fA-F]{40,64}")
 REPO = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*/[A-Za-z0-9_.-]+")
 FORBIDDEN_TASKS = {
@@ -41,13 +43,39 @@ def _task_name(claim):
     return str(raw).strip().lower().replace("-", "_").replace(" ", "_")
 
 
-def _claims(payload):
+def _claim_from_row(row, agent_id):
+    if not isinstance(row, dict):
+        return row
+    return {
+        "agent_id": row.get("agent_id") or row.get("owner") or row.get("agent") or agent_id,
+        "repository": row.get("repository"),
+        "pr_number": row.get("pr_number", row.get("number")),
+        "head_sha": row.get("head_sha") or row.get("sampled_head_sha"),
+        "base_sha": row.get("base_sha") or ((row.get("pr") or {}).get("base") or {}).get("sha"),
+        "current_base_sha": row.get("current_base_sha") or row.get("live_base_sha") or row.get("base_sha")
+        or ((row.get("pr") or {}).get("base") or {}).get("sha"),
+        "task": row.get("task") or row.get("bucket") or "address_review",
+    }
+
+
+def _claims(payload, agent_id=None):
     if isinstance(payload, list):
+        if payload and isinstance(payload[0], dict) and "repository" in payload[0] and "agent_id" not in payload[0] and "claims" not in payload[0]:
+            return [_claim_from_row(row, agent_id) for row in payload]
         return payload
     if isinstance(payload, dict) and isinstance(payload.get("claims"), list):
         return payload["claims"]
     if isinstance(payload, dict) and isinstance(payload.get("agents"), list):
         return payload["agents"]
+    if is_batch_wrapper(payload):
+        snapshots = payload.get("snapshots") or []
+        if not snapshots:
+            raise HandoffError("Batch JSON has no snapshots[] to hand off")
+        return [_claim_from_row(item, agent_id) for item in snapshots]
+    if is_collector_snapshot(payload):
+        return [_claim_from_row(payload, agent_id)]
+    if isinstance(payload, dict) and isinstance(payload.get("pull_requests"), list):
+        return [_claim_from_row(row, agent_id) for row in payload["pull_requests"]]
     raise HandoffError("Expected a claims list or an object with claims or agents")
 
 
@@ -68,9 +96,9 @@ def _forbidden(claim, plan):
     return reasons
 
 
-def evaluate(payload):
+def evaluate(payload, agent_id=None):
     plan = payload if isinstance(payload, dict) else {}
-    claims = _claims(payload)
+    claims = _claims(payload, agent_id=agent_id)
     blockers = []
     normalized = []
     if isinstance(plan, dict):
@@ -204,6 +232,7 @@ def _print(text):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("path", type=Path, help="JSON batch handoff plan")
+    parser.add_argument("--agent-id", help="Owner to assign when adapting triage rows or snapshots")
     parser.add_argument("--output", type=Path, help="New private JSON file; never overwritten")
     args = parser.parse_args(argv)
     if args.output and not args.output.parent.is_dir():
@@ -212,7 +241,7 @@ def main(argv=None):
         parser.error("Output already exists; choose a new file")
     try:
         payload = json.loads(args.path.read_text(encoding="utf-8"))
-        report = evaluate(payload)
+        report = evaluate(payload, agent_id=args.agent_id)
         if args.output:
             with os.fdopen(os.open(args.output, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w", encoding="utf-8") as out:
                 json.dump(report, out, ensure_ascii=False, indent=2)

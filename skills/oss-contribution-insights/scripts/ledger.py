@@ -31,8 +31,18 @@ def validate(data):
             raise LedgerError(f"Duplicate PR identity or repository/number at record {index}")
         ids.add(identity)
         aliases.add(alias)
-        if row.get("github_lifecycle") not in {"github_merged", "open", "closed_without_github_merge"}:
+        lifecycle = row.get("github_lifecycle") or row.get("state")
+        if lifecycle == "merged":
+            lifecycle = "github_merged"
+        elif lifecycle == "closed":
+            lifecycle = "closed_without_github_merge"
+        if lifecycle not in {"github_merged", "open", "closed_without_github_merge"}:
             raise LedgerError(f"Record {index} has an unknown lifecycle; reconcile schema before counting")
+        row["github_lifecycle"] = lifecycle
+        disposition = row.get("disposition")
+        if disposition in {None, ""} and lifecycle:
+            disposition = lifecycle if lifecycle != "closed_without_github_merge" else "unresolved"
+            row["disposition"] = disposition
         if not isinstance(row.get("disposition"), str) or not row["disposition"]:
             raise LedgerError(f"Record {index} lacks a disposition")
         for field in ("discussion_coverage", "disposition_confidence"):
