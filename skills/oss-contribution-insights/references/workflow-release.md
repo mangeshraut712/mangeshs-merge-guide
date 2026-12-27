@@ -1,4 +1,4 @@
-# Workflow and release-candidate helpers
+# Workflow helpers
 
 These optional Python 3.10+ helpers cover review follow-through, advisory duplicate detection, multi-agent handoff, and contribution evidence. They sit beside [the core engine helpers](core-engine.md). They read local JSON. They do not publish, close pull requests, merge, or send messages.
 

@@ -10,10 +10,14 @@ Fork this repository, create a focused branch, and preserve any existing work. T
 
 ## Validate your change
 
-Run from the repository root with Python 3.10+:
+Run from the repository root with Node.js 20+ and Python 3.10+:
 
 ```bash
+npm test
+npm run test:package
 python3 -m unittest discover -s skills/oss-contribution-insights/scripts -p 'test_*.py' -v
+python3 -m unittest discover -s scripts -p 'test_*.py' -v
+npm pack --dry-run
 ```
 
 For helper behavior changes, add synthetic regression tests that fail before the fix and pass afterward. Do not use real private ledgers, session histories or credentials as fixtures. Tests mock GitHub responses; report live-access tests separately. Check Markdown links and examples. For guidance changes, include a realistic scenario showing what decision changes and why, including a counterexample when appropriate. Do not claim a merge proves causation or correctness.

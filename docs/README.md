@@ -1,18 +1,25 @@
 # Documentation
 
-[Installer](installer.md) · [Case studies](case-studies.md)
+Start with the [project README](../README.md) for the 10-second install, the three-skill map and first use. Current release: **v0.2.0**.
 
-Start with the [project README](../README.md) for installation and first use.
+## Try and install
 
 - [Beginner walkthrough](walkthrough.md)
-- [Analytics](analytics.md)
-- [Case studies](case-studies.md)
-- [Examples](examples.md)
 - [Installer](installer.md)
-- [Maintenance](maintenance.md)
-- [Results](results.md)
-- [Release candidate verification matrix](rc-verification-matrix.md)
 - [Troubleshooting](troubleshooting.md)
-- [Compatibility and validation](compatibility.md)
+- [Worked examples](examples.md)
+- [Helper catalog](../skills/oss-contribution-insights/references/helpers.md)
 
+## Evidence and maintenance
+
+- [Case studies](case-studies.md)
+- [Results](results.md)
+- [Helper verification matrix](rc-verification-matrix.md)
+- [Analytics](analytics.md)
+- [Compatibility and validation](compatibility.md)
+- [Maintenance](maintenance.md)
+- [December 2026 evidence refresh](december-2026-review.md)
+- [November 2026 review](november-2026-review.md)
 - [Security reporting](../SECURITY.md)
+
+GitHub Pages: [all skills](https://mangeshraut712.github.io/mangeshs-merge-guide/), [Merge Guide](https://mangeshraut712.github.io/mangeshs-merge-guide/merge-guide/), [Codex Insights](https://mangeshraut712.github.io/mangeshs-merge-guide/insights/), [Actions Nurse](https://mangeshraut712.github.io/mangeshs-merge-guide/actions-nurse/).

@@ -1,25 +1,70 @@
 # Mangesh’s Merge Guide
 
-Merge Guide helps open-source contributors reproduce a bug, test a fix and decide what to do after opening a pull request. The installer supports Codex, Claude Code and Cursor.
+Merge Guide is a free skill for Codex, Claude Code and Cursor. It helps you take **one** open-source change from “this looks broken” to a reviewable pull request: reproduce the bug, test the fix, and see who needs to act next.
 
-Pick one issue with a clear owner, reproduce the failure at its entry point and identify who can take the next step.
+**If you are new to GitHub:** you pick a real issue, prove the failure, and prepare a clear handoff. The skill does not merge the pull request, send messages, or promise that a maintainer will accept the work.
 
-[Installer](docs/installer.md) · [Case studies](docs/case-studies.md) · [Troubleshooting](docs/README.md)
+**If you already contribute:** the same loop adds optional Python helpers for open-PR triage, evidence snapshots, exact-head readiness, CI timing, review maps and contribution reports. A ready helper result is still not permission to merge.
+
+Current release: **[v0.2.0](https://github.com/mangeshraut712/mangeshs-merge-guide/releases/tag/v0.2.0)** · npm [`@mangeshraut712/merge-guide@0.2.0`](https://www.npmjs.com/package/@mangeshraut712/merge-guide)
 
 [![Release checks](https://github.com/mangeshraut712/mangeshs-merge-guide/actions/workflows/ci.yml/badge.svg)](https://github.com/mangeshraut712/mangeshs-merge-guide/actions)
+[![npm version](https://img.shields.io/npm/v/@mangeshraut712/merge-guide)](https://www.npmjs.com/package/@mangeshraut712/merge-guide)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![npm downloads per week](https://img.shields.io/npm/dw/@mangeshraut712/merge-guide)](https://www.npmjs.com/package/@mangeshraut712/merge-guide)
 
 [All skills](https://mangeshraut712.github.io/mangeshs-merge-guide/) · [Try Merge Guide](https://mangeshraut712.github.io/mangeshs-merge-guide/merge-guide/) · [Live npm downloads](https://mangeshraut712.github.io/mangeshs-merge-guide/analytics/) · [Share feedback](https://github.com/mangeshraut712/mangeshs-merge-guide/issues/new?template=skill-feedback.yml) (public, omit private data)
 
-[Install the skill](#terminal-installer) · [Try a first contribution](docs/walkthrough.md) · [Review an existing PR](docs/examples.md) · [See the evidence](#project-status-and-adoption)
+[Try it in 10 seconds](#try-it-in-10-seconds) · [Which skill?](#which-skill-should-i-use) · [What 0.2.0 adds](#what-changed-from-v0110-to-v020) · [Install details](#terminal-installer) · [First contribution](docs/walkthrough.md)
 
-### Use it, contribute or support
+## Try it in 10 seconds
 
-- **Try it first.** Preview the install with `npx @mangeshraut712/merge-guide@0.2.0 install --target codex --dry-run`. Replace `codex` with `claude` or `cursor` for those agents.
-- **Help improve it.** [Contribute a test or example](CONTRIBUTING.md), or [star Merge Guide](https://github.com/mangeshraut712/mangeshs-merge-guide) to help others find it.
-- **Support maintenance.** Both skills are free under the [MIT license](LICENSE). Optional support through [GitHub Sponsors](https://github.com/sponsors/mangeshraut712) or [Buy Me a Coffee](https://buymeacoffee.com/mangeshraut) helps me maintain them.
-- **Explore the other skill.** Use [Codex Insights](https://mangeshraut712.github.io/mangeshs-merge-guide/insights/) to review your local Codex sessions.
+Needs Node.js 20+ and npm. Preview first: `--dry-run` prints the destination and writes nothing. Your agent must already be installed.
+
+```sh
+npx @mangeshraut712/merge-guide@latest install --target codex --dry-run
+npx @mangeshraut712/merge-guide@latest install --target claude --dry-run
+npx @mangeshraut712/merge-guide@latest install --target cursor --dry-run
+```
+
+When the preview looks right, drop `--dry-run` for the agent you use:
+
+```sh
+npx @mangeshraut712/merge-guide@latest install --target codex
+```
+
+Replace `codex` with `claude` or `cursor`. To pin this release, use `@mangeshraut712/merge-guide@0.2.0`. An existing installation is refused; use `--upgrade` only for an unchanged managed copy. See [installer options](docs/installer.md).
+
+After install, start a new agent session and invoke `oss-contribution-insights` (`$oss-contribution-insights` in Codex, `/oss-contribution-insights` in Claude Code or Cursor). Claude Code can also install the [plugin](#claude-code-plugin).
+
+## Which skill should I use?
+
+| Skill | Use it when | You get back | Try it |
+| --- | --- | --- | --- |
+| **Merge Guide** (this repo) | You have an issue, a local fix, or an open pull request | A reproduced failure, a tested change, and the next owner | [Walkthrough](docs/walkthrough.md) · [live demo](https://mangeshraut712.github.io/mangeshs-merge-guide/merge-guide/) |
+| **[Codex Insights](https://github.com/mangeshraut712/codex-insights)** | You want a private report from local Codex sessions | An HTML report of recurring errors and a next experiment | [Insights demo](https://mangeshraut712.github.io/mangeshs-merge-guide/insights/) |
+| **[Actions Nurse](https://github.com/mangeshraut712/actions-nurse)** | A GitHub Actions run failed and the log is noisy | The first useful error and one safe next check | [Actions Nurse demo](https://mangeshraut712.github.io/mangeshs-merge-guide/actions-nurse/) |
+
+All three skills are free under the MIT license. Optional support through [GitHub Sponsors](https://github.com/sponsors/mangeshraut712) or [Buy Me a Coffee](https://buymeacoffee.com/mangeshraut) helps maintain them. [Star Merge Guide](https://github.com/mangeshraut712/mangeshs-merge-guide) if it helped you find the next step.
+
+## What changed from v0.1.10 to v0.2.0
+
+These rows use the published helper lists and **synthetic** `v0.2.0` command output from this repository. They are not adoption, speed or merge-rate claims.
+
+| Check | v0.1.10 | v0.2.0 |
+| --- | --- | --- |
+| Optional helpers in the README | Six scripts: `ledger.py`, `collect_pr_evidence.py`, `issue_claims.py`, `noise_check.py`, `merge_stats.py`, `open_pr_triage.py` | Sixteen runtime scripts, including those six plus inbox, batch collection, verification cache, merge readiness, CI timing, review-to-fix map, advisory duplicate detection, batch handoff, contribution report, and shared `helper_io.py`. Catalog: [helpers](skills/oss-contribution-insights/references/helpers.md) |
+| Evidence snapshot | Collector used GET requests and recorded partial failures and head changes | Collector also records paginated GraphQL review threads |
+| Readiness on a synthetic snapshot | No `merge_readiness.py` in the published helper list | `merge_readiness.py SNAPSHOT --require unit` printed `Exact-head readiness: ready on aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa` and exited 0. The same snapshot with an approval on an older commit printed `not ready` / `stale_approval` and exited 2 |
+| Contribution credits | `ledger.py summary` on `example-ledger.json` | Same ledger summary still works (`pr_records`: 3). `contribution_report.py` on `example-contributions.json` printed `Contribution evidence report: 2 unique credits` and `default-branch landings 1, pending 1, duplicates dropped 0`. The undeclared ledger exits 2 with `coverage_undeclared, missing_landed_branch` |
+| Packed installer | v0.1.10 results recorded 43 packaged files | `npm pack --dry-run` lists 51 files, including the helper catalog, and no `test_*.py` entries. A project dry-run reported `"files": 49` |
+
+Reproduce the synthetic commands from the repository root with Python 3.10+:
+
+```sh
+python3 skills/oss-contribution-insights/scripts/ledger.py summary skills/oss-contribution-insights/assets/example-ledger.json
+python3 skills/oss-contribution-insights/scripts/contribution_report.py skills/oss-contribution-insights/assets/example-contributions.json
+```
 
 ## Start with one contribution
 
@@ -41,11 +86,11 @@ Should you ask for another review, answer a comment or check a branch rule? The 
 
 [Mangesh Raut](https://github.com/mangeshraut712) is the primary maintainer.
 
-- **[npm v0.1.10](https://www.npmjs.com/package/@mangeshraut712/merge-guide/v/0.1.10)** adds the five-line PR handoff and five linked review examples. [All 12 checks passed](https://github.com/mangeshraut712/mangeshs-merge-guide/actions/runs/50044856880) on the [tagged source](https://github.com/mangeshraut712/mangeshs-merge-guide/tree/v0.1.10) before [publication with provenance](https://github.com/mangeshraut712/mangeshs-merge-guide/actions/runs/50045128570).
-- **[318 npm downloads](https://api.npmjs.org/downloads/point/2026-12-10:2026-12-16/@mangeshraut712/merge-guide)** on December 10–16, 2026, up from [82 the previous week](https://api.npmjs.org/downloads/point/2026-12-03:2026-12-09/@mangeshraut712/merge-guide). The [30-day total](https://api.npmjs.org/downloads/point/2026-11-17:2026-12-16/@mangeshraut712/merge-guide) was **1,517**. These counts predate v0.1.10 and include repeat and automated downloads. [Snapshot](docs/adoption.json) · [Verify the counts](docs/analytics.md)
+- **[npm v0.2.0](https://www.npmjs.com/package/@mangeshraut712/merge-guide/v/0.2.0)** ships the helper loop above. [All 12 release checks](https://github.com/mangeshraut712/mangeshs-merge-guide/actions/runs/52072553792) passed on the [tagged source](https://github.com/mangeshraut712/mangeshs-merge-guide/tree/v0.2.0) before [publication with provenance](https://github.com/mangeshraut712/mangeshs-merge-guide/actions/runs/52072582178). The previous published line remains [v0.1.10](https://www.npmjs.com/package/@mangeshraut712/merge-guide/v/0.1.10).
+- **[318 npm downloads](https://api.npmjs.org/downloads/point/2026-12-10:2026-12-16/@mangeshraut712/merge-guide)** on December 10–16, 2026, up from [82 the previous week](https://api.npmjs.org/downloads/point/2026-12-03:2026-12-09/@mangeshraut712/merge-guide). The [30-day total](https://api.npmjs.org/downloads/point/2026-11-17:2026-12-16/@mangeshraut712/merge-guide) was **1,517**. These counts predate v0.1.10 and v0.2.0 and include repeat and automated downloads. [Snapshot](docs/adoption.json) · [Verify the counts](docs/analytics.md)
 - **[Three upstream case studies](docs/case-studies.md)** show how the maintainer tested fixes for a CLI, a Python warning and keyboard navigation. These examples document his own contributions. Adoption by those projects remains unverified.
 
-[Release validation](docs/results.md) · [Release candidate matrix](docs/rc-verification-matrix.md) · [Troubleshooting](docs/troubleshooting.md) · [Contributing](CONTRIBUTING.md) · [Security reporting](SECURITY.md) · [Maintenance](docs/maintenance.md)
+[Release validation](docs/results.md) · [Helper verification matrix](docs/rc-verification-matrix.md) · [Troubleshooting](docs/troubleshooting.md) · [Contributing](CONTRIBUTING.md) · [Security reporting](SECURITY.md) · [Maintenance](docs/maintenance.md) · [Documentation map](docs/README.md)
 
 ## Workflow at a glance
 
@@ -84,7 +129,7 @@ In Claude Code 2.1.275 or later, install the guide as a plugin from this reposit
 /plugin install mangeshs-merge-guide --marketplace mangeshraut712/mangeshs-merge-guide
 ```
 
-On earlier versions, add the marketplace first with `/plugin marketplace add mangeshraut712/mangeshs-merge-guide`, then run `/plugin install mangeshs-merge-guide@mangeshraut712`. Invoke the skill as `/mangeshs-merge-guide:oss-contribution-insights`. The plugin ships only the skill folder's instructions, references and optional Python helpers; it adds no hooks, MCP servers or background processes. Six helpers can reach the network, and only when you ask Claude to run them: `scripts/collect_pr_evidence.py`, `scripts/collect_pr_batch.py` and `scripts/issue_claims.py` make read-only `GET` requests to the GitHub REST API, `scripts/merge_stats.py` makes read-only `GET` search requests, and `scripts/open_pr_triage.py` and live `scripts/pr_inbox.py --author` send read-only GraphQL searches and checks hosted Actions records for an empty rollup, all through your own authenticated `gh` CLI. They print to the terminal and write only to an `--output` path you give. `scripts/ledger.py`, `scripts/noise_check.py`, `scripts/pr_inbox.py --from-triage`, `scripts/verification_cache.py`, `scripts/merge_readiness.py`, `scripts/ci_bottleneck.py`, `scripts/review_fix_map.py`, `scripts/duplicate_pr_detector.py`, `scripts/batch_handoff.py` and `scripts/contribution_report.py` only read local files. Nothing runs or sends data unless you ask for it. Updates arrive when the `version` in `.claude-plugin/plugin.json` changes.
+On earlier versions, add the marketplace first with `/plugin marketplace add mangeshraut712/mangeshs-merge-guide`, then run `/plugin install mangeshs-merge-guide@mangeshraut712`. Invoke the skill as `/mangeshs-merge-guide:oss-contribution-insights`. The plugin ships only the skill folder's instructions, references and optional Python helpers; it adds no hooks, MCP servers or background processes. Six helpers can reach the network, and only when you ask Claude to run them: `scripts/collect_pr_evidence.py`, `scripts/collect_pr_batch.py` and `scripts/issue_claims.py` make read-only `GET` requests to the GitHub REST API, `scripts/merge_stats.py` makes read-only `GET` search requests, and `scripts/open_pr_triage.py` and live `scripts/pr_inbox.py --author` send read-only GraphQL searches and checks hosted Actions records for an empty rollup, all through your own authenticated `gh` CLI. They print to the terminal and write only to an `--output` path you give. `scripts/ledger.py`, `scripts/noise_check.py`, `scripts/pr_inbox.py --from-triage`, `scripts/verification_cache.py`, `scripts/merge_readiness.py`, `scripts/ci_bottleneck.py`, `scripts/review_fix_map.py`, `scripts/duplicate_pr_detector.py`, `scripts/batch_handoff.py` and `scripts/contribution_report.py` only read local files. `scripts/helper_io.py` is a shared local library, not a command. Nothing runs or sends data unless you ask for it. Updates arrive when the `version` in `.claude-plugin/plugin.json` changes.
 
 ## Terminal installer
 
@@ -172,7 +217,7 @@ The [C/C++ track](skills/oss-contribution-insights/references/c-cpp-contribution
 
 ## Optional evidence helpers
 
-Python 3.10+; the optional live collector also requires an already authenticated GitHub CLI (`gh`). No third-party Python packages are required by the helpers.
+Python 3.10+; live collectors also require an already authenticated GitHub CLI (`gh`). No third-party Python packages are required. The full catalog is in [helpers.md](skills/oss-contribution-insights/references/helpers.md).
 
 ```bash
 python3 skills/oss-contribution-insights/scripts/ledger.py summary skills/oss-contribution-insights/assets/example-ledger.json
@@ -193,7 +238,7 @@ python3 skills/oss-contribution-insights/scripts/contribution_report.py /path/to
 python3 -m unittest discover -s skills/oss-contribution-insights/scripts -p 'test_*.py' -v
 ```
 
-The collector performs GET and GraphQL read requests only. It records partial failures, head changes and paginated review threads; it does not fetch repository policy, diffs or logs, verify tests, or publish anything. Offline tests use mocked responses; a green test suite is not proof of live GitHub access. The source helpers above include the 2027 helper set in version `0.2.0`. npm publication remains a separate owner-approved step. See the [release candidate verification matrix](docs/rc-verification-matrix.md) and the [walkthrough helper loop](docs/walkthrough.md#5-check-your-open-prs-once-a-week).
+The collector performs GET and GraphQL read requests only. It records partial failures, head changes and paginated review threads; it does not fetch repository policy, diffs or logs, verify tests, or publish anything. Offline tests use mocked responses; a green test suite is not proof of live GitHub access. Version `0.2.0` ships this helper set. See the [helper verification matrix](docs/rc-verification-matrix.md) and the [walkthrough helper loop](docs/walkthrough.md#5-check-your-open-prs-once-a-week).
 
 ## Privacy and scope
 
@@ -209,9 +254,13 @@ Permissions remain separate: using the skill does not authorize external message
 
 If the guide helped you handle a PR, [share a workflow improvement](https://github.com/mangeshraut712/mangeshs-merge-guide/issues/new?template=workflow_improvement.md) with a public example or [support development](https://github.com/sponsors/mangeshraut712).
 
+## Credits / Built With
+
+Maintained by [Mangesh Raut](https://github.com/mangeshraut712) (`@mangeshraut712`). Documentation, packaging and helper work on this repository also used [Grok Bot / Cursor Agent](https://github.com/cursoragent) (`@cursoragent`), [OpenAI Codex](https://github.com/codex) (`@codex`) and [Claude](https://github.com/claude) (`@claude`). GitHub, OpenAI and Anthropic do not maintain this project.
+
 ## Provenance and development
 
-Mangesh adapted this independent community project from his personal OSS Contribution Insights skill and removed private research. GitHub and OpenAI do not maintain it. [Codex Insights](https://github.com/mangeshraut712/codex-insights) is a separate reporting tool that informed the packaging. See the [November 2026 research and validation guide](docs/november-2026-review.md) for earlier work.
+Mangesh adapted this independent community project from his personal OSS Contribution Insights skill and removed private research. [Codex Insights](https://github.com/mangeshraut712/codex-insights) and [Actions Nurse](https://github.com/mangeshraut712/actions-nurse) are separate tools. See the [November 2026 research and validation guide](docs/november-2026-review.md) for earlier work.
 
 Changes should include relevant offline tests and sourced, scoped reasoning. Do not turn a single merge into a universal success rule. Never commit real account-wide evidence as a test fixture.
 
@@ -219,4 +268,4 @@ Changes should include relevant offline tests and sourced, scoped reasoning. Do 
 
 [MIT](LICENSE). The installable skill includes the same license notice. Contributions are welcome under the project’s existing terms.
 
-[Repository guide](https://github.com/mangeshraut712/mangeshs-merge-guide/blob/main/REPOSITORY_GUIDE.md) · [Contributing](CONTRIBUTING.md) · [Agent instructions](https://github.com/mangeshraut712/mangeshs-merge-guide/blob/main/AGENTS.md)
+[Repository guide](REPOSITORY_GUIDE.md) · [Contributing](CONTRIBUTING.md) · [Agent instructions](AGENTS.md)

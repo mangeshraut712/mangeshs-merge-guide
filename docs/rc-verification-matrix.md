@@ -1,11 +1,11 @@
-# Merge Guide 2027 Release Candidate Verification Matrix
+# Merge Guide helper verification matrix
 
-This matrix records the Merge Guide 2027 source helpers. Version `0.2.0` is the source and package target. npm publication and maintainer acceptance remain separate owner decisions.
+This matrix records the helper work that shipped in `v0.2.0`. npm publication of that version is recorded in [results](results.md). Maintainer acceptance of this documentation remains a separate decision.
 
 - **Base revision:** `8e347cc6df725ed42ecbe849c179feee3569e434` (`main`, including PR #34 and Batch 2 PR #35)
 - **Revised implementation revision:** `7ff9f7c3f9a415ae01a51012d337fd10cdce1463`
 - **Revised candidate head:** the Batch 3 pull request head after this matrix records that implementation revision
-- **Source package version:** `0.2.0`. This promotion does not publish to npm.
+- **Package version:** `0.2.0`.
 - **Local verification on this environment:** Python helper suites, `npm test`, and `npm run test:package`. Live GitHub collection was not run.
 
 | Feature | Base behavior on `8e347cc` | Revised behavior | Positive coverage | Negative coverage | Known limits |
