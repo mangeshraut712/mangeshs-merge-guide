@@ -4,7 +4,7 @@ The installer copies the bundled skill to an explicit agent destination. It does
 
 ## Current availability
 
-Use the pinned npm commands to install the version with the project-comparison exercise.
+Use the pinned npm commands to install `v0.2.0`. For a first try, `@latest` currently resolves to the same release.
 
 ```sh
 npx @mangeshraut712/merge-guide@0.2.0 install --target codex --dry-run
@@ -42,7 +42,7 @@ Use `--scope project` only from the intended repository root. `--dest PATH` sele
 
 Official documentation: [Codex](https://learn.chatgpt.com/docs/build-skills), [Claude Code](https://code.claude.com/docs/en/skills/), [Claude configuration roots](https://code.claude.com/docs/en/claude-directory), [Cursor](https://cursor.com/docs/skills). Codex uses `$oss-contribution-insights`; Claude Code uses `/oss-contribution-insights`; Cursor exposes `/oss-contribution-insights` in its Agent chat skill selector. Verify discovery in your installed version.
 
-All 19 installer tests, packaged-install checks, 30 Python helper tests and 3 adoption-script tests pass on native Linux, macOS and Windows CI runners with Node 22, 24 and 26. [View release checks](https://github.com/mangeshraut712/mangeshs-merge-guide/actions/workflows/ci.yml). Claude/Cursor discovery and native agent-task invocation remain **unverified**; installer success does not establish runtime execution or every filesystem/ACL configuration. This is not universal IDE support, cloud installation or synchronization. A working agent runtime remains required; the earlier Codex task invocation was host-blocked despite successful discovery.
+The current suite is 31 Node tests (`npm test`), packed-install checks (`npm run test:package`), 332 Python helper tests and 7 repository-script tests. CI runs these on native Linux, macOS and Windows with Node 22, 24 and 26. [View release checks](https://github.com/mangeshraut712/mangeshs-merge-guide/actions/workflows/ci.yml). Claude/Cursor discovery and native agent-task invocation remain **unverified**; installer success does not establish runtime execution or every filesystem/ACL configuration. This is not universal IDE support, cloud installation or synchronization. A working agent runtime remains required; the earlier Codex task invocation was host-blocked despite successful discovery.
 
 ## Existing installations and upgrades
 

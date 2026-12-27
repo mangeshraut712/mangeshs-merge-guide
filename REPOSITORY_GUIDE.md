@@ -5,8 +5,10 @@ An open-source contribution guide and installable skill for reproducing bugs, te
 ## Start here
 
 - [README.md](README.md) — project overview, setup and usage.
+- [docs/README.md](docs/README.md) — documentation map.
 - [CONTRIBUTING.md](CONTRIBUTING.md) — preparing and verifying changes.
 - [AGENTS.md](AGENTS.md) — instructions for coding agents.
+- [skills/oss-contribution-insights/SKILL.md](skills/oss-contribution-insights/SKILL.md) — installable skill.
 
 ## Project references
 

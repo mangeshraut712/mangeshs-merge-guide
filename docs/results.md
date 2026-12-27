@@ -1,5 +1,9 @@
 # Validation results and limits
 
+## December 27, 2026 · [npm v0.2.0](https://www.npmjs.com/package/@mangeshraut712/merge-guide/v/0.2.0)
+
+[All 12 release checks](https://github.com/mangeshraut712/mangeshs-merge-guide/actions/runs/52072553792) passed on [b6130ff](https://github.com/mangeshraut712/mangeshs-merge-guide/commit/b6130ff8aadc2c75ed2f8ebf83c23565284ae960). The [publish run](https://github.com/mangeshraut712/mangeshs-merge-guide/actions/runs/52072582178) completed successfully, and the registry lists `0.2.0` as `latest`. `npm pack --dry-run` on that tagged source lists 50 files and no `test_*.py` entries. A later documentation update adds `references/helpers.md`, so a pack of that source lists 51 files. This checks delivery. Discovery and invocation depend on the agent and its configuration. Live GitHub helper runs and a fresh independent usability session were not part of this documentation update.
+
 ## December 17, 2026 · [npm v0.1.10](https://www.npmjs.com/package/@mangeshraut712/merge-guide/v/0.1.10)
 
 [All 12 checks](https://github.com/mangeshraut712/mangeshs-merge-guide/actions/runs/50044856880) passed on [7bb5ed9](https://github.com/mangeshraut712/mangeshs-merge-guide/commit/7bb5ed9387f772276fd920b949331ba0b67e29b5). The [publish run](https://github.com/mangeshraut712/mangeshs-merge-guide/actions/runs/50045128570) produced a package whose SHA-512 digest and source revision matched the npm provenance statement. All 43 packaged files matched the tagged source. A fresh npx installation reproduced the 24 skill files byte for byte. This checks delivery. Discovery and invocation depend on the agent and its configuration.

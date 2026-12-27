@@ -1,6 +1,6 @@
-# Compatibility and validation — November 2026
+# Compatibility and validation
 
-Requirements below reflect the package manifest and CI configuration verified on 14 November 2026.
+Current package version: **0.2.0**. The historical notes below remain dated evidence from November 2026.
 
 ## Mangesh’s Merge Guide
 
