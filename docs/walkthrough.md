@@ -38,7 +38,7 @@ Keep the change small. Match the title and description style of recently merged 
 
 These helpers need Python 3.10 or later and an authenticated `gh` CLI (`gh auth status`). The easiest way is to ask Claude to run them, because it knows where the plugin installed the scripts. To run them yourself, clone this repository and run `cd skills/oss-contribution-insights` first, so the `scripts/` paths below work.
 
-The 2027 release-candidate helpers form one loop. Published npm remains `0.1.10`; these source helpers are not a version bump.
+The 2027 helpers form one loop. This source targets version `0.2.0`.
 
 1. **Triage.** `open_pr_triage.py` sorts open PRs and now records `state`, `base_sha`, and best-effort files or linked issues so later helpers can read the same rows.
 2. **Inbox.** `pr_inbox.py` turns that triage JSON into one next-owner view.

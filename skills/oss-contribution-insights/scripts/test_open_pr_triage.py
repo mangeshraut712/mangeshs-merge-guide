@@ -315,17 +315,20 @@ class CollectionTests(unittest.TestCase):
                     triage.fetch_open_prs("me", include_own=False)
 
     def test_inconsistent_search_does_not_write_a_report(self):
-        first = self.page([node()], True, "next", 2)
-        repeated = node(repository={"nameWithOwner": "Owner/Repo"})
         cases = [
-            ([first, self.page([repeated], False, None, 2)], "duplicate"),
             ([self.page([node()], False, None, 2)], "1 of 2"),
             ([self.page([], False, None, None)], "valid PR count"),
+            ([self.page([node(number=0)], False, None, 1)], "invalid identifier"),
+            ([self.page([node(repository={"nameWithOwner": ""})], False, None, 1)], "invalid identifier"),
+            ([self.page([{"number": 7, "url": "https://github.com/owner/repo/pull/7"}], False, None, 1)],
+             "invalid identifier"),
+            ([{"issueCount": 1, "pageInfo": {"hasNextPage": False, "endCursor": None}, "nodes": None}],
+             "invalid PR page"),
         ]
         for pages, message in cases:
             with self.subTest(message=message), tempfile.TemporaryDirectory() as folder:
                 output = Path(folder) / "triage.json"
-                responses = [page["data"]["search"] for page in pages]
+                responses = [page["data"]["search"] if "data" in page else page for page in pages]
                 stderr = io.StringIO()
                 with patch.object(triage, "graphql", side_effect=responses), \
                         contextlib.redirect_stderr(stderr), contextlib.redirect_stdout(io.StringIO()):
@@ -333,6 +336,30 @@ class CollectionTests(unittest.TestCase):
                 self.assertEqual(code, 1)
                 self.assertIn(message, stderr.getvalue())
                 self.assertFalse(output.exists())
+
+    def test_cross_page_duplicate_prs_are_deduplicated(self):
+        first = node(number=1, url="https://github.com/owner/repo/pull/1")
+        repeated = node(number=2, url="https://github.com/owner/repo/pull/2")
+        shifted = node(number=2, url="https://github.com/owner/repo/pull/2",
+                       repository={"nameWithOwner": "Owner/Repo"})
+        last = node(number=3, url="https://github.com/owner/repo/pull/3")
+        pages = [
+            self.page([first, repeated], True, "c1", 3)["data"]["search"],
+            self.page([shifted, last], False, None, 3)["data"]["search"],
+        ]
+        with patch.object(triage, "graphql", side_effect=pages):
+            nodes = triage.fetch_open_prs("me", include_own=True)
+        self.assertEqual([n["number"] for n in nodes], [1, 2, 3])
+        self.assertEqual(nodes[1]["repository"]["nameWithOwner"], "owner/repo")
+
+        with tempfile.TemporaryDirectory() as folder:
+            output = Path(folder) / "triage.json"
+            with patch.object(triage, "graphql", side_effect=list(pages)), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                code = triage.main(["--author", "me", "--include-own", "--now", NOW, "--output", str(output)])
+            self.assertEqual(code, 0)
+            report = json.loads(output.read_text(encoding="utf-8"))
+            self.assertEqual([row["number"] for row in report["pull_requests"]], [1, 2, 3])
 
     def test_search_count_drift_does_not_abort_pagination(self):
         pages = [
