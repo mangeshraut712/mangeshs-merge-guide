@@ -125,10 +125,18 @@ class BatchHandoffTests(unittest.TestCase):
     def test_triage_rows_adapt_when_agent_id_and_base_sha_are_present(self):
         report = handoff.evaluate({"pull_requests": [{
             "repository": "owner/one", "number": 1, "head_sha": HEAD_A, "base_sha": BASE,
-            "state": "open", "bucket": "address_review",
+            "current_base_sha": BASE, "state": "open", "bucket": "address_review",
         }]}, agent_id="agent-a")
         self.assertTrue(report["accepted"])
         self.assertEqual(report["claims"][0]["agent_id"], "agent-a")
+
+    def test_owner_based_claim_list_is_not_rewritten_as_triage(self):
+        report = handoff.evaluate([{
+            "owner": "agent-a", "repository": "owner/one", "pr_number": 1,
+            "head_sha": HEAD_A, "base_sha": BASE,
+        }])
+        self.assertFalse(report["accepted"])
+        self.assertTrue(any(item.startswith("missing_current_base_sha") for item in report["blockers"]))
 
     def test_triage_rows_without_base_sha_fail_closed(self):
         report = handoff.evaluate({"pull_requests": [{

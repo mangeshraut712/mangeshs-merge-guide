@@ -104,6 +104,15 @@ class InboxClassifyTests(unittest.TestCase):
         with self.assertRaises(inbox.InboxError):
             inbox.classify_report({"items": []})
 
+    def test_search_count_drift_marks_inbox_rows_unknown(self):
+        report = inbox.classify_report({
+            "search_count_drift": True,
+            "pull_requests": [row(bucket="approved")],
+        })
+        self.assertEqual(report["pull_requests"][0]["inbox_bucket"], "unknown")
+        self.assertIn("search_count_drift", report["pull_requests"][0]["reasons"])
+        self.assertIn("not a complete inventory", inbox.render(report))
+
 
 if __name__ == "__main__":
     unittest.main()

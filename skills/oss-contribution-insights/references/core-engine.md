@@ -73,7 +73,7 @@ The helper fails closed. It never returns ready when any of these are true:
 python3 scripts/ci_bottleneck.py /path/to/private/runs.json
 ```
 
-For each run or job, queue wait is `started_at - created_at`, using `run_started_at` when `started_at` is absent. Execution duration is `completed_at - started_at`, falling back to `updated_at` when `completed_at` is missing. Snapshot analysis keeps the current head SHA and `pull_request` / related events. A batch wrapper is unpacked only when it contains one snapshot; otherwise the helper exits nonzero. A run is `queue_bound` when wait exceeds execution, and `execution_bound` when execution exceeds wait. Missing timestamps stay unknown.
+For each run or job, queue wait is `started_at - created_at`, using `run_started_at` when `started_at` is absent. Execution duration is `completed_at - started_at`, falling back to `updated_at` only when the run or job has finished and `completed_at` is missing. In-progress work stays unknown. Snapshot analysis keeps the current head SHA and `pull_request` / related events. A plain runs list keeps `push` and `workflow_dispatch` runs. A batch wrapper is unpacked only when it contains one snapshot; otherwise the helper exits nonzero. A run is `queue_bound` when wait exceeds execution, and `execution_bound` when execution exceeds wait. Missing timestamps stay unknown.
 
 Failure kinds stay separate:
 

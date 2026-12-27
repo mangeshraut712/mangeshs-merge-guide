@@ -404,6 +404,7 @@ def build_report(nodes, now, stale_days):
                      "state": pr.get("state") or "open",
                      "updated_at": pr["updated_at"].isoformat() if pr["updated_at"] else None,
                      "head_sha": pr["head_sha"], "base_sha": pr.get("base_sha"),
+                     "current_base_sha": pr.get("base_sha"),
                      "files": pr.get("files"), "linked_issue": pr.get("linked_issue"),
                      "linked_issues": pr.get("linked_issues"),
                      "hosted_ci": ci, **verdict,
@@ -421,6 +422,8 @@ def build_report(nodes, now, stale_days):
 
 def render(report):
     lines = [f"Open pull requests: {len(report['pull_requests'])} (stale = no update in {report['stale_days']}+ days)"]
+    if report.get("search_count_drift"):
+        lines.append("Search count changed during pagination; treat this inventory as possibly incomplete.")
     for key, label in BUCKETS.items():
         rows = [r for r in report["pull_requests"] if r["bucket"] == key]
         if not rows:

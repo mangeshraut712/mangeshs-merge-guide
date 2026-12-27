@@ -71,7 +71,7 @@ export async function install({dest,source=path.join(packageRoot,'skills',NAME),
   await rejectSymlinkAncestors(parent);
   const lock=dest+'.install-lock';
   const lockHandle=await fs.open(lock,'wx',0o600);
-  let stage,backup;
+  let stage,backup,backupRoot;
   try {
     // Cooperating installers share this lock. Recheck state after acquiring it.
     const now=await exists(dest);
@@ -87,28 +87,29 @@ export async function install({dest,source=path.join(packageRoot,'skills',NAME),
     }
     await fs.writeFile(path.join(stage,MARKER),JSON.stringify({schema:1,name:NAME,version,files:hashes(files)},null,2)+'\n',{flag:'wx',mode:0o600});
     if(prior) {
-      const backupRoot=await fs.mkdtemp(path.join(os.tmpdir(),'merge-guide-backup-'));
+      // Keep the backup on the destination filesystem so rename stays atomic.
+      backupRoot=await fs.mkdtemp(path.join(parent,'.merge-guide-backup-'));
       backup=path.join(backupRoot,path.basename(dest));
-      await moveDir(dest,backup);
+      await fs.rename(dest,backup);
     }
-    try {await fs.rename(stage,dest);stage=null;} catch(e) {if(backup) {await moveDir(backup,dest);backup=null;}throw e;}
-    if(backup) {
-      await fs.rm(path.dirname(backup),{recursive:true,force:true});
-      backup=null;
+    try {await fs.rename(stage,dest);stage=null;} catch(e) {
+      if(backup) {await fs.rename(backup,dest);backup=null;}
+      throw e;
+    }
+    if(backupRoot) {
+      await fs.rm(backupRoot,{recursive:true,force:true});
+      backup=null;backupRoot=null;
     }
     return {destination:dest,action:prior?'upgraded':'installed',backup:null,files:Object.keys(files).length};
+  } catch(e) {
+    if(backup && !(await exists(dest))) {
+      try {await fs.rename(backup,dest);backup=null;} catch { /* keep the same-filesystem backup for recovery */ }
+    }
+    throw e;
   } finally {
     if(stage) await fs.rm(stage,{recursive:true,force:true});
+    if(backupRoot && await exists(dest)) await fs.rm(backupRoot,{recursive:true,force:true});
     await lockHandle.close();await fs.unlink(lock);
-  }
-}
-
-async function moveDir(from,to) {
-  try { await fs.rename(from,to); }
-  catch(e) {
-    if(e.code!=='EXDEV') throw e;
-    await fs.cp(from,to,{recursive:true});
-    await fs.rm(from,{recursive:true,force:true});
   }
 }
 

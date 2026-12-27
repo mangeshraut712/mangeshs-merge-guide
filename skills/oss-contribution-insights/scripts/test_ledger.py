@@ -40,6 +40,22 @@ class LedgerTests(unittest.TestCase):
         self.assertEqual(result["github_lifecycle"], {"open": 1})
         self.assertEqual(result["dispositions"], {"open": 1})
 
+    def test_closed_merged_state_is_a_native_merge(self):
+        row = record(10, "github_merged", "github_merged")
+        del row["github_lifecycle"]
+        row["state"] = "closed"
+        row["merged"] = True
+        result = ledger.summary(data(row))
+        self.assertEqual(result["github_lifecycle"], {"github_merged": 1})
+
+    def test_closed_state_without_merged_flag_is_rejected(self):
+        row = record(11)
+        del row["github_lifecycle"]
+        del row["disposition"]
+        row["state"] = "closed"
+        with self.assertRaises(ledger.LedgerError):
+            ledger.validate(data(row))
+
     def test_partial_credit_and_supersession_are_not_full_landings(self):
         result = ledger.summary(data(record(1, "github_merged", "github_merged"), record(2, "closed_without_github_merge", "verified_full_landed_elsewhere"), record(3, "closed_without_github_merge", "verified_partial_landed_elsewhere"), record(4, "closed_without_github_merge", "superseded")))
         self.assertEqual(result["native_or_full_landed_pr_records"], 2)

@@ -357,6 +357,12 @@ class CollectionTests(unittest.TestCase):
         self.assertEqual(row["base_sha"], "b" * 40)
         self.assertEqual(row["files"], ["src/app.py"])
         self.assertEqual(row["linked_issue"], 44)
+        self.assertEqual(row["current_base_sha"], "b" * 40)
+
+    def test_search_count_drift_is_visible_in_the_rendered_report(self):
+        report = triage.build_report([node()], NOW, 30)
+        report["search_count_drift"] = True
+        self.assertIn("possibly incomplete", triage.render(report))
 
     def test_empty_inventory_is_valid(self):
         page = self.page([], False, None, 0)["data"]["search"]

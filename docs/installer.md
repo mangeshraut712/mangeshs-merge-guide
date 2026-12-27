@@ -46,7 +46,7 @@ All 19 installer tests, packaged-install checks, 30 Python helper tests and 3 ad
 
 ## Existing installations and upgrades
 
-`--upgrade` stages the previous managed install in a temporary directory, swaps in the new files, then removes that temporary backup. It does not leave a permanent `*.backup-<uuid>` sibling next to the skill folder. If the swap fails, the previous install is restored. Reload the agent and check for one `oss-contribution-insights` entry.
+`--upgrade` stages the previous managed install in a hidden temporary directory on the same filesystem, swaps in the new files, then removes that temporary backup. It does not leave a permanent `*.backup-<uuid>` sibling next to the skill folder. If the swap fails, the previous install is restored from that same-filesystem backup. Reload the agent and check for one `oss-contribution-insights` entry.
 
 By default existing directories, files and symlinks are refused. The installer also refuses symlink ancestors, so symlinked home/config paths need deliberate inspection and an explicit real destination, not a blind workaround.
 

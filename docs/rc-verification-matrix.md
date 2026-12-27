@@ -25,7 +25,7 @@ This matrix records the Merge Guide 2027 January 1 source helpers on the release
 
 Commands were run from the repository root on Linux with Python 3.12.3 and Node 22.24.0:
 
-- `python3 -B -m unittest discover -s skills/oss-contribution-insights/scripts -p 'test_*.py'` — 318 tests, OK
+- `python3 -B -m unittest discover -s skills/oss-contribution-insights/scripts -p 'test_*.py'` — 325 tests, OK
 - `python3 -B -m unittest discover -s scripts -p 'test_*.py'` — 7 tests, OK
 - `npm test` — 31 tests, pass
 - `npm run test:package` — packed CLI install, dry run, file parity, temp-dir upgrade cleanup and local-edit preservation passed for `codex`, `claude` and `cursor`

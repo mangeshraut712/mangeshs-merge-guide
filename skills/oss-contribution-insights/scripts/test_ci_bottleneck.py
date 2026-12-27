@@ -193,6 +193,14 @@ class BottleneckTests(unittest.TestCase):
         self.assertEqual(row["execution_seconds"], 600)
         self.assertEqual(row["bound"], "execution_bound")
 
+    def test_in_progress_run_does_not_invent_a_finish_time(self):
+        row = self.analyze(run(
+            status="in_progress", conclusion=None, completed_at=None,
+            updated_at="2026-12-01T00:11:00Z",
+        ))
+        self.assertIsNone(row["execution_seconds"])
+        self.assertEqual(row["bound"], "unknown")
+
     def test_snapshot_filters_to_current_head_and_pull_request_runs(self):
         payload = {
             "schema_version": 1,
@@ -208,6 +216,13 @@ class BottleneckTests(unittest.TestCase):
         self.assertEqual(len(report["runs"]), 1)
         self.assertEqual(report["runs"][0]["name"], "unit")
         self.assertNotEqual(report["runs"][0]["execution_seconds"], None)
+
+    def test_plain_runs_list_keeps_push_and_dispatch_events(self):
+        report = bottleneck.analyze([
+            run(name="push-ci", event="push", workflow_id=2),
+            run(name="dispatch-ci", event="workflow_dispatch", workflow_id=3),
+        ])
+        self.assertEqual([row["name"] for row in report["runs"]], ["push-ci", "dispatch-ci"])
 
     def test_batch_wrapper_with_one_snapshot_is_unpacked(self):
         snapshot = {
