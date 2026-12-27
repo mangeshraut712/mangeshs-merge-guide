@@ -16,7 +16,7 @@ Pick one issue with a clear owner, reproduce the failure at its entry point and 
 
 ### Use it, contribute or support
 
-- **Try it first.** Preview the install with `npx @mangeshraut712/merge-guide@0.1.10 install --target codex --dry-run`. Replace `codex` with `claude` or `cursor` for those agents.
+- **Try it first.** Preview the install with `npx @mangeshraut712/merge-guide@0.2.0 install --target codex --dry-run`. Replace `codex` with `claude` or `cursor` for those agents.
 - **Help improve it.** [Contribute a test or example](CONTRIBUTING.md), or [star Merge Guide](https://github.com/mangeshraut712/mangeshs-merge-guide) to help others find it.
 - **Support maintenance.** Both skills are free under the [MIT license](LICENSE). Optional support through [GitHub Sponsors](https://github.com/sponsors/mangeshraut712) or [Buy Me a Coffee](https://buymeacoffee.com/mangeshraut) helps me maintain them.
 - **Explore the other skill.** Use [Codex Insights](https://mangeshraut712.github.io/mangeshs-merge-guide/insights/) to review your local Codex sessions.
@@ -93,8 +93,8 @@ The npm package is `@mangeshraut712/merge-guide`. The installed skill keeps its 
 Use Node.js 22, 24 or 26 (the current CI matrix) and npm:
 
 ```sh
-npx @mangeshraut712/merge-guide@0.1.10 install --target codex --dry-run
-npx @mangeshraut712/merge-guide@0.1.10 install --target codex
+npx @mangeshraut712/merge-guide@0.2.0 install --target codex --dry-run
+npx @mangeshraut712/merge-guide@0.2.0 install --target codex
 ```
 
 Replace `codex` with `claude` or `cursor`. The dry run shows the destination without writing; an existing installation is refused. To keep the installation in a project, run from that project's root and add `--scope project`. The version pin makes these commands reproducible. See [installer options and safe upgrades](docs/installer.md).
@@ -193,7 +193,7 @@ python3 skills/oss-contribution-insights/scripts/contribution_report.py /path/to
 python3 -m unittest discover -s skills/oss-contribution-insights/scripts -p 'test_*.py' -v
 ```
 
-The collector performs GET and GraphQL read requests only. It records partial failures, head changes and paginated review threads; it does not fetch repository policy, diffs or logs, verify tests, or publish anything. Offline tests use mocked responses; a green test suite is not proof of live GitHub access. The source helpers above include the 2027 release-candidate set; the published npm package remains `0.1.10` until an owner-approved version promotion. See the [release candidate verification matrix](docs/rc-verification-matrix.md) and the [walkthrough helper loop](docs/walkthrough.md#5-check-your-open-prs-once-a-week).
+The collector performs GET and GraphQL read requests only. It records partial failures, head changes and paginated review threads; it does not fetch repository policy, diffs or logs, verify tests, or publish anything. Offline tests use mocked responses; a green test suite is not proof of live GitHub access. The source helpers above include the 2027 helper set in version `0.2.0`. npm publication remains a separate owner-approved step. See the [release candidate verification matrix](docs/rc-verification-matrix.md) and the [walkthrough helper loop](docs/walkthrough.md#5-check-your-open-prs-once-a-week).
 
 ## Privacy and scope
 

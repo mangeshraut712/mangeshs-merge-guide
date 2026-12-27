@@ -74,6 +74,29 @@ class TriageError(RuntimeError):
     pass
 
 
+def _search_pr_key(pr):
+    """Return a case-insensitive (repo, number) key, or None for empty search fragments."""
+    if pr is None:
+        return None
+    if not isinstance(pr, dict):
+        raise TriageError("GitHub search returned an invalid PR entry. Retry triage.")
+    if not pr:
+        return None
+    number = pr.get("number")
+    repository = pr.get("repository")
+    # GraphQL search unions can emit empty objects for non-matching node types.
+    if number is None and repository is None and not pr.get("url"):
+        return None
+    if type(number) is not int or number < 1:
+        raise TriageError("GitHub search returned a PR with a missing or invalid identifier. Retry triage.")
+    if not isinstance(repository, dict):
+        raise TriageError("GitHub search returned a PR with a missing or invalid identifier. Retry triage.")
+    name = repository.get("nameWithOwner")
+    if not isinstance(name, str) or "/" not in name or not name.strip():
+        raise TriageError("GitHub search returned a PR with a missing or invalid identifier. Retry triage.")
+    return (name.casefold(), number)
+
+
 def graphql(variables):
     command = ["gh", "api", "graphql", "--hostname", "github.com", "-f", f"query={QUERY}"]
     for key, value in variables.items():
@@ -119,12 +142,16 @@ def fetch_open_prs(author, include_own, owner=None):
             drifted = True
         expected = total
         reported_counts.append(total)
-        for pr in page["nodes"]:
-            if not pr or not pr.get("number"):
+        page_nodes = page.get("nodes")
+        if not isinstance(page_nodes, list):
+            raise TriageError("GitHub search returned an invalid PR page. Retry triage.")
+        for pr in page_nodes:
+            key = _search_pr_key(pr)
+            if key is None:
                 continue
-            key = (pr["repository"]["nameWithOwner"].casefold(), pr["number"])
+            # Search pagination can shift items across page boundaries and repeat a PR.
             if key in seen_prs:
-                raise TriageError("GitHub search returned a duplicate PR. Retry triage.")
+                continue
             seen_prs.add(key)
             nodes.append(pr)
         if not page["pageInfo"]["hasNextPage"]:
