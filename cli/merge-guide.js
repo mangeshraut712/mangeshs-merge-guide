@@ -71,7 +71,7 @@ export async function install({dest,source=path.join(packageRoot,'skills',NAME),
   await rejectSymlinkAncestors(parent);
   const lock=dest+'.install-lock';
   const lockHandle=await fs.open(lock,'wx',0o600);
-  let stage,backup;
+  let stage,backup,backupRoot;
   try {
     // Cooperating installers share this lock. Recheck state after acquiring it.
     const now=await exists(dest);
@@ -86,11 +86,29 @@ export async function install({dest,source=path.join(packageRoot,'skills',NAME),
       const out=path.join(stage,...rel.split('/'));await fs.mkdir(path.dirname(out),{recursive:true});await fs.writeFile(out,data,{flag:'wx'});
     }
     await fs.writeFile(path.join(stage,MARKER),JSON.stringify({schema:1,name:NAME,version,files:hashes(files)},null,2)+'\n',{flag:'wx',mode:0o600});
-    if(prior) {backup=dest+'.backup-'+crypto.randomUUID();await fs.rename(dest,backup);}
-    try {await fs.rename(stage,dest);stage=null;} catch(e) {if(backup) {await fs.rename(backup,dest);backup=null;}throw e;}
-    return {destination:dest,action:prior?'upgraded':'installed',backup:backup??null,files:Object.keys(files).length};
+    if(prior) {
+      // Keep the backup on the destination filesystem so rename stays atomic.
+      backupRoot=await fs.mkdtemp(path.join(parent,'.merge-guide-backup-'));
+      backup=path.join(backupRoot,path.basename(dest));
+      await fs.rename(dest,backup);
+    }
+    try {await fs.rename(stage,dest);stage=null;} catch(e) {
+      if(backup) {await fs.rename(backup,dest);backup=null;}
+      throw e;
+    }
+    if(backupRoot) {
+      await fs.rm(backupRoot,{recursive:true,force:true});
+      backup=null;backupRoot=null;
+    }
+    return {destination:dest,action:prior?'upgraded':'installed',backup:null,files:Object.keys(files).length};
+  } catch(e) {
+    if(backup && !(await exists(dest))) {
+      try {await fs.rename(backup,dest);backup=null;} catch { /* keep the same-filesystem backup for recovery */ }
+    }
+    throw e;
   } finally {
     if(stage) await fs.rm(stage,{recursive:true,force:true});
+    if(backupRoot && await exists(dest)) await fs.rm(backupRoot,{recursive:true,force:true});
     await lockHandle.close();await fs.unlink(lock);
   }
 }
@@ -103,12 +121,25 @@ No credentials, telemetry, background jobs or automatic updates. Existing files 
 `;
 export async function main(args=process.argv.slice(2)) {
   if(!args.length || args.includes('--help') || args.includes('-h')) {console.log(HELP);return;}
+  if(args.includes('--version') || args.includes('-V') || args[0]==='version') {
+    const pkg=JSON.parse(await fs.readFile(path.join(packageRoot,'package.json'),'utf8'));
+    console.log(pkg.version);
+    return;
+  }
   if(args[0]!=='install') throw new Error('Expected install; use --help.');
   const options={};
   for(let i=1;i<args.length;i++) {
     const a=args[i];
     if(['--dry-run','--upgrade'].includes(a)) options[a==='--dry-run'?'dryRun':'upgrade']=true;
     else if(['--target','--scope','--dest'].includes(a)) {const v=args[++i];if(!v || v.startsWith('--')) throw new Error(`Missing value for ${a}`);if(options[a.slice(2)])throw new Error(`Duplicate ${a}`);options[a.slice(2)]=v;}
+    else if(a.startsWith('--target=') || a.startsWith('--scope=') || a.startsWith('--dest=')) {
+      const eq=a.indexOf('=');
+      const key=a.slice(2,eq);
+      const v=a.slice(eq+1);
+      if(!v) throw new Error(`Missing value for --${key}`);
+      if(options[key]) throw new Error(`Duplicate --${key}`);
+      options[key]=v;
+    }
     else throw new Error(`Unknown argument: ${a}`);
   }
   const pkg=JSON.parse(await fs.readFile(path.join(packageRoot,'package.json'),'utf8'));

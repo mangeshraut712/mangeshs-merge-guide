@@ -31,8 +31,36 @@ def validate(data):
             raise LedgerError(f"Duplicate PR identity or repository/number at record {index}")
         ids.add(identity)
         aliases.add(alias)
-        if row.get("github_lifecycle") not in {"github_merged", "open", "closed_without_github_merge"}:
+        lifecycle = row.get("github_lifecycle")
+        if not lifecycle:
+            state = str(row.get("state") or "").strip().lower()
+            merged = row.get("merged")
+            if state in {"merged", "github_merged"} or (state == "closed" and merged is True):
+                lifecycle = "github_merged"
+            elif state == "open":
+                lifecycle = "open"
+            elif state in {"closed", "closed_without_github_merge"} and merged is False:
+                lifecycle = "closed_without_github_merge"
+            elif state == "closed":
+                raise LedgerError(f"Record {index} has GitHub state closed without a merged flag")
+            else:
+                lifecycle = state or None
+        elif lifecycle == "merged":
+            lifecycle = "github_merged"
+        elif lifecycle == "closed":
+            if row.get("merged") is True:
+                lifecycle = "github_merged"
+            elif row.get("merged") is False:
+                lifecycle = "closed_without_github_merge"
+            else:
+                raise LedgerError(f"Record {index} has GitHub state closed without a merged flag")
+        if lifecycle not in {"github_merged", "open", "closed_without_github_merge"}:
             raise LedgerError(f"Record {index} has an unknown lifecycle; reconcile schema before counting")
+        row["github_lifecycle"] = lifecycle
+        disposition = row.get("disposition")
+        if disposition in {None, ""} and lifecycle:
+            disposition = lifecycle if lifecycle != "closed_without_github_merge" else "unresolved"
+            row["disposition"] = disposition
         if not isinstance(row.get("disposition"), str) or not row["disposition"]:
             raise LedgerError(f"Record {index} lacks a disposition")
         for field in ("discussion_coverage", "disposition_confidence"):

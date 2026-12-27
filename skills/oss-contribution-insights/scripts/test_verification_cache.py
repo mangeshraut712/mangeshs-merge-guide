@@ -137,6 +137,39 @@ class CacheTests(unittest.TestCase):
         self.assertNotIn("review_status", result["immutable_evidence"])
         self.assertNotIn("mergeable_state", result["immutable_evidence"])
 
+    def test_nested_volatile_fields_are_stripped(self):
+        stored = dict(EVIDENCE)
+        stored["sections"] = {
+            "reviews": [{"state": "APPROVED"}],
+            "check_runs": [{"name": "unit"}],
+            "notes": "keep",
+        }
+        stored["pr"] = {"mergeable_state": "clean", "title": "fix"}
+        stored["updated_at"] = "2026-12-01T00:00:00Z"
+        stored["etag"] = "abc"
+        cache.store(self.dir, HEAD, BASE, ENV, stored)
+        result = cache.lookup(self.dir, HEAD, BASE, ENV)
+        evidence = result["immutable_evidence"]
+        self.assertEqual(result["status"], "hit")
+        self.assertNotIn("reviews", evidence.get("sections", {}))
+        self.assertNotIn("check_runs", evidence.get("sections", {}))
+        self.assertEqual(evidence["sections"]["notes"], "keep")
+        self.assertNotIn("mergeable_state", evidence.get("pr", {}))
+        self.assertEqual(evidence["pr"]["title"], "fix")
+        self.assertNotIn("updated_at", evidence)
+        self.assertNotIn("etag", evidence)
+
+    def test_raw_snapshot_is_rejected_as_verification_evidence(self):
+        snapshot = {
+            "schema_version": 1,
+            "sampled_head_sha": HEAD,
+            "collection_complete": True,
+            "pr": {"mergeable_state": "clean"},
+            "sections": {"reviews": [], "check_runs": []},
+        }
+        with self.assertRaisesRegex(cache.CacheError, "snapshots"):
+            cache.store(self.dir, HEAD, BASE, ENV, snapshot)
+
 
 if __name__ == "__main__":
     unittest.main()

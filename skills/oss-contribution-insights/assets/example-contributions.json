@@ -1,0 +1,29 @@
+{
+  "metadata": {
+    "author": "example",
+    "scope": "synthetic demonstration only",
+    "coverage": "complete",
+    "complete": true
+  },
+  "contributions": [
+    {
+      "kind": "pr",
+      "id": "SYNTHETIC_PR_1",
+      "repository": "example/project",
+      "number": 1,
+      "state": "github_merged",
+      "disposition": "github_merged",
+      "merged": true,
+      "landed_branch": "main"
+    },
+    {
+      "kind": "pr",
+      "id": "SYNTHETIC_PR_2",
+      "repository": "example/project",
+      "number": 2,
+      "state": "open",
+      "disposition": "open",
+      "merged": false
+    }
+  ]
+}

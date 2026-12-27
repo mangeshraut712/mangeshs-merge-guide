@@ -9,7 +9,14 @@ import sys
 from pathlib import Path
 
 SHA = re.compile(r"[0-9a-fA-F]{40,64}")
-VOLATILE_FIELDS = ("review_status", "check_runs", "mergeable_state", "reviews", "mergeable")
+VOLATILE_FIELDS = {
+    "review_status", "check_runs", "mergeable_state", "reviews", "mergeable",
+    "review_comments", "review_threads", "commit_statuses", "workflow_runs",
+    "issue_comments", "statuses", "etag", "ETag", "updated_at", "created_at",
+    "started_at", "completed_at", "submitted_at", "pushed_at", "timestamp",
+    "sampled_at", "started_at_utc", "finished_at", "generated_at",
+}
+SNAPSHOT_MARKERS = ("sampled_head_sha", "collection_complete", "ending_head_sha", "sections")
 
 
 class CacheError(RuntimeError):
@@ -31,10 +38,35 @@ def cache_path(cache_dir, head_sha, base_sha, environment_fingerprint):
     return Path(cache_dir) / f"{cache_key(head_sha, base_sha, environment_fingerprint)}.json"
 
 
+def _looks_like_snapshot(evidence):
+    if not isinstance(evidence, dict):
+        return False
+    if all(key in evidence for key in ("schema_version", "pr", "sections")):
+        return True
+    return sum(1 for key in SNAPSHOT_MARKERS if key in evidence) >= 2 and "pr" in evidence
+
+
+def _strip_volatile(value):
+    if isinstance(value, dict):
+        cleaned = {}
+        for key, item in value.items():
+            if key in VOLATILE_FIELDS or str(key).lower() in {"etag", "updated_at", "created_at"}:
+                continue
+            cleaned[key] = _strip_volatile(item)
+        return cleaned
+    if isinstance(value, list):
+        return [_strip_volatile(item) for item in value]
+    return value
+
+
 def _immutable_only(evidence):
     if not isinstance(evidence, dict):
         raise CacheError("Immutable evidence must be an object")
-    cleaned = {key: value for key, value in evidence.items() if key not in VOLATILE_FIELDS}
+    if _looks_like_snapshot(evidence):
+        raise CacheError("Raw PR snapshots are not test verification evidence")
+    cleaned = _strip_volatile(evidence)
+    if not isinstance(cleaned, dict):
+        raise CacheError("Immutable evidence must be an object")
     return cleaned
 
 
@@ -97,7 +129,10 @@ def lookup(cache_dir, head_sha, base_sha, environment_fingerprint):
     evidence = record.get("immutable_evidence")
     if not isinstance(evidence, dict):
         return {"status": "invalid", "reason": "incomplete", "immutable_evidence": None}
-    evidence = _immutable_only(evidence)
+    try:
+        evidence = _immutable_only(evidence)
+    except CacheError:
+        return {"status": "invalid", "reason": "snapshot", "immutable_evidence": None}
     if not evidence:
         return {"status": "invalid", "reason": "incomplete", "immutable_evidence": None}
     return {"status": "hit", "reason": "exact_match", "immutable_evidence": evidence}

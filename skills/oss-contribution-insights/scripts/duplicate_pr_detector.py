@@ -7,6 +7,8 @@ import re
 import sys
 from pathlib import Path
 
+from helper_io import is_batch_wrapper, is_collector_snapshot
+
 SHA = re.compile(r"[0-9a-fA-F]{40,64}")
 GREEN = {"green", "success", "passing", "passed"}
 WAITING = {
@@ -230,8 +232,37 @@ def classify_row(row, indexed, duplicates=None):
     }
 
 
+def _row_from_snapshot(snapshot):
+    pr = snapshot.get("pr") if isinstance(snapshot.get("pr"), dict) else {}
+    files = []
+    for item in (snapshot.get("sections") or {}).get("files") or pr.get("files") or []:
+        if isinstance(item, str) and item.strip():
+            files.append(item.strip())
+        elif isinstance(item, dict) and isinstance(item.get("filename") or item.get("path"), str):
+            files.append((item.get("filename") or item.get("path")).strip())
+    return {
+        "repository": snapshot.get("repository"),
+        "number": snapshot.get("number"),
+        "title": pr.get("title") or snapshot.get("title") or "",
+        "state": pr.get("state") or snapshot.get("state"),
+        "head_sha": snapshot.get("sampled_head_sha") or ((pr.get("head") or {}).get("sha")),
+        "files": files or None,
+        "linked_issue": snapshot.get("linked_issue"),
+        "collection_complete": snapshot.get("collection_complete"),
+        "errors": snapshot.get("errors"),
+        "merged": pr.get("merged"),
+    }
+
+
 def detect(payload):
-    if isinstance(payload, list):
+    if is_batch_wrapper(payload):
+        snapshots = payload.get("snapshots") or []
+        if not snapshots or any(not isinstance(item, dict) for item in snapshots):
+            raise DetectorError("Batch JSON has no usable snapshots[] to classify")
+        rows = [_row_from_snapshot(item) for item in snapshots]
+    elif is_collector_snapshot(payload):
+        rows = [_row_from_snapshot(payload)]
+    elif isinstance(payload, list):
         rows = payload
     elif isinstance(payload, dict) and isinstance(payload.get("pull_requests"), list):
         rows = payload["pull_requests"]

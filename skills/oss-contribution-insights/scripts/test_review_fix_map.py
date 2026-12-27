@@ -145,6 +145,63 @@ class ReviewFixMapTests(unittest.TestCase):
             with contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(fixmap.main([str(path)]), 2)
 
+    def test_snapshot_threads_become_findings_and_fail_closed_without_proof(self):
+        snapshot = {
+            "schema_version": 1,
+            "sampled_head_sha": HEAD,
+            "pr": {"head": {"sha": HEAD}},
+            "sections": {"review_threads": [{
+                "id": "THREAD1", "isResolved": False, "path": "src/app.py", "line": 42,
+                "comments": [{"body": "please add a test"}],
+            }]},
+            "review_threads": [{
+                "id": "THREAD1", "isResolved": False, "path": "src/app.py", "line": 42,
+                "comments": [{"body": "please add a test"}],
+            }],
+        }
+        report = fixmap.map_findings(snapshot)
+        self.assertEqual(report["findings"][0]["finding_id"], "THREAD1")
+        self.assertEqual(report["findings"][0]["target_file"], "src/app.py")
+        self.assertTrue(report["fail_closed"])
+        self.assertEqual(report["findings"][0]["owner"], "author")
+
+    def test_multi_snapshot_batch_fails_closed(self):
+        with self.assertRaisesRegex(fixmap.MapError, "snapshots"):
+            fixmap.map_findings({"schema_version": 1, "mode": "serial", "jobs": [{}, {}],
+                                 "snapshots": [{}, {}]})
+
+    def test_missing_review_collection_fails_closed(self):
+        snapshot = {
+            "schema_version": 1,
+            "sampled_head_sha": HEAD,
+            "collection_complete": False,
+            "errors": {"review_threads": "GraphQL unavailable", "review_comments": "blocked"},
+            "pr": {"head": {"sha": HEAD}},
+            "sections": {},
+        }
+        with self.assertRaisesRegex(fixmap.MapError, "incomplete"):
+            fixmap.map_findings(snapshot)
+
+    def test_thread_mapping_survives_a_review_comment_collection_error(self):
+        snapshot = {
+            "schema_version": 1,
+            "sampled_head_sha": HEAD,
+            "collection_complete": False,
+            "errors": {"review_comments": "blocked"},
+            "pr": {"head": {"sha": HEAD}},
+            "sections": {"review_threads": [{
+                "id": "THREAD1", "isResolved": False, "path": "src/app.py", "line": 42,
+                "comments": [{"body": "please add a test"}],
+            }]},
+            "review_threads": [{
+                "id": "THREAD1", "isResolved": False, "path": "src/app.py", "line": 42,
+                "comments": [{"body": "please add a test"}],
+            }],
+        }
+        report = fixmap.map_findings(snapshot)
+        self.assertEqual(report["findings"][0]["finding_id"], "THREAD1")
+        self.assertTrue(report["fail_closed"])
+
 
 if __name__ == "__main__":
     unittest.main()

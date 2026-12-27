@@ -38,15 +38,36 @@ Keep the change small. Match the title and description style of recently merged 
 
 These helpers need Python 3.10 or later and an authenticated `gh` CLI (`gh auth status`). The easiest way is to ask Claude to run them, because it knows where the plugin installed the scripts. To run them yourself, clone this repository and run `cd skills/oss-contribution-insights` first, so the `scripts/` paths below work.
 
+The 2027 release-candidate helpers form one loop. Published npm remains `0.1.10`; these source helpers are not a version bump.
+
+1. **Triage.** `open_pr_triage.py` sorts open PRs and now records `state`, `base_sha`, and best-effort files or linked issues so later helpers can read the same rows.
+2. **Inbox.** `pr_inbox.py` turns that triage JSON into one next-owner view.
+3. **Collect.** `collect_pr_evidence.py` saves one snapshot, including paginated GraphQL review threads. `collect_pr_batch.py` wraps several snapshots.
+4. **Cache tests.** `verification_cache.py` reuses immutable test evidence only for the same head, base and environment.
+5. **Readiness.** `merge_readiness.py` can reach `ready` on a collector snapshot because review threads are present. Benign skipped checks stay non-blocking unless you `--require` them.
+6. **CI timing.** `ci_bottleneck.py` measures queue wait versus execution on the current head.
+7. **Review map.** `review_fix_map.py` maps findings, or unresolved threads from a snapshot, to proof.
+8. **Duplicates.** `duplicate_pr_detector.py` is advisory only.
+9. **Handoff.** `batch_handoff.py` checks one owner per repository.
+10. **Credits.** `contribution_report.py` deduplicates stable IDs and separates default-branch landings.
+
 ```bash
-python3 scripts/open_pr_triage.py --author YOUR_LOGIN
+python3 scripts/open_pr_triage.py --author YOUR_LOGIN --output ~/pr-notes/triage.json
+python3 scripts/pr_inbox.py --from-triage ~/pr-notes/triage.json
+python3 scripts/collect_pr_evidence.py OWNER/REPO NUMBER --output ~/pr-notes/REPO-NUMBER.json
+python3 scripts/collect_pr_batch.py OWNER/REPO NUMBER HEAD_SHA --output ~/pr-notes/batch.json
+python3 scripts/verification_cache.py lookup --cache-dir ~/pr-notes/cache --head HEAD_SHA --base BASE_SHA --env ENV_FINGERPRINT
+python3 scripts/merge_readiness.py ~/pr-notes/REPO-NUMBER.json --require unit
+python3 scripts/ci_bottleneck.py ~/pr-notes/REPO-NUMBER.json
+python3 scripts/review_fix_map.py ~/pr-notes/REPO-NUMBER.json
+python3 scripts/duplicate_pr_detector.py ~/pr-notes/triage.json
+python3 scripts/batch_handoff.py ~/pr-notes/triage.json --agent-id YOUR_AGENT
+python3 scripts/contribution_report.py ~/pr-notes/contributions.json
 ```
 
 Act on the groups at the top: conflicts and unanswered change requests need you. "Approved" and "Waiting for a first review" need a maintainer, so leave those alone. A blank or scanner-only check list is not a green CI result. A `[noise]` tag means the PR already has repeated merges from `main` or comments nobody has answered, so don't add another.
 
-For one inbox view of the same PRs, save the triage JSON and run `python3 scripts/pr_inbox.py --from-triage ~/pr-notes/triage.json`. Unknown or incomplete rows are not ready.
-
-When review comments arrive, map each finding with `python3 scripts/review_fix_map.py ~/pr-notes/findings.json`. Keep approval, merge and maintainer-gated reruns with the maintainer. A possible duplicate suggestion from `duplicate_pr_detector.py` is advisory only; do not close a PR that is waiting on review with green CI.
+Unknown or incomplete inbox rows are not ready. Keep approval, merge and maintainer-gated reruns with the maintainer. A possible duplicate suggestion is advisory only; do not close a PR that is waiting on review with green CI. A one-snapshot batch file can feed readiness or CI timing; a multi-snapshot batch fails closed until you extract one snapshot. `assets/example-ledger.json` is valid for `ledger.py` and exits 2 in `contribution_report.py` because coverage is undeclared. Use `assets/example-contributions.json` for a complete synthetic report.
 
 To look closer at one PR before you post on it, save a snapshot and check it for noise. The collector won't overwrite a file, so use a new file name each time:
 

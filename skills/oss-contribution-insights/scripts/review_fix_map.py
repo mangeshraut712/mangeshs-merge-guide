@@ -7,6 +7,8 @@ import re
 import sys
 from pathlib import Path
 
+from helper_io import is_batch_wrapper, is_collector_snapshot, unwrap_snapshot
+
 SHA = re.compile(r"[0-9a-fA-F]{40,64}")
 AUTHOR_ACTIONS = {
     "code_fix", "fix", "test", "regression_test", "push", "reply",
@@ -138,11 +140,63 @@ def map_finding(finding):
     }
 
 
+def findings_from_snapshot(snapshot):
+    snapshot = unwrap_snapshot(snapshot, MapError)
+    errors = snapshot.get("errors") or {}
+    sections = snapshot.get("sections") or {}
+    threads = snapshot.get("review_threads")
+    if threads is None:
+        threads = sections.get("review_threads")
+    if threads is None:
+        if "review_threads" in errors or "review_comments" in errors or "review_comments" not in sections:
+            raise MapError("Snapshot review evidence is incomplete")
+    elif "review_threads" in errors or "review_thread_comments" in errors:
+        raise MapError("Snapshot review evidence is incomplete")
+    if isinstance(threads, dict):
+        threads = threads.get("nodes") or threads.get("threads") or []
+    findings = []
+    if isinstance(threads, list):
+        for index, thread in enumerate(threads, start=1):
+            if not isinstance(thread, dict) or thread.get("isResolved") is True:
+                continue
+            path = thread.get("path")
+            line = thread.get("line")
+            comments = thread.get("comments") if isinstance(thread.get("comments"), list) else []
+            first = comments[0] if comments and isinstance(comments[0], dict) else {}
+            findings.append({
+                "finding_id": thread.get("id") or f"thread-{index}",
+                "target_file": path,
+                "target_line": line if isinstance(line, int) and not isinstance(line, bool) else None,
+                "action": "address_review",
+                "body": first.get("body"),
+            })
+        return findings
+    comments = (snapshot.get("sections") or {}).get("review_comments") or []
+    if isinstance(comments, list):
+        for index, comment in enumerate(comments, start=1):
+            if not isinstance(comment, dict):
+                continue
+            findings.append({
+                "finding_id": f"comment-{comment.get('id') or index}",
+                "target_file": comment.get("path"),
+                "target_line": comment.get("line") or comment.get("original_line"),
+                "action": "address_review",
+                "body": comment.get("body"),
+            })
+    return findings
+
+
 def map_findings(payload):
-    if isinstance(payload, list):
+    if is_batch_wrapper(payload):
+        payload = unwrap_snapshot(payload, MapError)
+    if is_collector_snapshot(payload):
+        findings = findings_from_snapshot(payload)
+    elif isinstance(payload, list):
         findings = payload
     elif isinstance(payload, dict) and isinstance(payload.get("findings"), list):
         findings = payload["findings"]
+    elif isinstance(payload, dict) and isinstance(payload.get("pull_requests"), list):
+        raise MapError("Triage rows are not review findings; collect a snapshot or supply a findings list")
     else:
         raise MapError("Expected a findings list or an object with a findings list")
     rows = [map_finding(item) for item in findings]

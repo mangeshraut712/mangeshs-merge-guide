@@ -20,10 +20,12 @@ query($q: String!, $after: String) {
     pageInfo { hasNextPage endCursor }
     nodes {
       ... on PullRequest {
-        url number title isDraft createdAt updatedAt baseRefName headRefOid isCrossRepository
+        url number title isDraft createdAt updatedAt state baseRefName baseRefOid headRefOid isCrossRepository
         repository { nameWithOwner isArchived }
         author { login }
         reviewDecision mergeable mergeStateStatus
+        files(first: 50) { pageInfo { hasNextPage } nodes { path } }
+        closingIssuesReferences(first: 10) { nodes { number } }
         reviewThreads(first: 50) { pageInfo { hasNextPage } nodes { isResolved isOutdated } }
         latestOpinionatedReviews(first: 50) { nodes { state submittedAt author { login __typename } } }
         commits(last: 1) { nodes { commit { committedDate statusCheckRollup { state
@@ -101,6 +103,9 @@ def fetch_open_prs(author, include_own, owner=None):
     seen_cursors = set()
     seen_prs = set()
     expected = None
+    drifted = False
+    reported_counts = []
+    fetch_open_prs.last_meta = {"search_count_drift": False, "reported_counts": [], "collected": 0}
     while True:
         variables = {"q": query}
         if after:
@@ -110,8 +115,10 @@ def fetch_open_prs(author, include_own, owner=None):
         if type(total) is not int or total < 0:
             raise TriageError("GitHub search returned no valid PR count. Retry triage.")
         if expected is not None and total != expected:
-            raise TriageError("GitHub search count changed during pagination. Retry triage.")
+            # Live search indexes can shift while paging, especially with --include-own.
+            drifted = True
         expected = total
+        reported_counts.append(total)
         for pr in page["nodes"]:
             if not pr or not pr.get("number"):
                 continue
@@ -121,13 +128,21 @@ def fetch_open_prs(author, include_own, owner=None):
             seen_prs.add(key)
             nodes.append(pr)
         if not page["pageInfo"]["hasNextPage"]:
-            if len(nodes) != total:
+            if not drifted and len(nodes) != total:
                 raise TriageError(f"GitHub search returned {len(nodes)} of {total} PRs. Retry or narrow with --owner.")
+            fetch_open_prs.last_meta = {
+                "search_count_drift": drifted,
+                "reported_counts": reported_counts,
+                "collected": len(nodes),
+            }
             return nodes
         after = page["pageInfo"].get("endCursor")
         if not after or after in seen_cursors:
             raise TriageError("GitHub search returned a missing or repeated cursor. Retry triage.")
         seen_cursors.add(after)
+
+
+fetch_open_prs.last_meta = {"search_count_drift": False, "reported_counts": [], "collected": 0}
 
 
 def _time(value):
@@ -187,11 +202,19 @@ def normalize(n):
     base = n.get("baseRefName") or "main"
     merges = sum(is_base_merge({"commit": {"message": c["commit"].get("messageHeadline", "")}}, base)
                  for c in (n.get("recent") or {}).get("nodes") or [] if c.get("commit"))
+    files_conn = n.get("files") if isinstance(n.get("files"), dict) else {}
+    files = [item.get("path") for item in files_conn.get("nodes") or []
+             if isinstance(item, dict) and isinstance(item.get("path"), str) and item.get("path").strip()]
+    issue_nodes = ((n.get("closingIssuesReferences") or {}).get("nodes") or [])
+    linked_issues = [item.get("number") for item in issue_nodes
+                     if isinstance(item, dict) and isinstance(item.get("number"), int) and not isinstance(item.get("number"), bool)]
+    state = str(n.get("state") or "OPEN").strip().lower() or "open"
     return {
         "repository": n["repository"]["nameWithOwner"],
         "number": n["number"],
         "title": n.get("title", ""),
         "url": n.get("url", ""),
+        "state": state,
         "draft": bool(n.get("isDraft")),
         "review_decision": decision,
         "mergeable": n.get("mergeable"),
@@ -200,6 +223,11 @@ def normalize(n):
         "outdated_open_threads": sum(t["isOutdated"] for t in unresolved) if threads else None,
         "threads_partial": threads.get("pageInfo", {}).get("hasNextPage", False),
         "head_sha": n.get("headRefOid"),
+        "base_sha": n.get("baseRefOid"),
+        "files": files or None,
+        "files_partial": bool((files_conn.get("pageInfo") or {}).get("hasNextPage")),
+        "linked_issue": linked_issues[0] if linked_issues else None,
+        "linked_issues": linked_issues or None,
         "cross_repository": bool(n.get("isCrossRepository")),
         "has_check_contexts": bool(contexts),
         "checks_state": (rollup or {}).get("state"),
@@ -373,17 +401,29 @@ def build_report(nodes, now, stale_days):
                 and verdict["bucket"] in {"awaiting_review", "approved", "awaiting_rereview"}):
             verdict["bucket"] = "inspect_gates"
         rows.append({"repository": pr["repository"], "number": pr["number"], "title": pr["title"], "url": pr["url"],
+                     "state": pr.get("state") or "open",
                      "updated_at": pr["updated_at"].isoformat() if pr["updated_at"] else None,
-                     "head_sha": pr["head_sha"], "hosted_ci": ci, **verdict,
+                     "head_sha": pr["head_sha"], "base_sha": pr.get("base_sha"),
+                     "current_base_sha": pr.get("base_sha"),
+                     "files": pr.get("files"), "linked_issue": pr.get("linked_issue"),
+                     "linked_issues": pr.get("linked_issues"),
+                     "hosted_ci": ci, **verdict,
                      "merge_state": pr["merge_state"], "open_threads": pr["open_threads"],
                      "outdated_open_threads": pr["outdated_open_threads"],
                      "threads_partial": pr["threads_partial"]})
     counts = {key: sum(r["bucket"] == key for r in rows) for key in BUCKETS}
-    return {"schema_version": 1, "generated_at": now, "stale_days": stale_days, "counts": counts, "pull_requests": rows}
+    meta = getattr(fetch_open_prs, "last_meta", {}) or {}
+    report = {"schema_version": 1, "generated_at": now, "stale_days": stale_days, "counts": counts, "pull_requests": rows}
+    if meta.get("search_count_drift"):
+        report["search_count_drift"] = True
+        report["reported_search_counts"] = list(meta.get("reported_counts") or [])
+    return report
 
 
 def render(report):
     lines = [f"Open pull requests: {len(report['pull_requests'])} (stale = no update in {report['stale_days']}+ days)"]
+    if report.get("search_count_drift"):
+        lines.append("Search count changed during pagination; treat this inventory as possibly incomplete.")
     for key, label in BUCKETS.items():
         rows = [r for r in report["pull_requests"] if r["bucket"] == key]
         if not rows:

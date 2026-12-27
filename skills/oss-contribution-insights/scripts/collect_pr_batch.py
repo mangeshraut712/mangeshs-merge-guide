@@ -78,6 +78,21 @@ def gate_fingerprint(snapshot):
                 review.get("commit_id") or "",
                 review.get("submitted_at") or "",
             ))
+    threads = []
+    raw_threads = snapshot.get("review_threads")
+    if raw_threads is None:
+        raw_threads = sections.get("review_threads")
+    if isinstance(raw_threads, dict):
+        raw_threads = raw_threads.get("nodes") or raw_threads.get("threads") or []
+    for thread in raw_threads or []:
+        if isinstance(thread, dict):
+            threads.append((
+                thread.get("id") or "",
+                thread.get("isResolved"),
+                thread.get("isOutdated"),
+                thread.get("path") or "",
+                thread.get("line") or 0,
+            ))
     payload = {
         "repository": snapshot.get("repository"),
         "number": snapshot.get("number"),
@@ -89,6 +104,7 @@ def gate_fingerprint(snapshot):
         "mergeable_state": (snapshot.get("pr") or {}).get("mergeable_state"),
         "check_runs": sorted(checks),
         "reviews": sorted(reviews),
+        "review_threads": sorted(threads),
         "workflow_conclusions": sorted(
             (run.get("id") or 0, run.get("conclusion") or "", run.get("head_sha") or "")
             for run in sections.get("workflow_runs") or [] if isinstance(run, dict)

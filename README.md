@@ -193,7 +193,7 @@ python3 skills/oss-contribution-insights/scripts/contribution_report.py /path/to
 python3 -m unittest discover -s skills/oss-contribution-insights/scripts -p 'test_*.py' -v
 ```
 
-The collector performs GET requests only. It records partial failures and head changes; it does not fetch repository policy, diffs or logs, verify tests, or publish anything. Offline tests use mocked responses; a green test suite is not proof of live GitHub access. The source helpers above include the 2027 release-candidate set; the published npm package remains `0.1.10` until an owner-approved version promotion. See the [release candidate verification matrix](docs/rc-verification-matrix.md).
+The collector performs GET and GraphQL read requests only. It records partial failures, head changes and paginated review threads; it does not fetch repository policy, diffs or logs, verify tests, or publish anything. Offline tests use mocked responses; a green test suite is not proof of live GitHub access. The source helpers above include the 2027 release-candidate set; the published npm package remains `0.1.10` until an owner-approved version promotion. See the [release candidate verification matrix](docs/rc-verification-matrix.md) and the [walkthrough helper loop](docs/walkthrough.md#5-check-your-open-prs-once-a-week).
 
 ## Privacy and scope
 

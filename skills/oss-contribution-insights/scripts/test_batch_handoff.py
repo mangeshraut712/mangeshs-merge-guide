@@ -122,6 +122,58 @@ class BatchHandoffTests(unittest.TestCase):
             with contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(handoff.main([str(path)]), 2)
 
+    def test_triage_rows_adapt_when_agent_id_and_base_sha_are_present(self):
+        report = handoff.evaluate({"pull_requests": [{
+            "repository": "owner/one", "number": 1, "head_sha": HEAD_A, "base_sha": BASE,
+            "current_base_sha": BASE, "state": "open", "bucket": "address_review",
+        }]}, agent_id="agent-a")
+        self.assertTrue(report["accepted"])
+        self.assertEqual(report["claims"][0]["agent_id"], "agent-a")
+
+    def test_owner_based_claim_list_is_not_rewritten_as_triage(self):
+        report = handoff.evaluate([{
+            "owner": "agent-a", "repository": "owner/one", "pr_number": 1,
+            "head_sha": HEAD_A, "base_sha": BASE,
+        }])
+        self.assertFalse(report["accepted"])
+        self.assertTrue(any(item.startswith("missing_current_base_sha") for item in report["blockers"]))
+
+    def test_bare_triage_row_list_adapts_with_agent_id(self):
+        report = handoff.evaluate([{
+            "repository": "owner/one", "number": 1, "head_sha": HEAD_A, "base_sha": BASE,
+            "current_base_sha": BASE, "state": "open", "bucket": "address_review",
+        }], agent_id="agent-a")
+        self.assertTrue(report["accepted"])
+        self.assertEqual(report["claims"][0]["agent_id"], "agent-a")
+
+    def test_collector_snapshot_uses_sampled_base_as_current_base(self):
+        report = handoff.evaluate({
+            "schema_version": 1,
+            "repository": "owner/one",
+            "number": 1,
+            "sampled_head_sha": HEAD_A,
+            "pr": {"head": {"sha": HEAD_A}, "base": {"sha": BASE}},
+            "sections": {},
+        }, agent_id="agent-a")
+        self.assertTrue(report["accepted"])
+        self.assertEqual(report["claims"][0]["current_base_sha"], BASE)
+
+    def test_bare_claim_with_current_base_keeps_forbidden_flags(self):
+        report = handoff.evaluate([{
+            "repository": "owner/one", "number": 1, "head_sha": HEAD_A, "base_sha": BASE,
+            "current_base_sha": BASE, "auto_publish": True, "action": "publish",
+        }], agent_id="agent-a")
+        self.assertFalse(report["accepted"])
+        self.assertTrue(any("forbidden_flag:auto_publish" in item or "forbidden_task:publish" in item
+                            for item in report["blockers"]))
+
+    def test_triage_rows_without_base_sha_fail_closed(self):
+        report = handoff.evaluate({"pull_requests": [{
+            "repository": "owner/one", "number": 1, "head_sha": HEAD_A, "state": "open",
+        }]}, agent_id="agent-a")
+        self.assertFalse(report["accepted"])
+        self.assertTrue(any(item.startswith("missing_base_sha") for item in report["blockers"]))
+
 
 if __name__ == "__main__":
     unittest.main()

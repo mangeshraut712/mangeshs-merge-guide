@@ -6,6 +6,7 @@ import os
 import sys
 from pathlib import Path
 
+from helper_io import is_batch_wrapper, is_collector_snapshot
 from ledger import LedgerError, validate
 
 DEFAULT_BRANCHES = {"main", "master"}
@@ -53,26 +54,88 @@ def _stable_id(row):
     return f"{kind}:{identity}"
 
 
+def _lifecycle_state(row):
+    return (
+        row.get("state")
+        or row.get("github_lifecycle")
+        or row.get("disposition")
+        or row.get("lifecycle")
+    )
+
+
 def _from_ledger(data):
     validate(data)
     contributions = []
     for row in data["records"]:
+        lifecycle = row.get("github_lifecycle")
         contributions.append({
             "kind": "pr",
             "id": row["pull_request_node_id"],
             "repository": row.get("repository"),
             "number": row.get("number"),
-            "state": row.get("github_lifecycle"),
+            "state": lifecycle,
+            "disposition": row.get("disposition"),
+            "github_lifecycle": lifecycle,
             "landed_branch": row.get("landed_branch") or row.get("base_ref"),
             "default_branch": row.get("default_branch"),
-            "merged": row.get("github_lifecycle") == "github_merged",
+            "merged": lifecycle == "github_merged" or row.get("disposition") == "github_merged",
         })
     metadata = dict(data.get("metadata") or {})
     metadata.setdefault("source", "ledger")
     return {"metadata": metadata, "contributions": contributions}
 
 
+def _from_snapshot(snapshot):
+    pr = snapshot.get("pr") if isinstance(snapshot.get("pr"), dict) else {}
+    identity = (
+        pr.get("node_id")
+        or snapshot.get("pull_request_node_id")
+        or f"{snapshot.get('repository')}#{snapshot.get('number')}"
+    )
+    state = pr.get("state") or snapshot.get("state")
+    merged = pr.get("merged") is True or str(state or "").lower() == "merged"
+    base = ((pr.get("base") or {}).get("ref")) or snapshot.get("base")
+    return {
+        "kind": "pr",
+        "id": identity,
+        "repository": snapshot.get("repository"),
+        "number": snapshot.get("number"),
+        "state": "github_merged" if merged else state,
+        "merged": merged,
+        "landed_branch": base if merged else None,
+        "base_ref": base,
+    }
+
+
+def _from_triage_row(row):
+    identity = row.get("pull_request_node_id") or f"{row.get('repository')}#{row.get('number')}"
+    state = row.get("state") or "open"
+    return {
+        "kind": "pr",
+        "id": identity,
+        "repository": row.get("repository"),
+        "number": row.get("number"),
+        "state": state,
+        "merged": str(state).lower() in {"merged", "github_merged"},
+        "landed_branch": row.get("landed_branch") or row.get("base"),
+        "base_ref": row.get("base"),
+    }
+
+
 def _normalize_payload(payload):
+    if is_batch_wrapper(payload):
+        snapshots = payload.get("snapshots") or []
+        if not snapshots or any(not isinstance(item, dict) for item in snapshots):
+            raise ReportError("Batch JSON has no usable snapshots[] to report")
+        return {
+            "metadata": {"source": "collect_pr_batch", "coverage": "partial", "complete": False},
+            "contributions": [_from_snapshot(item) for item in snapshots],
+        }
+    if is_collector_snapshot(payload):
+        return {
+            "metadata": {"source": "collect_pr_evidence", "coverage": "partial", "complete": False},
+            "contributions": [_from_snapshot(payload)],
+        }
     if isinstance(payload, dict) and isinstance(payload.get("records"), list) and isinstance(payload.get("metadata"), dict):
         try:
             return _from_ledger(payload)
@@ -80,9 +143,17 @@ def _normalize_payload(payload):
             raise ReportError(str(exc)) from exc
     if isinstance(payload, dict) and isinstance(payload.get("contributions"), list):
         return payload
+    if isinstance(payload, dict) and isinstance(payload.get("pull_requests"), list):
+        rows = payload["pull_requests"]
+        if any(not isinstance(row, dict) for row in rows):
+            raise ReportError("Each triage row must be an object")
+        metadata = {"source": "open_pr_triage", "coverage": "partial", "complete": False}
+        if payload.get("search_count_drift"):
+            metadata["incomplete"] = True
+        return {"metadata": metadata, "contributions": [_from_triage_row(row) for row in rows]}
     if isinstance(payload, list):
         return {"metadata": {}, "contributions": payload}
-    raise ReportError("Expected a contribution list, a contributions object, or a ledger")
+    raise ReportError("Expected a contribution list, a contributions object, a ledger, a snapshot, or triage rows")
 
 
 def _landed_on_default(row):
@@ -145,6 +216,9 @@ def report(payload):
     for identity, row in unique.items():
         kind = identity.split(":", 1)[0]
         landed, land_limit = (False, None)
+        if not row.get("state"):
+            row = dict(row)
+            row["state"] = _lifecycle_state(row)
         if kind in {"pr", "commit"}:
             landed, land_limit = _landed_on_default(row)
             if land_limit:

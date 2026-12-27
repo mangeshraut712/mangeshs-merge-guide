@@ -319,7 +319,6 @@ class CollectionTests(unittest.TestCase):
         repeated = node(repository={"nameWithOwner": "Owner/Repo"})
         cases = [
             ([first, self.page([repeated], False, None, 2)], "duplicate"),
-            ([first, self.page([node(number=8)], False, None, 3)], "changed"),
             ([self.page([node()], False, None, 2)], "1 of 2"),
             ([self.page([], False, None, None)], "valid PR count"),
         ]
@@ -334,6 +333,36 @@ class CollectionTests(unittest.TestCase):
                 self.assertEqual(code, 1)
                 self.assertIn(message, stderr.getvalue())
                 self.assertFalse(output.exists())
+
+    def test_search_count_drift_does_not_abort_pagination(self):
+        pages = [
+            self.page([node(number=1)], True, "c1", 2)["data"]["search"],
+            self.page([node(number=2)], False, None, 3)["data"]["search"],
+        ]
+        with patch.object(triage, "graphql", side_effect=pages):
+            nodes = triage.fetch_open_prs("me", include_own=True)
+        self.assertEqual([n["number"] for n in nodes], [1, 2])
+        self.assertTrue(triage.fetch_open_prs.last_meta["search_count_drift"])
+
+    def test_triage_rows_include_state_base_and_optional_links(self):
+        report = triage.build_report([node(
+            state="OPEN",
+            baseRefOid="b" * 40,
+            headRefOid="a" * 40,
+            files={"nodes": [{"path": "src/app.py"}], "pageInfo": {"hasNextPage": False}},
+            closingIssuesReferences={"nodes": [{"number": 44}]},
+        )], NOW, 30)
+        row = report["pull_requests"][0]
+        self.assertEqual(row["state"], "open")
+        self.assertEqual(row["base_sha"], "b" * 40)
+        self.assertEqual(row["files"], ["src/app.py"])
+        self.assertEqual(row["linked_issue"], 44)
+        self.assertEqual(row["current_base_sha"], "b" * 40)
+
+    def test_search_count_drift_is_visible_in_the_rendered_report(self):
+        report = triage.build_report([node()], NOW, 30)
+        report["search_count_drift"] = True
+        self.assertIn("possibly incomplete", triage.render(report))
 
     def test_empty_inventory_is_valid(self):
         page = self.page([], False, None, 0)["data"]["search"]

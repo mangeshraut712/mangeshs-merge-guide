@@ -15,6 +15,31 @@ class CollectionError(RuntimeError):
     pass
 
 
+THREAD_QUERY = """
+query($owner: String!, $name: String!, $number: Int!, $after: String) {
+  repository(owner: $owner, name: $name) {
+    pullRequest(number: $number) {
+      reviewThreads(first: 50, after: $after) {
+        pageInfo { hasNextPage endCursor }
+        nodes {
+          id
+          isResolved
+          isOutdated
+          path
+          line
+          originalLine
+          comments(first: 50) {
+            pageInfo { hasNextPage }
+            nodes { id body createdAt author { login } }
+          }
+        }
+      }
+    }
+  }
+}
+"""
+
+
 def api(endpoint, paginated=False):
     command = ["gh", "api", "--hostname", "github.com", "--method", "GET", endpoint]
     if paginated:
@@ -60,6 +85,88 @@ def pages(endpoint, key=None):
     return flattened
 
 
+def graphql(query, variables):
+    command = ["gh", "api", "graphql", "--hostname", "github.com", "-f", f"query={query}"]
+    for key, value in variables.items():
+        flag = "-F" if isinstance(value, int) and not isinstance(value, bool) else "-f"
+        command += [flag, f"{key}={value}"]
+    try:
+        result = subprocess.run(command, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
+    except FileNotFoundError as exc:
+        raise CollectionError("GitHub CLI (gh) is not installed or not on PATH. Install it from https://cli.github.com, then run `gh auth login`.") from exc
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise CollectionError(f"GitHub read failed: {type(exc).__name__}") from exc
+    if result.returncode:
+        raise CollectionError((result.stderr.strip() or "gh api graphql failed")[:600])
+    try:
+        body = json.loads(result.stdout)
+    except json.JSONDecodeError as exc:
+        raise CollectionError("gh returned invalid JSON") from exc
+    if body.get("errors"):
+        raise CollectionError("; ".join(str(e.get("message", e)) for e in body["errors"])[:600])
+    data = body.get("data")
+    if not isinstance(data, dict):
+        raise CollectionError("GraphQL response is missing data")
+    return data
+
+
+def _thread_comment(comment):
+    if not isinstance(comment, dict):
+        return None
+    return {
+        "id": comment.get("id"),
+        "body": comment.get("body"),
+        "created_at": comment.get("createdAt") or comment.get("created_at"),
+        "author": ((comment.get("author") or {}).get("login") if isinstance(comment.get("author"), dict) else comment.get("author")),
+    }
+
+
+def collect_review_threads(repo, number):
+    owner, name = repo.split("/", 1)
+    threads = []
+    after = None
+    seen = set()
+    comments_partial = False
+    while True:
+        variables = {"owner": owner, "name": name, "number": int(number)}
+        if after:
+            variables["after"] = after
+        data = graphql(THREAD_QUERY, variables)
+        pull = ((data.get("repository") or {}).get("pullRequest"))
+        if not isinstance(pull, dict):
+            raise CollectionError("GraphQL reviewThreads response is missing the pull request")
+        connection = pull.get("reviewThreads") or {}
+        nodes = connection.get("nodes")
+        if not isinstance(nodes, list):
+            raise CollectionError("GraphQL reviewThreads response is missing nodes")
+        for node in nodes:
+            if not isinstance(node, dict):
+                continue
+            comments_conn = node.get("comments") if isinstance(node.get("comments"), dict) else {}
+            if (comments_conn.get("pageInfo") or {}).get("hasNextPage"):
+                comments_partial = True
+            comments = [row for row in (_thread_comment(item) for item in comments_conn.get("nodes") or []) if row]
+            line = node.get("line")
+            if not isinstance(line, int) or isinstance(line, bool) or line < 1:
+                original = node.get("originalLine")
+                line = original if isinstance(original, int) and not isinstance(original, bool) and original >= 1 else None
+            threads.append({
+                "id": node.get("id"),
+                "isResolved": node.get("isResolved"),
+                "isOutdated": node.get("isOutdated"),
+                "path": node.get("path"),
+                "line": line,
+                "comments": comments,
+            })
+        page = connection.get("pageInfo") or {}
+        if not page.get("hasNextPage"):
+            return threads, comments_partial
+        after = page.get("endCursor")
+        if not after or after in seen:
+            raise CollectionError("GraphQL reviewThreads returned a missing or repeated cursor")
+        seen.add(after)
+
+
 def collect(repo, number):
     route = f"repos/{repo}/pulls/{number}"
     pr = api(route)
@@ -77,6 +184,7 @@ def collect(repo, number):
         "pr": pr,
         "sections": {},
         "errors": {},
+        "pagination": {},
     }
     endpoints = {
         "issue_comments": (f"repos/{repo}/issues/{number}/comments", None),
@@ -96,6 +204,20 @@ def collect(repo, number):
                 snapshot["sections"][section] = future.result()
             except CollectionError as exc:
                 snapshot["errors"][section] = str(exc)
+    try:
+        threads, comments_partial = collect_review_threads(repo, number)
+        snapshot["sections"]["review_threads"] = threads
+        snapshot["review_threads"] = threads
+        snapshot["pagination"]["review_threads"] = {
+            "has_next_page": False,
+            "comments_partial": comments_partial,
+        }
+        if comments_partial:
+            snapshot["errors"]["review_thread_comments"] = (
+                "One or more review threads have additional comments that were not collected."
+            )
+    except CollectionError as exc:
+        snapshot["errors"]["review_threads"] = str(exc)
     if "commits" in snapshot["sections"]:
         expected_commits = pr.get("commits")
         collected_commits = len(snapshot["sections"]["commits"])

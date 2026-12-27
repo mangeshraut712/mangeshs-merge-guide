@@ -221,6 +221,41 @@ class ReadinessTests(unittest.TestCase):
         conflict["pr"]["mergeable_state"] = "dirty"
         self.assertIn("merge_conflict", self.evaluate(conflict)["blockers"])
 
+    def test_benign_skipped_check_is_non_blocking_unless_required(self):
+        snap = snapshot()
+        snap["sections"]["check_runs"].append({
+            "id": 11, "name": "zizmor-scan", "status": "completed",
+            "conclusion": "skipped", "head_sha": HEAD,
+        })
+        self.assertTrue(self.evaluate(snap)["ready"])
+        blocked = self.evaluate(snap, required=("unit", "zizmor-scan"))
+        self.assertFalse(blocked["ready"])
+        self.assertIn("skipped_check:zizmor-scan", blocked["blockers"])
+
+    def test_failed_cancelled_and_pending_required_checks_still_block(self):
+        for conclusion, status, token in (
+            ("failure", "completed", "failing_check:unit"),
+            ("cancelled", "completed", "cancelled_check:unit"),
+            ("timed_out", "completed", "timed_out_check:unit"),
+            (None, "queued", "pending_check:unit"),
+        ):
+            snap = snapshot()
+            snap["sections"]["check_runs"][0]["conclusion"] = conclusion
+            snap["sections"]["check_runs"][0]["status"] = status
+            result = self.evaluate(snap)
+            self.assertFalse(result["ready"], conclusion)
+            self.assertIn(token, result["blockers"])
+
+    def test_single_snapshot_batch_wrapper_can_be_ready(self):
+        result = ready.evaluate({"schema_version": 1, "mode": "serial", "jobs": [{}], "snapshots": [snapshot()]},
+                                required_checks=["unit"])
+        self.assertTrue(result["ready"])
+
+    def test_multi_snapshot_batch_wrapper_fails_closed(self):
+        with self.assertRaisesRegex(ready.ReadinessError, "snapshots"):
+            ready.evaluate({"schema_version": 1, "mode": "parallel", "jobs": [{}, {}],
+                            "snapshots": [snapshot(), snapshot()]})
+
 
 if __name__ == "__main__":
     unittest.main()

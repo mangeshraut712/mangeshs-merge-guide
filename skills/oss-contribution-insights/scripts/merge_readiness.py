@@ -6,10 +6,12 @@ import re
 import sys
 from pathlib import Path
 
+from helper_io import unwrap_snapshot
+
 SHA = re.compile(r"[0-9a-fA-F]{40,64}")
 BLOCKING_CHECK = {
     "neutral", "pending", "queued", "in_progress", "action_required",
-    "skipped", "cancelled", "timed_out", "startup_failure", "stale",
+    "cancelled", "timed_out", "startup_failure", "stale",
 }
 PASSING_CHECK = {"success"}
 REQUIRED_SECTIONS = ("reviews", "check_runs", "commit_statuses", "review_comments", "commits")
@@ -181,6 +183,11 @@ def _check_blockers(snapshot, head, required_checks):
         if not conclusion:
             blockers.append(f"missing_check_conclusion:{name}")
             continue
+        if conclusion == "skipped":
+            # Path-filtered or otherwise skipped checks are non-blocking unless required.
+            if required_checks and name in required_checks:
+                blockers.append(f"skipped_check:{name}")
+            continue
         if conclusion in BLOCKING_CHECK:
             blockers.append(f"{conclusion}_check:{name}")
             continue
@@ -258,6 +265,7 @@ def _thread_blockers(snapshot):
 
 
 def evaluate(snapshot, required_checks=None):
+    snapshot = unwrap_snapshot(snapshot, ReadinessError)
     if not isinstance(snapshot, dict):
         raise ReadinessError("Snapshot must be an object")
     head = _head(snapshot)

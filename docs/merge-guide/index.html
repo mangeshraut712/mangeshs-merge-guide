@@ -59,8 +59,19 @@
  <a href="https://github.com/mangeshraut712/mangeshs-merge-guide/blob/main/skills/oss-contribution-insights/references/field-tested-decisions.md">See real review examples ↗</a></div>
  <dl><dt>Problem</dt><dd>The export drops dates on leap day.</dd><dt>Fix</dt><dd>Validate the date against its actual year.</dd><dt>Proof</dt><dd>Feb 29, 2024 now exports. The same date in 2023 still fails validation.</dd><dt>Limits</dt><dd>Only the CSV path was exercised.</dd><dt>Next owner</dt><dd>Reviewer to confirm the expected JSON behavior.</dd></dl>
 </section>
+<section class="pair" id="helpers">
+ <div><span class="kicker">03 / Helpers</span><h2>Ten release-candidate helpers</h2>
+ <p>The source skill ships ten optional 2027 helpers for the PR loop. Published npm stays <code>0.1.10</code>. A ready or complete helper result is not permission to merge.</p>
+ <a href="https://github.com/mangeshraut712/mangeshs-merge-guide/blob/main/docs/walkthrough.md">Walkthrough of the helper loop ↗</a> · <a href="https://github.com/mangeshraut712/mangeshs-merge-guide/blob/main/docs/rc-verification-matrix.md">Verification matrix ↗</a></div>
+ <div class="links">
+ <h3>1–5. Triage through readiness</h3>
+ <p><code>open_pr_triage.py</code> records state and base SHA. <code>pr_inbox.py</code> names the next owner. <code>collect_pr_evidence.py</code> and <code>collect_pr_batch.py</code> save snapshots, including review threads. <code>verification_cache.py</code> reuses immutable tests. <code>merge_readiness.py</code> fails closed on missing threads, stale approval and required check failures; benign skipped checks stay non-blocking unless required.</p>
+ <h3>6–10. CI, review, duplicates, handoff, credits</h3>
+ <p><code>ci_bottleneck.py</code> separates queue wait from execution on the current head. <code>review_fix_map.py</code> maps findings or snapshot threads to proof. <code>duplicate_pr_detector.py</code> is advisory only. <code>batch_handoff.py</code> keeps one owner per repository. <code>contribution_report.py</code> deduplicates stable IDs. The synthetic ledger is valid for <code>ledger.py</code> and exits 2 in the contribution report until coverage is declared.</p>
+ </div>
+</section>
 <section class="pair">
- <div><span class="kicker">03 / Evidence</span><h2>Two fixes that merged</h2>
+ <div><span class="kicker">04 / Evidence</span><h2>Two fixes that merged</h2>
  <p>These contributions by Mangesh Raut illustrate the checks the guide teaches. They don’t establish that the guide caused either merge or that these projects use it.</p>
  <a href="https://github.com/mangeshraut712/mangeshs-merge-guide/blob/main/docs/results.md">Release validation · 12 checks passed for v0.1.10 ↗</a></div>
  <div class="links"><h3><a href="https://github.com/awslabs/stickler/pull/553">AWS Labs · Stickler #553 ↗</a></h3>

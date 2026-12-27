@@ -113,7 +113,20 @@ def classify_rows(rows):
 def classify_report(report):
     if not isinstance(report, dict) or not isinstance(report.get("pull_requests"), list):
         raise InboxError("Expected an open_pr_triage report with a pull_requests list")
-    return classify_rows(report["pull_requests"])
+    classified = classify_rows(report["pull_requests"])
+    if report.get("search_count_drift"):
+        classified["search_count_drift"] = True
+        for row in classified["pull_requests"]:
+            if "search_count_drift" not in row["reasons"]:
+                row["reasons"] = list(row["reasons"]) + ["search_count_drift"]
+            row["inbox_bucket"] = "unknown"
+            row["ready"] = False
+            row["clean"] = False
+        classified["counts"] = {
+            key: sum(item["inbox_bucket"] == key for item in classified["pull_requests"])
+            for key in INBOX_BUCKETS
+        }
+    return classified
 
 
 def render(report):
@@ -129,6 +142,8 @@ def render(report):
             lines.append(f"  {row['repository']}#{row['number']} {title}{reasons}")
     if report["counts"]["unknown"]:
         lines += ["", "Unknown or incomplete rows are not ready and not clean. Refresh the missing evidence before acting."]
+    if report.get("search_count_drift"):
+        lines += ["", "Search count changed during triage pagination. This inbox is not a complete inventory."]
     return "\n".join(lines)
 
 

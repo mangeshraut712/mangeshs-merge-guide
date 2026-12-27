@@ -6,6 +6,8 @@ import json
 import sys
 from pathlib import Path
 
+from helper_io import unwrap_snapshot
+
 INFRA_CONCLUSIONS = {"startup_failure", "cancelled"}
 TEST_CONCLUSIONS = {"failure", "timed_out"}
 GATE_CONCLUSIONS = {"action_required"}
@@ -29,6 +31,18 @@ def _seconds(start, end):
         return None
     delta = (end - start).total_seconds()
     return delta if delta >= 0 else None
+
+
+def _completed_time(record):
+    completed = _time(record.get("completed_at"))
+    if completed is not None:
+        return completed
+    status = str(record.get("status") or "").strip().lower()
+    conclusion = record.get("conclusion")
+    finished = status == "completed" or (conclusion not in {None, ""} and status not in {"queued", "in_progress", "waiting", "pending", "requested"})
+    if finished:
+        return _time(record.get("updated_at"))
+    return None
 
 
 def _jobs(record):
@@ -114,7 +128,7 @@ def analyze_record(record):
         raise BottleneckError("Each run or job must be an object")
     created = _time(record.get("created_at"))
     started = _time(record.get("started_at") or record.get("run_started_at"))
-    completed = _time(record.get("completed_at"))
+    completed = _completed_time(record)
     queue_wait = _seconds(created, started)
     execution = _seconds(started, completed)
     failure_kind = classify_failure(record)
@@ -131,7 +145,7 @@ def analyze_record(record):
     for job in jobs:
         job_created = _time(job.get("created_at")) or created
         job_started = _time(job.get("started_at"))
-        job_completed = _time(job.get("completed_at"))
+        job_completed = _completed_time(job)
         job_rows.append({
             "name": job.get("name"),
             "queue_wait_seconds": _seconds(job_created, job_started),
@@ -149,17 +163,60 @@ def analyze_record(record):
     }
 
 
-def analyze(payload):
+RELEVANT_EVENTS = {"pull_request", "pull_request_target", "pull_request_review"}
+
+
+def _looks_like_run(record):
+    return isinstance(record, dict) and any(
+        key in record for key in ("conclusion", "status", "created_at", "started_at", "run_started_at", "workflow_id", "jobs")
+    )
+
+
+def filter_runs(records, head_sha=None, pr_number=None, snapshot_scope=False):
+    filtered = []
+    for record in records:
+        if not isinstance(record, dict):
+            raise BottleneckError("Each run or job must be an object")
+        if snapshot_scope:
+            run_head = record.get("head_sha")
+            if head_sha and isinstance(run_head, str) and run_head.lower() != head_sha.lower():
+                continue
+            event = str(record.get("event") or "").strip().lower()
+            if event and event not in RELEVANT_EVENTS and record.get("workflow_id") is not None:
+                continue
+            related = record.get("pull_requests") or []
+            if pr_number and related and not any(
+                isinstance(item, dict) and item.get("number") == pr_number for item in related
+            ):
+                continue
+        filtered.append(record)
+    return filtered
+
+
+def analyze(payload, head_sha=None, pr_number=None):
+    payload = unwrap_snapshot(payload, BottleneckError)
+    snapshot_scope = False
     if isinstance(payload, list):
         records = payload
+    elif isinstance(payload, dict) and isinstance(payload.get("sections"), dict):
+        runs = payload["sections"].get("workflow_runs")
+        if not isinstance(runs, list):
+            raise BottleneckError("Snapshot has no workflow_runs list")
+        records = runs
+        head_sha = head_sha or payload.get("sampled_head_sha")
+        pr_number = pr_number or payload.get("number")
+        snapshot_scope = True
     elif isinstance(payload, dict) and isinstance(payload.get("workflow_runs"), list):
         records = payload["workflow_runs"]
     elif isinstance(payload, dict) and isinstance(payload.get("runs"), list):
         records = payload["runs"]
-    elif isinstance(payload, dict):
+    elif isinstance(payload, dict) and _looks_like_run(payload):
         records = [payload]
+    elif isinstance(payload, dict):
+        raise BottleneckError("Expected a run object, a list of runs, workflow_runs, or a collector snapshot")
     else:
         raise BottleneckError("Expected a run object, a list of runs, or workflow_runs")
+    records = filter_runs(records, head_sha=head_sha, pr_number=pr_number, snapshot_scope=snapshot_scope)
     rows = [analyze_record(record) for record in records]
     counts = {
         "queue_bound": sum(row["bound"] == "queue_bound" for row in rows),
@@ -200,11 +257,6 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         payload = json.loads(args.path.read_text(encoding="utf-8"))
-        if isinstance(payload, dict) and isinstance(payload.get("sections"), dict):
-            runs = payload["sections"].get("workflow_runs")
-            if not isinstance(runs, list):
-                raise BottleneckError("Snapshot has no workflow_runs list")
-            payload = runs
         report = analyze(payload)
     except (OSError, UnicodeDecodeError, json.JSONDecodeError, BottleneckError) as exc:
         print(f"Bottleneck analysis failed: {exc}", file=sys.stderr)
