@@ -112,6 +112,9 @@ test('status compares numeric versions, reports unmanaged copies and never updat
   assert.equal((await status({dest:o.dest,version:'0.2.0'})).state,'newer-installed');
   const marker=path.join(o.dest,'.merge-guide-install.json');
   assert.equal(JSON.parse(await fs.readFile(marker)).version,'0.3.0');
+  await fs.writeFile(marker,'{"version":');
+  assert.equal((await read()).state,'unknown');
+  assert.equal(await fs.readFile(marker,'utf8'),'{"version":');
   await fs.unlink(marker);
   assert.equal((await read()).state,'unmanaged');
 }));

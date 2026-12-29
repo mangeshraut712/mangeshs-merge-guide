@@ -130,7 +130,14 @@ export async function status({dest,version}) {
   const file=path.join(dest,MARKER);
   const info=await exists(file);
   if(!info?.isFile() || info.isSymbolicLink()) return {...result,state:'unmanaged'};
-  const marker=JSON.parse(await fs.readFile(file,'utf8'));
+  const raw=await fs.readFile(file,'utf8');
+  let marker;
+  try {
+    marker=JSON.parse(raw);
+  } catch (error) {
+    if(error instanceof SyntaxError) return {...result,state:'unknown'};
+    throw error;
+  }
   const stable=/^(?:0|[1-9]\d{0,7})(?:\.(?:0|[1-9]\d{0,7})){2}$/;
   if(marker?.name!==NAME || marker.schema!==1 || typeof marker.version!=='string'
       || !stable.test(marker.version) || !stable.test(version)) return {...result,state:'unknown'};
