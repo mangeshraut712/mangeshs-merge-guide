@@ -101,3 +101,21 @@ test('automatic updates accept first reports and corrections but preserve confir
   assert.throws(() => checkUpdate(reported, [['2026-12-18', 12, 22, null]]))
   assert.throws(() => checkUpdate(reported, [['2026-12-16', 10, 20, 3]]))
 })
+
+test('benchmark table keeps startup inside the uncached total and separates triage', () => {
+  const guide = readFileSync(new URL('../docs/merge-guide/index.html', import.meta.url), 'utf8')
+  const section = guide.split('<section id="benchmark"')[1].split('</section>')[0]
+  const number = text => Number(text.replaceAll(',', ''))
+  const totals = [...section.matchAll(/<tr><th scope="row">.*?<\/th><td>(.*?)<\/td><td>(.*?)<\/td><td>(.*?)<\/td><td>(.*?)<\/td><\/tr>/g)]
+  assert.equal(totals.length, 14)
+  assert.equal(totals[0][1], 'Triage')
+  for (const [, , fresh, cached, total] of totals) {
+    assert.equal(number(fresh) + number(cached), number(total))
+  }
+  const breakdown = [...section.matchAll(/<dd>([\d,]+)<\/dd>/g)].map(m => number(m[1]))
+  assert.equal(breakdown.length, 3)
+  const measured = breakdown.reduce((sum, part) => sum + part, 0)
+  assert.equal(measured, number(totals[0][2]))
+  assert.equal(measured, number(section.match(/<strong>([\d,]+)<\/strong>/)[1]))
+  assert.equal(measured - 20000, number(section.match(/<span>([\d,]+) above/)[1]))
+})
