@@ -1,11 +1,14 @@
 # Helper catalog
 
-These optional Python 3.10+ scripts live in `scripts/` next to this skill. Sixteen runtime files ship with `v0.2.0`. Fifteen are commands. `helper_io.py` is a shared library and is not invoked directly.
+These optional Python 3.10+ scripts live in `scripts/` next to this skill. Version 0.3.0 ships nineteen runtime files. Eighteen are commands. `helper_io.py` is a shared library and is not invoked directly.
 
-Live GitHub helpers need an already authenticated `gh` CLI. Offline helpers read local JSON only. None of these scripts publish, merge, close pull requests or send messages. Keep real snapshots outside the skill folder.
+The public check summary sends public repository, branch and revision identifiers to api.github.com without credentials. Other live GitHub helpers need an already authenticated `gh` CLI. Evidence analyzers read local JSON. The validation wrapper executes the project commands you supply. Choose trusted checks and review their side effects first. Keep real snapshots outside the skill folder.
 
 | Script | Role | Network | Details |
 | --- | --- | --- | --- |
+| `focus.py` | Read selected definitions or run bounded validation. | Depends on your command | [Usage](runtime.md#selective-reading-and-validation) |
+| `pr_brief.py` | Read one GitHub PR, checks, rules and feedback IDs. | Yes, gh | [Usage](#one-pr) |
+| `public_checks.py` | Summarize public check runs and branch protection. A successful read never certifies readiness. | Yes, public REST GET | [Validation](validation.md#read-a-hosted-ci-receipt) |
 | `ledger.py` | Summarize, show or diff a local contribution ledger | No | [Evidence and ledger](evidence-and-ledger.md) |
 | `collect_pr_evidence.py` | Save one read-only PR snapshot, including review threads | Yes, `gh` GET/GraphQL | [Validation](validation.md) |
 | `issue_claims.py` | List assignees, linked PRs and offers to take an issue | Yes, `gh` GET | [Contributor playbook](contributor-playbook.md) |
@@ -33,3 +36,17 @@ python3 scripts/contribution_report.py assets/example-contributions.json
 `assets/example-ledger.json` is valid for `ledger.py`. `contribution_report.py` exits 2 on that file because coverage is undeclared. Use `assets/example-contributions.json` for a complete synthetic report.
 
 A green helper result is not live GitHub certification, merge permission or maintainer acceptance.
+
+## Lite workflow
+
+See [phase guidance](lite.md) and [runtime examples](runtime.md). Use `focus.py guide test` for a single section. Optional failure logs stay in an explicit private directory. Checkpoints store a source map only, keyed by task, head, base and environment. Refresh all live evidence before a decision.
+
+Run `pr_brief.py OWNER/REPO ISSUE --overlap TERM` before costly validation or publication. It reads all open PR pages via authenticated GitHub CLI and returns matching numbers. Exit 3 means inspect potential matches. Check linked and recently merged work separately. Stop on an incomplete read.
+
+## One PR
+
+Run `python3 scripts/pr_brief.py OWNER/REPO NUMBER` in the skill directory with gh authenticated to github.com. The helper reads GitHub without changing it. Each review lists its ID, state and whether its commit matches the head. Each unresolved thread includes its ID and outdated flag. Read new feedback by ID. Rule names require a separate rule detail lookup. A null classic protection result needs confirmation. Checks report the latest rollup, including external statuses. Check required providers and CI coverage separately.
+
+For example, if pytest passed but a thread is outdated and unresolved, inspect the discussion before merging. A successful command only confirms data retrieval. Over 100 checks, reviews, comments or threads, missing CI or a head mismatch require direct reads. Paginate all remaining results and recheck after a push.
+
+See [live reads](runtime.md#live-reads) for scope, bounded CI waits and post-merge verification.

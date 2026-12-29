@@ -49,3 +49,9 @@ For filename or path failures, inspect the producer's naming contract and actual
 If a full suite fails outside the changed behavior, reproduce the same failing cases on the untouched recorded base using the same environment and verify import/executable identity in both checkouts. Report base failures separately; do not quietly fix unrelated behavior or call the entire suite green because focused tests pass. For native/package changes, exercise the built artifact through its real consumer (load/link/runtime), not merely workflow syntax or package metadata.
 
 A failed hosted run with zero jobs or `startup_failure` does not establish a code regression. Inspect its available diagnostics and leave the cause unknown when no explanation is accessible. A successful CLA check and a failed CLA-named workflow can coexist: name the actual checks instead of flattening them into “CLA failed.” Team-only previews, workflow approval and legal acceptance need their respective owners. Verify an existing submission and any receipt separately before requesting duplicate paperwork; never publish private email or signed-document links.
+
+## Isolate a disputed test
+
+When a log and an assertion point to different tests, run each test separately in a fresh process. Identify which emitted the log and which failed. Correct any misleading claim within the authorized scope.
+
+For shared state, replay the reported order first. Then run A and B separately and compare A → B with B → A on base and head. Use a fresh process for each pair, sharing state within the pair. Check fixture cleanup before the next test reads the state.

@@ -43,4 +43,9 @@ body:
     id: version
     attributes:
       label: Skill version and client (optional)
-      description: Include only public version details.
+      description: Include the installed skill version, Lite or full references, installation method and client. Omit personal paths.
+  - type: input
+    id: efficiency
+    attributes:
+      label: Where could the guide save work? (optional)
+      description: Mention repeated reads, long test output or unnecessary checks. Distinguish file estimates from session counts. Leave out account usage and private logs.
