@@ -1,5 +1,11 @@
 # Validation results and limits
 
+## December 29, 2026 · [npm v0.4.0](https://www.npmjs.com/package/@mangeshraut712/merge-guide/v/0.4.0)
+
+[All 12 release jobs](https://github.com/mangeshraut712/mangeshs-merge-guide/actions/runs/52519025086) passed for [the release commit](https://github.com/mangeshraut712/mangeshs-merge-guide/commit/72a692071be4333a103502f7fbbc675af352b4b4). The [npm workflow](https://github.com/mangeshraut712/mangeshs-merge-guide/actions/runs/52519038396) published with provenance. The installer has three targets. ChatGPT dots and Grok instructions describe setup paths without end-to-end validation in those hosts.
+
+The [token comparison](https://mangeshraut712.github.io/mangeshs-merge-guide/merge-guide/#benchmark) separates discovery and review of an existing PR from earlier runs that included implementation. No full contribution benchmark or plan savings are claimed for v0.4.0.
+
 ## December 27, 2026 · [npm v0.2.0](https://www.npmjs.com/package/@mangeshraut712/merge-guide/v/0.2.0)
 
 [All 12 release checks](https://github.com/mangeshraut712/mangeshs-merge-guide/actions/runs/52072553792) passed on [b6130ff](https://github.com/mangeshraut712/mangeshs-merge-guide/commit/b6130ff8aadc2c75ed2f8ebf83c23565284ae960). The [publish run](https://github.com/mangeshraut712/mangeshs-merge-guide/actions/runs/52072582178) completed successfully, and the registry lists `0.2.0` as `latest`. `npm pack --dry-run` on that tagged source lists 50 files and no `test_*.py` entries. A later documentation update adds `references/helpers.md`, so a pack of that source lists 51 files. This checks delivery. Discovery and invocation depend on the agent and its configuration. Live GitHub helper runs and a fresh independent usability session were not part of this documentation update.
