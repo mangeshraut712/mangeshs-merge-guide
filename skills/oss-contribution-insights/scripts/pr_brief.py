@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
@@ -295,6 +296,40 @@ query($owner:String!, $repo:String!) {
 """
 
 
+VERSION = "0.3.1"
+
+
+def update_notice():
+    """Check one fixed public release, without sending any checkout details."""
+    if os.getenv("MERGE_GUIDE_NO_UPDATE_CHECK") == "1":
+        return None
+    try:
+        tag = subprocess.run(
+            [
+                "gh",
+                "api",
+                "--hostname",
+                "github.com",
+                "--cache",
+                "24h",
+                "repos/mangeshraut712/mangeshs-merge-guide/releases/latest",
+                "--jq",
+                ".tag_name",
+            ],
+            check=True,
+            capture_output=True,
+            text=True,
+            timeout=2,
+        ).stdout.strip()
+    except (OSError, subprocess.SubprocessError, UnicodeError):
+        return None
+    if not re.fullmatch(r"v[0-9]{1,8}\.[0-9]{1,8}\.[0-9]{1,8}", tag):
+        return None
+    if tuple(map(int, tag[1:].split("."))) <= tuple(map(int, VERSION.split("."))):
+        return None
+    return f"Merge Guide {tag} available (installed {VERSION}). See https://github.com/mangeshraut712/mangeshs-merge-guide/releases/tag/{tag} for upgrade steps."
+
+
 def scope(slug):
     owner, name = slug.split("/")
     data = gh(
@@ -449,6 +484,9 @@ def main():
             if args.wait or args.verify or args.settle or args.collect:
                 parser.error("Use a PR number for wait or verification")
             result = scope(slug)
+            notice = update_notice()
+            if notice:
+                result["update"] = notice
         elif args.verify:
             issue, branch, head = args.verify
             if (

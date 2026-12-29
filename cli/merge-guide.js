@@ -121,9 +121,32 @@ export async function install({dest,source=path.join(packageRoot,'skills',NAME),
   }
 }
 
+// Compare with the installer the user explicitly launched, without a network request.
+export async function status({dest,version}) {
+  dest=path.resolve(dest);
+  await rejectSymlinkAncestors(dest);
+  const result={destination:dest,installerVersion:version,installedVersion:null};
+  if(!(await exists(dest))) return {...result,state:'missing'};
+  const file=path.join(dest,MARKER);
+  const info=await exists(file);
+  if(!info?.isFile() || info.isSymbolicLink()) return {...result,state:'unmanaged'};
+  const marker=JSON.parse(await fs.readFile(file,'utf8'));
+  const stable=/^(?:0|[1-9]\d{0,7})(?:\.(?:0|[1-9]\d{0,7})){2}$/;
+  if(marker?.name!==NAME || marker.schema!==1 || typeof marker.version!=='string'
+      || !stable.test(marker.version) || !stable.test(version)) return {...result,state:'unknown'};
+  const current=marker.version.split('.').map(Number);
+  const differences=version.split('.').map((v,i)=> Number(v)-current[i]);
+  const diff=differences.find(x=>x!==0)??0;
+  const state=diff>0?'update-available':diff<0?'newer-installed':'current';
+  return {...result,installedVersion:marker.version,state};
+}
+
 const HELP=`Mangesh’s Merge Guide installer
 Usage: merge-guide install --target codex|claude|cursor [--scope user|project] [--dry-run] [--upgrade] [--full]
        merge-guide install --dest PATH [--dry-run] [--upgrade] [--full]
+       merge-guide status --target codex|claude|cursor [--scope user|project]
+       merge-guide status --dest PATH
+Use @latest for status to compare the installed version with the latest installer.
 Lite includes all runtime helpers and one short reference. --full adds the extended references. --dest is the exact skill folder.
 No credentials, telemetry, background jobs or automatic updates. Existing files are preserved.
 `;
@@ -134,7 +157,7 @@ export async function main(args=process.argv.slice(2)) {
     console.log(pkg.version);
     return;
   }
-  if(args[0]!=='install') throw new Error('Expected install; use --help.');
+  if(!['install','status'].includes(args[0])) throw new Error('Expected install or status. Use --help.');
   const options={};
   for(let i=1;i<args.length;i++) {
     const a=args[i];
@@ -152,6 +175,14 @@ export async function main(args=process.argv.slice(2)) {
     else throw new Error(`Unknown argument: ${a}`);
   }
   const pkg=JSON.parse(await fs.readFile(path.join(packageRoot,'package.json'),'utf8'));
+  if(args[0]==='status'){
+    if(options.dryRun || options.upgrade || options.full) throw new Error('Use install for --dry-run, --upgrade and --full.');
+    const result=await status({dest:destination(options),version:pkg.version});
+    console.log(JSON.stringify(result,null,2));
+    if(result.state==='update-available') console.log('Update available. Run install with the same destination options and --upgrade --dry-run. Keep --full for extended references.');
+    if(result.state==='unmanaged') console.log('Manual copy detected. Preserve local edits and compare against the latest release before replacing files.');
+    return;
+  }
   const result=await install({...options,dest:destination(options),version:pkg.version});
   console.log(JSON.stringify(result,null,2));
   if(!options.dryRun)console.log('Files installed. Verify discovery in your configured agent, then invoke oss-contribution-insights. Task execution and upstream acceptance are separate checks.');

@@ -1,5 +1,12 @@
 # Merge Guide releases
 
+## 0.3.1
+
+- Inspect Markdown headings by line number and request bounded, compact prose. Expand any omitted details needed for a decision.
+- Shorten startup instructions and document per-run CLI options for local work.
+- Run `npx @mangeshraut712/merge-guide@latest status --target codex` to compare a managed copy against the current installer.
+- Show a newer stable release during the online scope check. See [updates and opt-out](docs/installer.md#update-notices). Upgrades always require user action.
+
 ## 0.3.0
 
 - Lite is the default for single contributions. Invoke the skill explicitly. It keeps work in one conversation and loads short guidance by phase.

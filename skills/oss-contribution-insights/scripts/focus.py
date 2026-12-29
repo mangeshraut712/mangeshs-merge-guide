@@ -294,6 +294,64 @@ def cycle(term, parts, limit, *, show=False):
     return code or clipped, f"{branch}\n{preview}\n{report}"
 
 
+def compact_markdown(line):
+    """Keep link labels and local destinations. Only compact prose, never fenced blocks."""
+    if line.startswith(("    ", "\t")) or "`" in line:
+        return line
+
+    def image_text(match):
+        alt = re.search(r"""\balt=["']([^"']*)["']""", match[0], re.IGNORECASE)
+        return alt[1] if alt else "[image]"
+
+    line = re.sub(r"<img\b[^>]*>", image_text, line, flags=re.IGNORECASE)
+    line = re.sub(
+        r"</?(?:p|strong|b|h[1-6]|div|span)(?:\s+[^>]*)?>", "", line, flags=re.IGNORECASE
+    )
+    line = re.sub(r'<a\b[^>]*href="https?://[^"]+"[^>]*>([^<]+)</a>', r"\1", line)
+    line = re.sub(r"!?\[([^\]]+)\]\(https?://[^\s()]+\)", r"\1", line)
+    return line.strip()
+
+
+def document_lines(files, prose):
+    for path in files:
+        if not path.is_file():
+            raise ValueError(f"Expected a regular file: {path}")
+        yield str(path)
+        fence = None
+        found = False
+        with path.open(encoding="utf-8-sig") as stream:
+            for n, raw in enumerate(stream, 1):
+                line = raw.rstrip("\r\n")
+                match = re.match(r"^ {0,3}(`{3,}|~{3,})(.*)$", line)
+                if fence or match:
+                    if not fence:
+                        fence = match[1]
+                    elif match and match[1].startswith(fence) and not match[2].strip():
+                        fence = None
+                    if prose:
+                        yield line
+                elif prose:
+                    value = compact_markdown(line)
+                    if value:
+                        yield value
+                elif re.match(r"^ {0,3}#{1,6}\s+", line):
+                    found = True
+                    yield f"{n}:{line}"
+        if not prose and not found:
+            yield "no headings (use --text)"
+
+
+def documents(files, prose, limit):
+    output = []
+    size = 0
+    for line in document_lines(files, prose):
+        output.append(line[:limit])
+        size += len(line) + 1
+        if size > limit:
+            break
+    return "\n".join(output)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -303,6 +361,12 @@ def main(argv=None):
         help="Maximum report characters including newline",
     )
     modes = parser.add_subparsers(dest="mode", required=True)
+    docs = modes.add_parser(
+        "docs",
+        help="Markdown heading index or compact text with external links reduced to labels",
+    )
+    docs.add_argument("--text", action="store_true")
+    docs.add_argument("files", nargs="+", type=Path)
     combined = modes.add_parser(
         "cycle",
         help="Inspect Git and source, then run explicit reproduction or validation commands",
@@ -338,7 +402,9 @@ def main(argv=None):
     if args.limit < 100:
         parser.error("Minimum limit is 100")
     try:
-        if args.mode == "guide":
+        if args.mode == "docs":
+            code, text = 0, documents(args.files, args.text, args.limit)
+        elif args.mode == "guide":
             code, text = 0, guide(args.phase)
         elif args.mode == "checkpoint":
             code, text = checkpoint(args.task, args.base, args.environment, args.save)
@@ -359,7 +425,7 @@ def main(argv=None):
             text = text[:36] + mark + text[-(budget - 36 - len(mark)) :]
         else:
             text = text[: budget - len(mark)] + mark
-            if args.mode in {"read", "guide", "checkpoint"}:
+            if args.mode in {"read", "guide", "checkpoint", "docs"}:
                 code = 3
     print(text)
     return code

@@ -47,6 +47,18 @@ codex exec --no-read-memories --no-subagents --disable apps --disable plugins 'U
 
 Replace the placeholders. State the exact authorized outcome. Do not nest this command inside the fresh session. Startup precedes the skill read. Record first input and cached tokens separately. Include all uncached input and output through completion. Do not assume cache hits or translate token counts to subscription percentages.
 
+For a network-enabled local CLI session that does not need web search or a separate sleep tool, check `codex features list` and `codex exec --help`. When available, try the following additional per-run flags with the command above.
+
+```text
+--web-search disabled --disable incremental_tools --disable incremental_exec_tools --disable sleep_tool
+```
+
+These settings change tool delivery and can reduce startup on some CLI builds. Keep your usual settings if tools are needed or a flag is absent. Measure actual first input on the same model. Prompt previews can omit tool declarations. Never skip repository instructions or change approvals to cut costs.
+
+## Reading Markdown
+
+Use `python3 scripts/focus.py docs README.md` for a heading index with source line numbers. Use `read FILE START-END` on the relevant section. For a required document, `python3 scripts/focus.py --limit 12000 docs --text README.md` preserves prose and fenced examples while collapsing common display markup and external link destinations. Check for exit 3 and the truncation marker. Read all omitted guidance. Open the original for exact URLs, code or markup-sensitive details. This is a line-oriented preview. It cannot parse arbitrary nested Markdown or HTML. Use direct reads for project policy files when exact formatting or links matter.
+
 ## Live reads
 
 Run from the skill folder with Python 3.10+ and authenticated gh for github.com. All helper modes are read-only. Replace placeholders with verified identifiers.

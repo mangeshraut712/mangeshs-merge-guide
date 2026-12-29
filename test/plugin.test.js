@@ -35,3 +35,12 @@ test('docs name the package version that npm pack and the registry use', () => {
     for (const version of pins) assert.equal(version, pkg.version, `${file} names ${version}`);
   }
 });
+
+test('online release notice and packaged skill match the installer version', () => {
+  const version = JSON.parse(fs.readFileSync(new URL('../package.json',import.meta.url),'utf8')).version;
+  const skill = new URL('../skills/oss-contribution-insights/',import.meta.url);
+  const helper = fs.readFileSync(new URL('scripts/pr_brief.py',skill),'utf8');
+  const entry = fs.readFileSync(new URL('SKILL.md',skill),'utf8');
+  assert.equal(helper.match(/^VERSION = "([0-9.]+)"$/m)?.[1],version);
+  assert.ok(entry.includes('Merge Guide '+version));
+});

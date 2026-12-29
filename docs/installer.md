@@ -4,14 +4,14 @@ The installer copies the bundled skill to an explicit agent destination. It does
 
 ## Current availability
 
-Use the pinned npm commands to install `v0.3.0`. Use `npm view @mangeshraut712/merge-guide version` to see the current registry version. The installer’s `--version` reports its own version.
+Use the pinned npm commands to install `v0.3.1`. Use `npm view @mangeshraut712/merge-guide version` to see the current registry version. The installer’s `--version` reports its own version.
 
 ```sh
-npx @mangeshraut712/merge-guide@0.3.0 install --target codex --dry-run
-npx @mangeshraut712/merge-guide@0.3.0 install --target codex
+npx @mangeshraut712/merge-guide@0.3.1 install --target codex --dry-run
+npx @mangeshraut712/merge-guide@0.3.1 install --target codex
 ```
 
-Use `--target claude` or `--target cursor` for those tools. To pin the exact release, use `npx @mangeshraut712/merge-guide@0.3.0`. See [validation results](results.md) for the distinction between installer checks, runtime discovery, and native task execution.
+Use `--target claude` or `--target cursor` for those tools. To pin the exact release, use `npx @mangeshraut712/merge-guide@0.3.1`. See [validation results](results.md) for the distinction between installer checks, runtime discovery, and native task execution.
 
 After reviewing/downloading this repository, from its root:
 
@@ -24,8 +24,8 @@ To test the real npm packaging locally (no registry publication):
 
 ```sh
 npm pack
-npx --package ./mangeshraut712-merge-guide-0.3.0.tgz merge-guide install --target codex --dry-run
-npx --package ./mangeshraut712-merge-guide-0.3.0.tgz merge-guide install --target codex
+npx --package ./mangeshraut712-merge-guide-0.3.1.tgz merge-guide install --target codex --dry-run
+npx --package ./mangeshraut712-merge-guide-0.3.1.tgz merge-guide install --target codex
 ```
 
 These commands use Node/npm, not POSIX-specific copy syntax; npm may ask for execution consent. Node 20+ and npm are prerequisites. A package name alone is not ownership proof; verify the npm owner and linked source repository.
@@ -44,9 +44,17 @@ Official documentation: [Codex](https://learn.chatgpt.com/docs/build-skills), [C
 
 The suite includes Node tests, packed installer checks, Python helper tests and repository tests. CI runs these on native Linux, macOS and Windows with Node 22, 24 and 26. [View release checks](https://github.com/mangeshraut712/mangeshs-merge-guide/actions/workflows/ci.yml). Claude/Cursor discovery and native agent-task invocation remain **unverified**; installer success does not establish runtime execution or every filesystem/ACL configuration. This is not universal IDE support, cloud installation or synchronization. A working agent runtime remains required; the earlier Codex task invocation was host-blocked despite successful discovery.
 
+## Update notices
+
+Use `npx @mangeshraut712/merge-guide@latest status --target codex` to compare a managed installation to the latest installer. Use the same target and scope as the original install. The status command only reads the local marker. It does not install, upgrade, validate every file or send installation data. Fetching the installer through npx can contact npm. A pinned installer compares against its own version. An unknown or unmanaged result requires a manual comparison.
+
+Starting with 0.3.1, when you invoke `pr_brief.py OWNER/REPO start`, a successful scope lookup also checks the public Merge Guide release tag with GitHub CLI. That request is the same for every project and does not include the project name, local version, logs or usage data. It uses GitHub CLI authentication and its 24-hour cache. A two-second timeout, malformed tag or unavailable release suppresses the notice. Only newer stable versions generate an update field for the user. Do not include notices in PRs. Set `MERGE_GUIDE_NO_UPDATE_CHECK=1` to skip this extra request.
+
+No background jobs, automatic upgrades or direct messages are involved. Older versions cannot display the new notice until upgraded. For notifications from GitHub, use **Watch → Custom → Releases** on the [project page](https://github.com/mangeshraut712/mangeshs-merge-guide).
+
 ## Existing installations and upgrades
 
-To check an existing installation, run `npx @mangeshraut712/merge-guide@0.3.0 install --target codex --upgrade --dry-run`. Select the same target, scope or custom destination used originally. Check `previousVersion`, `version`, `edition` and destination. Remove `--dry-run` to apply the update. Restart your agent session. The invocation is unchanged.
+To check an existing installation, run `npx @mangeshraut712/merge-guide@0.3.1 install --target codex --upgrade --dry-run`. Select the same target, scope or custom destination used originally. Check `previousVersion`, `version`, `edition` and destination. Remove `--dry-run` to apply the update. Restart your agent session. The invocation is unchanged.
 
 Lite installs every runtime helper with one reference. Add `--full` to the same install or upgrade command for the complete reference library. Repeat the flag on future upgrades to retain it. Extended references remain in GitHub and the package. The default upgrade removes older managed reference files from the installation. Manual GitHub copies and plugin installs retain the full library.
 

@@ -39,6 +39,8 @@ try {
     run([...exec, 'install', '--target', target, '--scope', 'project'], temp);
     const marker = JSON.parse(await fs.readFile(path.join(dest, '.merge-guide-install.json'), 'utf8'));
     assert.equal(marker.version, JSON.parse(await fs.readFile(path.join(root, 'package.json'), 'utf8')).version);
+    const status = [...exec, 'status', '--target', target, '--scope', 'project'];
+    assert.equal(JSON.parse(run(status, temp)).state, 'current');
     assert.equal(marker.edition, 'lite');
     assert.deepEqual(Object.keys(marker.files).filter(k => k.startsWith('references/')), ['references/lite.md']);
     for (const name of ['focus', 'pr_brief', 'public_checks', 'verification_cache']) {

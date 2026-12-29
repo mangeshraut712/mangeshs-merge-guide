@@ -13,8 +13,14 @@ for (const group of document.querySelectorAll('.setup .choices')) {
       if (group.id === 'days') {
         command.textContent = original.replace('--days 7', '--days ' + parseInt(button.textContent, 10))
       } else {
-        const preview = selected('mode') === document.querySelector('#mode button')
+        const mode = selected('mode')
         const target = selected('targets').dataset.target
+        if (mode.dataset.action === 'status') {
+          command.textContent = 'npx @mangeshraut712/merge-guide@latest status --target ' + target
+          message.textContent = 'Checks your user installation. For project installs, add --scope project in the original repository.'
+          return
+        }
+        const preview = mode === document.querySelector('#mode button')
         command.textContent = original.replace('codex --dry-run', target + (preview ? ' --dry-run' : ''))
         if (!preview) message.textContent = 'Run this in your terminal, then start a fresh agent session.'
       }
