@@ -44,13 +44,13 @@ renderPlan()
 const platforms = {
   dots: ['codex', 'chatgpt-dots', byId('instructions').textContent, byId('invoke').textContent],
   desktop: ['codex', 'chatgpt-dots', 'Open Skills in ChatGPT desktop. Type @ and choose Mangesh’s Merge Guide when listed.', 'Use the selected Merge Guide skill for one local contribution.'],
-  bot: ['', 'grok-bot', 'Share the skill instructions and a public issue. After a successful task, ask Grok Bot to save the workflow as a private skill named Merge Guide. Enable it in Connect apps under Private skills. This does not install scripts.', 'Use the Merge Guide workflow. Check contribution rules, ownership and competing fixes. Propose a test and identify the next owner. Mark unavailable evidence. Do not publish.'],
+  bot: ['', 'grok-bot', 'Share the skill instructions and a public issue. After a successful task, ask Grok Bot to save the workflow as a private skill named Merge Guide. Enable it in Connect apps under Private skills. For an existing skill, refresh its saved instructions from the current guide. This does not install scripts.', 'Use the Merge Guide workflow. Check contribution rules, ownership and competing fixes. Propose a test and identify the next owner. Mark unavailable evidence. Do not publish.'],
   build: ['cursor', 'grok-build-and-cursor', 'Grok Build can read .cursor/skills and .agents/skills locally. Use one copy and confirm discovery in your workspace.', '/oss-contribution-insights'],
   cursor: ['cursor', 'grok-build-and-cursor', 'Start a new Agent chat in Cursor. Select the skill by name.', '/oss-contribution-insights'],
   claude: ['claude', 'claude-code-plugin', 'Start a fresh Claude Code session. Choose either the npm setup or the marketplace plugin.', '/oss-contribution-insights'],
-  plugin: ['', 'claude-code-plugin', 'Run each line separately inside Claude Code. Check /plugin to confirm it is enabled.', '/mangeshs-merge-guide:oss-contribution-insights'],
+  plugin: ['', 'claude-code-plugin', 'Run each line separately inside Claude Code. For an existing installation, use the plugin manager to refresh the marketplace and update the plugin. Check /plugin to confirm it is enabled.', '/mangeshs-merge-guide:oss-contribution-insights'],
   codex: ['codex', 'codex', 'Start a fresh CLI or IDE session. Check /skills or type $ to select Merge Guide.', '$oss-contribution-insights'],
-  manual: ['', 'other-agents-and-manual-installation', 'Download the Lite ZIP. Review and import the entire oss-contribution-insights folder into a supported skills location. For chat-only tools use the portable prompt in the guide.', 'Use the attached Merge Guide instructions. Tell me which checks you can perform and leave publication to me.']
+  manual: ['', 'other-agents-and-manual-installation', 'Download the Lite ZIP. Review and import the entire oss-contribution-insights folder into a supported skills location. For upgrades, back up the existing folder and compare it with a fresh copy in a separate location. For chat-only tools use the portable prompt in the guide.', 'Use the attached Merge Guide instructions. Tell me which checks you can perform and leave publication to me.']
 }
 const prefix = byId('command').textContent.split(' install ')[0]
 function renderSetup() {
