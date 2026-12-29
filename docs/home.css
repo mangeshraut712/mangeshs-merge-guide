@@ -63,3 +63,7 @@ a.comparison:hover{background:var(--tint)}
 .comparison[aria-hidden]{display:none}
 .comparison span:last-child:before{content:'→ '}
 }
+
+#benchmarks .shelf{margin:26px 0}
+#benchmarks>p{max-width:75ch;color:var(--sub)}
+#benchmarks strong{display:inline-block;margin:6px 0;font:500 clamp(18px,2vw,24px)/1.4 var(--mono);color:var(--azure)}

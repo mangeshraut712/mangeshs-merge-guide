@@ -64,12 +64,7 @@
   border-right: 2px solid var(--ink);
 }
 .replay-track::before { content: ""; background: var(--azure); width: calc(100% * var(--used) / 20000); }
-.replay-data table { margin-top: 0; font: clamp(13px, 1.22vw, 16px) var(--mono); }
-.replay-data caption { text-align: left; font: 450 19px/1.25 var(--display); margin-bottom: 10px; }
-.replay-data tbody th { font: 400 15px/1.3 "Helvetica Neue", Arial, sans-serif; }
-.replay-data .subtotal { color: var(--azure); background: var(--tint); }
-.replay-data summary { margin: 18px 0; font-weight: 600; }
-.replay-data > a { display: inline-block; margin-top: 8px; color: var(--azure); }
+
 @media (max-width: 960px) {
   #benchmark, #history { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   #benchmark p, #history p { max-width: none; }

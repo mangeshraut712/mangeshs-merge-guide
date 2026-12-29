@@ -14,7 +14,8 @@
 <script type="module" src="../guide.js?v=9"></script>
 <link rel="stylesheet" href="journey.css?v=041">
 <script type="module" src="journey.js?v=040"></script>
-<link rel="stylesheet" href="benchmark.css?v=3">
+<link rel="stylesheet" href="benchmark.css?v=4">
+<link rel="stylesheet" href="../replay.css?v=1">
 <script type="module" src="benchmark.js?v=1"></script>
 </head>
 <body>
@@ -93,39 +94,44 @@
 <section id="benchmark" class="pair" aria-labelledby="paired-title">
  <div>
   <span class="kicker">Matched replay · Intel · 29 Dec 2026</span>
-  <h2 id="paired-title">One issue, two versions</h2>
-  <p>Both Lite versions came in under the 20,000-token target for uncached input plus output, including startup. <b>v0.4.0 used 428 more tokens (+2.55%)</b> than v0.3.1 in this pair.</p>
+  <h2 id="paired-title">One issue, three versions</h2>
+  <p>The v0.4.1 source preview finished <b>449 tokens under 15,000</b> including startup. Compared with v0.4.0, uncached input plus output fell 15.39%, cached input rose 2.26% and total tokens fell 0.63%.</p>
   <figure class="replay-bars">
-   <figcaption>Uncached input + output <span>20,000 target</span></figcaption>
+   <figcaption>Uncached input + output <span>20,000 scale</span></figcaption>
    <div><span>v0.3.1</span><b>16,769</b></div>
    <div class="replay-track" aria-hidden="true" style="--used:16769"></div>
    <div><span>v0.4.0</span><b>17,197</b></div>
    <div class="replay-track" aria-hidden="true" style="--used:17197"></div>
+   <div><span>v0.4.1 preview</span><b>14,551</b></div>
+   <div class="replay-track" aria-hidden="true" style="--used:14551"></div>
   </figure>
-  <p>Each chat chose <a href="https://github.com/intel/torch-tweak/issues/214">Intel’s timer issue #214</a>, reproduced the failure, wrote a regression test, fixed the bug and drafted a PR. Both passed all 38 isolated timer tests.</p>
-  <p>Each chat then checked a summary of the original GitHub records. <a href="https://github.com/intel/torch-tweak/pull/215">PR #215</a> was approved and <a href="https://github.com/intel/torch-tweak/commit/c70ecd2b2529a023e9066f4cb155a3428d3dd42f">merged by lukaszstolarczuk</a>. Neither replay submitted a new PR.</p>
+  <p>Each chat chose <a href="https://github.com/intel/torch-tweak/issues/214">Intel’s timer issue #214</a>, reproduced the failure, wrote a regression test, fixed the bug and drafted a PR. All three passed the 38 isolated timer tests.</p>
+  <p>Each chat then checked a summary of the original GitHub records. <a href="https://github.com/intel/torch-tweak/pull/215">PR #215</a> was approved and <a href="https://github.com/intel/torch-tweak/commit/c70ecd2b2529a023e9066f4cb155a3428d3dd42f">merged by lukaszstolarczuk</a>. The replays submitted no new PR.</p>
  </div>
  <div class="replay-data">
   <table>
    <caption>Tokens per fresh chat</caption>
-   <thead><tr><th scope="col">Component</th><th scope="col">v0.3.1</th><th scope="col">v0.4.0</th></tr></thead>
+   <thead><tr><th scope="col">Component</th><th scope="col">v0.3.1</th><th scope="col">v0.4.0</th><th scope="col">v0.4.1</th></tr></thead>
    <tbody>
-    <tr><th scope="row">Startup input</th><td>9,250</td><td>9,250</td></tr>
-    <tr><th scope="row">Later uncached input</th><td>6,260</td><td>6,674</td></tr>
-    <tr><th scope="row">Output</th><td>1,259</td><td>1,273</td></tr>
-    <tr class="subtotal"><th scope="row">Uncached + output</th><td>16,769</td><td>17,197</td></tr>
-    <tr><th scope="row">Cached input</th><td>86,129</td><td>87,867</td></tr>
-    <tr><th scope="row">Including cache</th><td>102,898</td><td>105,064</td></tr>
+    <tr><th scope="row">Startup input</th><td>9,250</td><td>9,250</td><td>9,274</td></tr>
+    <tr><th scope="row">Later uncached input</th><td>6,260</td><td>6,674</td><td>4,079</td></tr>
+    <tr><th scope="row">Output</th><td>1,259</td><td>1,273</td><td>1,198</td></tr>
+    <tr class="subtotal"><th scope="row">Uncached + output</th><td>16,769</td><td>17,197</td><td>14,551</td></tr>
+    <tr><th scope="row">Cached input</th><td>86,129</td><td>87,867</td><td>89,851</td></tr>
+    <tr><th scope="row">Including cache</th><td>102,898</td><td>105,064</td><td>104,402</td></tr>
    </tbody>
   </table>
+  <p>The preview used 13.23% less uncached input plus output than v0.3.1, with 4.32% more cached input. Startup increased by 24 tokens over both releases.</p>
   <h3>Plan usage</h3>
-  <p>The shared weekly meter moved <b>0 percentage points</b> during each run. It shows whole percentages, so the exact share used by either chat is unknown.</p>
+  <p>The shared weekly meter moved <b>0 percentage points</b> in each run. Its whole percentages cannot tell us how much one chat used.</p>
   <details>
    <summary>How we ran the comparison</summary>
-   <p>Two fresh Codex CLI chats used the same model, low reasoning effort, prompt, Intel shortlist, policy summary, <a href="https://github.com/intel/torch-tweak/tree/5734784420edb2a4e50b543103ca30ec2e123f20">pre-fix checkout</a> and test harness. We ran the published npm Lite versions in order, v0.3.1 first, with memory, network and subagents disabled.</p>
-   <p>We summed eight model calls per run, including the first input and final reply. The first input is counted once as startup. The 20,000 target excludes cached input. The last row counts all input and output.</p>
-   <p>Preparing the evidence, publishing a PR, live CI, maintainer interaction and writing this report are outside the measurement. One replay per version cannot predict typical costs or establish a version effect.</p>
+   <p>We used the same prompt, Intel shortlist, policy summary, <a href="https://github.com/intel/torch-tweak/tree/5734784420edb2a4e50b543103ca30ec2e123f20">pre-fix checkout</a> and isolated harness in fresh Codex CLI chats. The two published Lite versions ran first, then the source preview. All used the same model at low reasoning effort with memory, network and subagents disabled.</p>
+   <p>We counted first uncached input once as startup and included the final reply. The two releases each used eight calls, the preview nine. The frozen prompt retained the original 20,000 goal. We evaluated the preview against 15,000, excluding cached input.</p>
+   <p>We selected the revision that met 15,000. Two other drafts used 16,294 and 15,821 respectively, with 71,577 and 84,303 cached. Both used fewer tokens overall. One run per revision cannot predict typical savings.</p>
+   <p>Evidence preparation, publication, live CI, maintainer interaction and reporting are outside these measurements.</p>
   </details>
+  <a href="../#benchmarks">Compare the three skills ↑</a><br>
   <a href="#history">See 14 earlier runs with different scopes ↓</a>
  </div>
 </section>

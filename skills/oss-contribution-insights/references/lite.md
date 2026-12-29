@@ -22,4 +22,6 @@ Use `focus.py checkpoint OWNER/REPO#N BASE_SHA ENV` on a clean checkout. Supply 
 
 ## finish
 
-Use `journey.py receipt OWNER/REPO PR`. An approval or closed PR alone is no merge. For an upstream handoff wait for the project to merge. Check author, merger, base, commit and time. Verify a maintainer against project records at that revision. A current permission alone cannot prove a past role. Separate bots, self-merges and unknowns. Verify linked issue state separately. Privately celebrate a confirmed merge with its link, user impact, contributor credit and a lesson. Never post automatically.
+After merge run `pr_brief.py OWNER/REPO PR --verify ISSUE BASE_BRANCH HEAD_SHA` with tested head per linked issue. Without one verify merge, base, head, ancestry and identical tested and merged trees directly. On mismatch or missing evidence stop and inspect or retest.
+
+Use `journey.py receipt OWNER/REPO PR`. Check author, merger and time. Verify maintainer status from records at merge. Current role cannot prove past authority. Separate bots, self-merges and unknowns. Celebrate verified merges privately with link, impact, credit and lesson. Never post automatically.

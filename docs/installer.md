@@ -6,14 +6,14 @@ For [ChatGPT dots, Grok Bot and other platforms](../README.md#choose-your-platfo
 
 ## Current availability
 
-Use the pinned npm commands to install `v0.4.0`. Use `npm view @mangeshraut712/merge-guide version` to see the current registry version. The installer’s `--version` reports its own version.
+Use `@latest` for the published release. The checkout below previews v0.4.1. Use `npm view @mangeshraut712/merge-guide version` to see the current registry version. The installer’s `--version` reports its own version.
 
 ```sh
-npx @mangeshraut712/merge-guide@0.4.0 install --target codex --dry-run
-npx @mangeshraut712/merge-guide@0.4.0 install --target codex
+npx @mangeshraut712/merge-guide@latest install --target codex --dry-run
+npx @mangeshraut712/merge-guide@latest install --target codex
 ```
 
-Use `--target claude` or `--target cursor` for those tools. To pin the exact release, use `npx @mangeshraut712/merge-guide@0.4.0`. See [validation results](results.md) for the distinction between installer checks, runtime discovery, and native task execution.
+Use `--target claude` or `--target cursor` for those tools. To reproduce the published benchmark, replace `@latest` with `@0.4.0`. See [validation results](results.md) for the distinction between installer checks, runtime discovery, and native task execution.
 
 After reviewing/downloading this repository, from its root:
 
@@ -26,8 +26,8 @@ To test the real npm packaging locally (no registry publication):
 
 ```sh
 npm pack
-npx --package ./mangeshraut712-merge-guide-0.4.0.tgz merge-guide install --target codex --dry-run
-npx --package ./mangeshraut712-merge-guide-0.4.0.tgz merge-guide install --target codex
+npx --package ./mangeshraut712-merge-guide-0.4.1.tgz merge-guide install --target codex --dry-run
+npx --package ./mangeshraut712-merge-guide-0.4.1.tgz merge-guide install --target codex
 ```
 
 These commands use Node/npm, not POSIX-specific copy syntax; npm may ask for execution consent. Node 20+ and npm are prerequisites. A package name alone is not ownership proof; verify the npm owner and linked source repository.
@@ -56,7 +56,7 @@ No background jobs, automatic upgrades or direct messages are involved. Older ve
 
 ## Existing installations and upgrades
 
-To check an existing installation, run `npx @mangeshraut712/merge-guide@0.4.0 install --target codex --upgrade --dry-run`. Select the same target, scope or custom destination used originally. Check `previousVersion`, `version`, `edition` and destination. Remove `--dry-run` to apply the update. Restart your agent session. The invocation is unchanged.
+To check an existing installation, run `npx @mangeshraut712/merge-guide@latest install --target codex --upgrade --dry-run`. Select the same target, scope or custom destination used originally. Check `previousVersion`, `version`, `edition` and destination. Remove `--dry-run` to apply the update. Restart your agent session. The invocation is unchanged.
 
 Lite installs every runtime helper with one reference. Add `--full` to the same install or upgrade command for the complete reference library. Repeat the flag on future upgrades to retain it. Extended references remain in GitHub and the package. The default upgrade removes older managed reference files from the installation. Manual GitHub copies and plugin installs retain the full library.
 

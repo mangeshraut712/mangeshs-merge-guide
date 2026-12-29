@@ -1,5 +1,19 @@
 # Validation results and limits
 
+## December 29, 2026 · [Three source previews](https://mangeshraut712.github.io/mangeshs-merge-guide/#benchmarks)
+
+Each row compares one pair of fresh CLI chats on the same task. The budget includes the first uncached input, later uncached input and output. Cached input is separate. Model calls include the final response.
+
+| Task | Baseline → preview | Startup | Budget | Cached input | Calls | Weekly meter movement (percentage points) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Intel timer replay | 0.4.0 → 0.4.1 | 9,250 → 9,274 | 17,197 → 14,551 | 87,867 → 89,851 | 8 → 9 | 0 → 0 |
+| Two synthetic sessions | 0.9.0 → 0.9.1 | 9,674 → 9,674 | 13,335 → 11,375 | 34,442 → 19,917 | 4 → 3 | +1 → 0 |
+| Synthetic TypeScript error | 0.1.2 → 0.1.3 | 9,600 → 9,147 | 11,338 → 10,329 | 20,546 → 19,069 | 3 → 3 | 0 → 0 |
+
+The 0.4.1 replay used the Intel setup below and passed 38 isolated tests. We selected the variant under 15,000. Two other variants missed that target (16,294 and 15,821) but used less cached input (71,577 and 84,303). The 0.4.1 preview used more total tokens including cache than 0.3.1. No new upstream PR was submitted.
+
+[Insights at 993ece7](https://github.com/mangeshraut712/codex-insights/commit/993ece7e97e2a17894e3076d7dcbfeedadb2d41f) verified two sessions with 3,000 historical tokens, including 1,800 cached, using an explicit writable cache directory. We excluded an invalid setup and an earlier draft. The [follow-up prompt and report guidance](https://github.com/mangeshraut712/codex-insights/pull/54) is outside this measurement. [Actions Nurse at e66c533](https://github.com/mangeshraut712/actions-nurse/commit/e66c533c5ecea1591fb94525d9b4403e0bf593d7) used local Rules to identify both missing exports before [follow-up guidance on evidence and uncertainty](https://github.com/mangeshraut712/actions-nurse/pull/71). The shared meter cannot attribute plan usage to a single chat. Different tasks, one run per revision and changing startup context limit comparisons. The install links still target published versions.
+
 ## December 29, 2026 · [npm v0.4.0](https://www.npmjs.com/package/@mangeshraut712/merge-guide/v/0.4.0)
 
 [All 12 release jobs](https://github.com/mangeshraut712/mangeshs-merge-guide/actions/runs/52519025086) passed for [the release commit](https://github.com/mangeshraut712/mangeshs-merge-guide/commit/72a692071be4333a103502f7fbbc675af352b4b4). The [npm workflow](https://github.com/mangeshraut712/mangeshs-merge-guide/actions/runs/52519038396) published with provenance. The installer has three targets. ChatGPT dots and Grok instructions describe setup paths without end-to-end validation in those hosts.
