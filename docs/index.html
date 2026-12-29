@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="./site.css?v=10">
 <link rel="icon" href="./branch.svg?v=7" type="image/svg+xml">
 <script type="module" src="./home.js?v=5"></script>
-<link rel="stylesheet" href="./home.css?v=11">
+<link rel="stylesheet" href="./home.css?v=12">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -75,27 +75,64 @@
 <a class="comparison nurse" href="./actions-nurse/"><strong>Actions Nurse</strong><span>A public run URL or sanitized excerpt</span><span>A cited diagnosis and one safe next check</span></a>
 </section>
 <section class="results" id="benchmarks" aria-labelledby="benchmarks-title">
- <span class="kicker">Benchmark · earlier release → measured preview</span>
+ <span class="kicker">Published npm packages · 29 Dec 2026 UTC</span>
  <h2 id="benchmarks-title">Tokens per task</h2>
- <p>Each pair repeats one task in fresh chats. Bold totals include startup, later uncached input and output. Cached input appears separately.</p>
+ <p>Each new release finished below 15,000 tokens in its test. The bold totals include startup, later uncached input and output. Compare versions within each skill, since the tasks differ.</p>
+ <div class="shelf">
+  <div>
+   <h3><a href="./merge-guide/#benchmark">Merge Guide ↗</a></h3>
+   <span class="kicker">v0.4.0 → v0.4.1</span>
+   <p>Intel timer regression<br><strong>15,273 → 14,902</strong><br>2.43% fewer tokens before counting cache</p>
+   <dl>
+    <div><dt>Startup</dt><dd>9,781 → 9,781</dd></div>
+    <div><dt>Cached input</dt><dd>73,863 → 72,728</dd></div>
+    <div><dt>With cache</dt><dd>89,136 → 87,630</dd></div>
+   </dl>
+  </div>
+  <div>
+   <h3><a href="./insights/#benchmark">Codex Insights ↗</a></h3>
+   <span class="kicker">v0.9.0 → v0.9.1</span>
+   <p>Two synthetic sessions<br><strong>13,849 → 11,155</strong><br>19.45% fewer tokens before counting cache</p>
+   <dl>
+    <div><dt>Startup</dt><dd>9,714 → 9,261</dd></div>
+    <div><dt>Cached input</dt><dd>47,629 → 19,694</dd></div>
+    <div><dt>With cache</dt><dd>61,478 → 30,849</dd></div>
+   </dl>
+  </div>
+  <div>
+   <h3><a href="./actions-nurse/#benchmark">Actions Nurse ↗</a></h3>
+   <span class="kicker">v0.1.2 → v0.1.3</span>
+   <p>Synthetic typecheck failure<br><strong>10,982 → 10,321</strong><br>6.02% fewer tokens before counting cache</p>
+   <dl>
+    <div><dt>Startup</dt><dd>9,187 → 9,187</dd></div>
+    <div><dt>Cached input</dt><dd>19,723 → 19,087</dd></div>
+    <div><dt>With cache</dt><dd>30,705 → 29,408</dd></div>
+   </dl>
+  </div>
+ </div>
+ <p>The shared weekly meter moved 0 percentage points in each chat. The display rounds usage across the account, so the exact cost of a chat is unknown.</p>
+ <p><a href="./published-benchmarks.csv" download>Six runs (CSV)</a> · <a href="./published-calls.csv" download>Model calls (CSV)</a> · <a href="https://github.com/mangeshraut712/mangeshs-merge-guide/blob/main/docs/results.md">Method and limits ↗</a></p>
+ <details id="preview-overview">
+  <summary>Earlier preview results</summary>
  <div class="shelf">
  <div>
-  <h3><a href="./merge-guide/#benchmark">Merge Guide ↗</a></h3>
+  <h3><a href="./merge-guide/#preview">Merge Guide ↗</a></h3>
   <span class="kicker">v0.4.0 → v0.4.1</span>
   <p>Intel timer regression<br><strong>17,197 → 14,551</strong><br>Cached input 87,867 → 89,851</p>
  </div>
  <div>
-  <h3><a href="./insights/#benchmark">Codex Insights ↗</a></h3>
+  <h3><a href="./insights/#preview">Codex Insights ↗</a></h3>
   <span class="kicker">v0.9.0 → v0.9.1 · 993ece7</span>
   <p>Two synthetic sessions<br><strong>13,335 → 11,375</strong><br>Cached input 34,442 → 19,917</p>
  </div>
  <div>
-  <h3><a href="./actions-nurse/#benchmark">Actions Nurse ↗</a></h3>
+  <h3><a href="./actions-nurse/#preview">Actions Nurse ↗</a></h3>
   <span class="kicker">v0.1.2 → v0.1.3 · e66c533</span>
   <p>Synthetic CI failure<br><strong>11,338 → 10,329</strong><br>Cached input 20,546 → 19,069</p>
  </div>
  </div>
  <p>These runs measured development previews before final review edits. Compare versions within each skill. Tasks differ across skills, and the shared weekly meter cannot measure one chat’s exact cost.</p>
+ </details>
 </section>
 <section class="results" id="upgrade" aria-labelledby="upgrade-title">
  <span class="kicker">Lite releases</span>

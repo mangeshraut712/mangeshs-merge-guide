@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="journey.css?v=041">
 <script type="module" src="journey.js?v=041"></script>
 <link rel="stylesheet" href="benchmark.css?v=4">
-<link rel="stylesheet" href="../replay.css?v=1">
+<link rel="stylesheet" href="../replay.css?v=2">
 <script type="module" src="benchmark.js?v=1"></script>
 </head>
 <body>
@@ -92,10 +92,45 @@
   <a id="download" hidden href="https://github.com/mangeshraut712/mangeshs-merge-guide/releases/download/v0.4.1/Merge-Guide-Lite-0.4.1.zip">Download Lite ZIP ↗</a><a id="botguide" hidden href="https://github.com/mangeshraut712/mangeshs-merge-guide/blob/v0.4.1/skills/oss-contribution-insights/SKILL.md">Open the skill instructions ↗</a><small>Follow with your <a href="#journey">contribution prompt</a>. Installation and discovery depend on the host. <a href="https://github.com/mangeshraut712/mangeshs-merge-guide#upgrade-to-lite">Updates and notifications</a></small>
  </div>
 </section>
-<section id="benchmark" class="pair" aria-labelledby="paired-title">
+<section id="benchmark" class="pair" aria-labelledby="published-title">
+ <div>
+  <span class="kicker">Published npm packages · v0.4.0 → v0.4.1</span>
+  <h2 id="published-title">One timer bug, two fixes</h2>
+  <p>In this pair, v0.4.1 used <b>2.43% fewer tokens</b> for uncached input plus output, including startup. Cached input fell 1.54%. Counting all input and output, the total fell 1.69%.</p>
+  <p>Both chats reproduced <a href="https://github.com/intel/torch-tweak/issues/214">Intel’s timer bug #214</a>, added a failing regression test, fixed the bug and passed all 38 isolated tests. Each drafted a PR and checked the recorded approval and merge of <a href="https://github.com/intel/torch-tweak/pull/215">the original PR #215</a>. No new PR was submitted.</p>
+  <p>Startup and call count stayed the same. The new version finished 98 tokens under 15,000. The earlier preview used a different setup and prompt.</p>
+ </div>
+ <div class="replay-data">
+  <table>
+   <caption>One fresh chat per release</caption>
+   <thead><tr><th scope="col">Metric</th><th scope="col">v0.4.0</th><th scope="col">v0.4.1</th></tr></thead>
+   <tbody>
+    <tr><th scope="row">Startup input</th><td>9,781</td><td>9,781</td></tr>
+    <tr><th scope="row">Later uncached input</th><td>4,525</td><td>4,167</td></tr>
+    <tr><th scope="row">Output</th><td>967</td><td>954</td></tr>
+    <tr class="subtotal"><th scope="row">Uncached + output</th><td>15,273</td><td>14,902</td></tr>
+    <tr><th scope="row">Cached input</th><td>73,863</td><td>72,728</td></tr>
+    <tr><th scope="row">Including cache</th><td>89,136</td><td>87,630</td></tr>
+    <tr><th scope="row">Model calls</th><td>7</td><td>7</td></tr>
+    <tr><th scope="row">Weekly meter change (pp)</th><td>0</td><td>0</td></tr>
+   </tbody>
+  </table>
+  <p>The shared weekly meter moved 0 percentage points (pp) in both runs. It displays whole percentages and cannot isolate the plan usage of one chat.</p>
+  <details>
+   <summary>How we measured</summary>
+   <p>On 29 Dec 2026 UTC we used the same task, prompt and model in fresh Codex CLI chats. We counted the first uncached input once as startup and included the final reply. Package setup and reporting are outside the measurement. One pair cannot establish typical savings.</p>
+   <p><a href="../published-benchmarks.csv" download>Download all six runs</a> · <a href="../published-calls.csv" download>Per-call CSV</a></p>
+  </details>
+  <a href="#history">See 14 earlier runs with different scopes ↓</a><br>
+  <a href="../#benchmarks">Compare the published skills ↑</a>
+ </div>
+</section>
+<details class="preview-archive">
+ <summary>Earlier preview measurements</summary>
+<section id="preview" class="pair" aria-labelledby="paired-title">
  <div>
   <span class="kicker">Matched replay · Intel · 29 Dec 2026</span>
-  <h2 id="paired-title">One issue, three versions</h2>
+  <h2 id="paired-title">Earlier Intel replay</h2>
   <p>The <a href="https://github.com/mangeshraut712/mangeshs-merge-guide/commit/45704d58fee91cfcea35e493fc599aca39cebb3b">v0.4.1 preview</a> finished <b>449 tokens under 15,000</b> including startup. Compared with v0.4.0, uncached input plus output fell 15.39%, cached input rose 2.26% and total tokens fell 0.63%.</p>
   <figure class="replay-bars">
    <figcaption>Uncached input + output <span>20,000 scale</span></figcaption>
@@ -136,6 +171,7 @@
   <a href="#history">See 14 earlier runs with different scopes ↓</a>
  </div>
 </section>
+</details>
 <section id="history" class="pair" aria-labelledby="bench-title">
  <div class="bench-intro">
   <h2 id="bench-title">Earlier triage run</h2>

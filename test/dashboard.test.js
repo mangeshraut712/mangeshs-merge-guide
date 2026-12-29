@@ -166,9 +166,9 @@ test('benchmark table keeps startup inside the uncached total and separates tria
   assert.equal(measured - 20000, number(section.match(/<span>([\d,]+) above/)[1]))
 })
 
-test('replay totals count startup once and match the CLI counters and skill overview', () => {
+test('archived preview totals count startup once and match the CLI counters and skill overview', () => {
   const home = readFileSync(new URL('../docs/index.html', import.meta.url), 'utf8')
-  const overview = home.split('id="benchmarks"')[1].split('</section>')[0]
+  const overview = home.split('id="preview-overview"')[1].split('</section>')[0]
   const runs = {
     // First uncached input, all input, cached input, output
     'merge-guide': [[9250, 101639, 86129, 1259], [9250, 103791, 87867, 1273], [9274, 103204, 89851, 1198]],
@@ -177,7 +177,7 @@ test('replay totals count startup once and match the CLI counters and skill over
   }
   for (const [slug, samples] of Object.entries(runs)) {
     const page = readFileSync(new URL('../docs/' + slug + '/index.html', import.meta.url), 'utf8')
-    const section = page.split('id="benchmark"')[1].split('</section>')[0]
+    const section = page.split('id="preview"')[1].split('</section>')[0]
     const numbers = regex => [...section.matchAll(regex)].map(m => Number(m[1].replaceAll(',', '')))
     const cells = numbers(/<td>([\d,]+)<\/td>/g)
     assert.equal(cells.length, samples.length * 6)
@@ -191,7 +191,7 @@ test('replay totals count startup once and match the CLI counters and skill over
     assert.ok(budgets.at(-1) < 15000)
     const saving = (100 * (1 - budgets.at(-1) / budgets.at(-2))).toFixed(2)
     assert.ok(section.includes(saving + '%'))
-    const card = overview.split('href="./' + slug + '/#benchmark"')[1].split('</div>')[0]
+    const card = overview.split('href="./' + slug + '/#preview"')[1].split('</div>')[0]
     for (const values of [budgets, samples.map(s => s[2])]) {
       assert.ok(card.includes(values.slice(-2).map(n => n.toLocaleString('en-US')).join(' → ')))
     }
@@ -240,4 +240,41 @@ test('installer-specific upgrade guidance is inside the terminal controls', () =
   assert.ok(controls.includes('id="upgrade-help"'))
   assert.ok(controls.includes('value="upgrade-preview"'))
   assert.ok(controls.includes('value="upgrade"'))
+})
+
+test('published benchmarks reconcile each chat with its model calls and website totals', () => {
+  const read = file => readFileSync(new URL('../docs/' + file, import.meta.url), 'utf8')
+  const parse = file => read(file).trim().split(/\r?\n/).slice(1).map(row => row.split(','))
+  const runs = parse('published-benchmarks.csv')
+  const calls = parse('published-calls.csv')
+  const overview = read('index.html').split('id="benchmarks"')[1].split('id="preview-overview"')[0]
+  assert.equal(runs.length, 6)
+  assert.equal(calls.length, 28)
+  for (const [index, slug] of ['merge-guide', 'insights', 'actions-nurse'].entries()) {
+    const section = read(slug + '/index.html').split('id="benchmark"')[1].split('</section>')[0]
+    const card = overview.split('href="./' + slug + '/#benchmark"')[1].split('</dl>')[0]
+    const cells = [...section.matchAll(/<td>([\d,]+)<\/td>/g)].map(m => Number(m[1].replaceAll(',', '')))
+    const pair = runs.slice(2 * index, 2 * index + 2).map(([name, version, ...metrics], i) => {
+      assert.ok(card.includes(name) && card.includes('v' + version))
+      assert.ok(section.includes('v' + version))
+      const chat = calls.filter(([skill, release]) => skill === name && release === version)
+      const sum = field => chat.reduce((acc, row) => acc + Number(row[field]), 0)
+      const first = Number(chat[0][3])
+      const budget = sum(3) + sum(5)
+      assert.deepEqual(chat.map(row => Number(row[2])), chat.map((_, j) => j + 1))
+      const values = [first, sum(3) - first, sum(5), budget, sum(4), budget + sum(4), chat.length, 0]
+      assert.deepEqual(metrics.map(Number), values)
+      assert.deepEqual(cells.filter((_, j) => j % 2 === i), values)
+      return values
+    })
+    for (const field of [0, 3, 4, 5]) {
+      assert.ok(card.includes(pair.map(row => row[field].toLocaleString('en-US')).join(' → ')))
+    }
+    for (const field of [3, 4, 5]) {
+      const change = (100 * (1 - pair[1][field] / pair[0][field])).toFixed(2) + '%'
+      assert.ok(section.includes(change))
+      if (field === 3) assert.ok(card.includes(change))
+    }
+    assert.ok(pair[1][3] < 15000)
+  }
 })

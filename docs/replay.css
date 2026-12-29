@@ -12,3 +12,10 @@
   .replay-data tbody th { font-size: 13px; }
   .replay-data tr > :first-child { width: 31%; }
 }
+
+.preview-archive{padding-bottom:32px}
+.preview-archive>summary{margin:0;font-weight:600}
+.preview-archive[open]>summary{margin-bottom:24px}
+@media (max-width:960px){
+  #preview.pair{grid-template-columns:minmax(0,1fr);gap:24px}
+}

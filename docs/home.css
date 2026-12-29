@@ -67,3 +67,9 @@ a.comparison:hover{background:var(--tint)}
 #benchmarks .shelf{margin:26px 0}
 #benchmarks>p{max-width:75ch;color:var(--sub)}
 #benchmarks strong{display:inline-block;margin:6px 0;font:500 clamp(18px,2vw,24px)/1.4 var(--mono);color:var(--azure)}
+
+#benchmarks dl{display:block;margin:18px 0 0}
+#benchmarks dl div{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 10px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+#benchmarks dd{margin:0;font:13px/1.5 var(--mono);color:var(--ink)}
+#benchmarks>p+p{margin-top:14px}
+#benchmarks>details summary{font-weight:600}

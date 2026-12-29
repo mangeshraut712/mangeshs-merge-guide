@@ -1,5 +1,23 @@
 # Validation results and limits
 
+## December 29, 2026 UTC · [Published packages](https://mangeshraut712.github.io/mangeshs-merge-guide/#benchmarks)
+
+We checked the SHA-512 integrity of six npm tarballs and used the skill bundled with each version. Each pair used the same task and prompt in two fresh Codex CLI chats. The budget counts the first uncached input once as startup, later uncached input and all output. The full total adds cached input. Every row reconciles with the individual model calls.
+
+| Skill and versions | Startup | Budget | Cached input | Including cache | Calls | Weekly change (percentage points) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Merge Guide v0.4.0 → v0.4.1 | 9,781 → 9,781 | 15,273 → 14,902 | 73,863 → 72,728 | 89,136 → 87,630 | 7 → 7 | 0 → 0 |
+| Codex Insights v0.9.0 → v0.9.1 | 9,714 → 9,261 | 13,849 → 11,155 | 47,629 → 19,694 | 61,478 → 30,849 | 5 → 3 | 0 → 0 |
+| Actions Nurse v0.1.2 → v0.1.3 | 9,187 → 9,187 | 10,982 → 10,321 | 19,723 → 19,087 | 30,705 → 29,408 | 3 → 3 | 0 → 0 |
+
+[Six run totals](published-benchmarks.csv) · [Per-call counters](published-calls.csv)
+
+- **Merge Guide** started from a two-file extract of [Intel Torch Tweak at 5734784](https://github.com/intel/torch-tweak/tree/5734784420edb2a4e50b543103ca30ec2e123f20). The brief supplied [issue #214](https://github.com/intel/torch-tweak/issues/214) as the only eligible case. Both chats reproduced the sink error, added a failing regression, fixed it, passed 38 isolated tests, reviewed the diff, drafted a PR and read a record of [the original approval and merge](https://github.com/intel/torch-tweak/pull/215). Independent checks found three failures in eight cases before the fixes and none afterward. No live PR, upstream CI or maintainer review occurred in the replay.
+- **Codex Insights** used the matching local-only wrapper and CLI with identical synthetic legacy data, separate writable caches and the same installed dependencies. Each verified both sessions and reported 3,000 historical tokens including 1,800 cached. The table counts the work to run and check the report.
+- **Actions Nurse** used local Rules on the same sanitized TypeScript excerpt. Both chats cited the two affected imports and suggested a read-only comparison with the exports. The test excluded live URL retrieval.
+
+We ran Actions Nurse 0.1.3 then 0.1.2, Merge Guide 0.4.0 then 0.4.1, and Insights 0.9.0 then 0.9.1. All chats used Codex CLI 0.180.0-alpha.5.1 with the same model at low reasoning effort, memory and subagents disabled. We excluded setup, independent checks, publication and reporting. The weekly display is shared and rounded. Zero visible movement cannot establish zero usage or per-chat subscription cost. One run per version cannot establish causality. Compare within a pair only. The earlier previews below used a separate setup.
+
 ## December 29, 2026 · [Three source previews](https://mangeshraut712.github.io/mangeshs-merge-guide/#benchmarks)
 
 Each row compares one pair of fresh CLI chats on the same task. The budget includes the first uncached input, later uncached input and output. Cached input is separate. Model calls include the final response.
