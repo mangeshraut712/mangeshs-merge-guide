@@ -43,7 +43,7 @@
 </section>
 <section class="shelf" aria-label="Skills" id="install">
 <article class="skill merge">
- <h3><a href="./merge-guide/">Merge Guide</a> <span>v0.4.0</span></h3>
+ <h3><a href="./merge-guide/">Merge Guide</a> <span>v0.4.1</span></h3>
  <p>Choose a project, test a fix and follow your PR through maintainer review.</p>
  <a class="numbers" href="./analytics/"><div><strong id="guide-count">—</strong> npm downloads · 30 days</div><svg viewBox="0 0 120 42" aria-hidden="true" id="guide-bars"></svg></a>
  <div class="actions"><a class="primary" href="./merge-guide/#journey">Plan a PR →</a>
@@ -51,7 +51,7 @@
  <a href="./merge-guide/#benchmark" aria-label="Merge Guide token benchmark">Tokens</a></div>
 </article>
 <article class="skill trace">
- <h3><a href="./insights/">Codex Insights</a> <span>v0.9.0</span></h3>
+ <h3><a href="./insights/">Codex Insights</a> <span>v0.9.1</span></h3>
  <p>Find recurring errors in local Codex sessions with a private HTML report.</p>
  <a class="numbers" href="./analytics/"><div><strong id="insights-count">—</strong> npm downloads · 30 days</div><svg viewBox="0 0 120 42" aria-hidden="true" id="insights-bars"></svg></a>
  <div class="actions"><a class="primary" href="./insights/#example">Explore a report →</a>
@@ -59,7 +59,7 @@
  <a href="./insights/#benchmark" aria-label="Codex Insights token benchmark">Tokens</a></div>
 </article>
 <article class="skill nurse">
- <h3><a href="./actions-nurse/">Actions Nurse</a> <span>v0.1.2</span></h3>
+ <h3><a href="./actions-nurse/">Actions Nurse</a> <span>v0.1.3</span></h3>
  <p>Trace a failed GitHub Actions step to the log line that explains it.</p>
  <a class="numbers" href="./analytics/"><div><strong id="nurse-count">—</strong> npm downloads · 30 days</div><svg viewBox="0 0 120 42" aria-hidden="true" id="nurse-bars"></svg></a>
  <div class="actions"><a class="primary" href="./actions-nurse/#field-tests">Trace a failure →</a>
@@ -67,7 +67,7 @@
  <a href="./actions-nurse/#benchmark" aria-label="Actions Nurse token benchmark">Tokens</a></div>
 </article>
 </section>
-<div class="note"><span id="fresh" role="status">Checking all three skills with npm…</span> <a href="./analytics/">Compare downloads →</a></div>
+<div class="note"><span id="fresh" role="status">Checking all three skills with npm…</span> <a href="#upgrade">Upgrade all three skills ↓</a> <a href="./analytics/">Compare downloads →</a></div>
 <section class="compare" id="compare"><h2>Which skill fits?</h2>
 <div class="comparison" aria-hidden="true"><span>Skill</span><span>Start with</span><span>Get back</span></div>
 <a class="comparison merge" href="./merge-guide/#helpers"><strong>Merge Guide</strong><span>A target organization, repository, issue or PR</span><span>A project shortlist, a tested fix or the next step in review</span></a>
@@ -75,7 +75,7 @@
 <a class="comparison nurse" href="./actions-nurse/"><strong>Actions Nurse</strong><span>A public run URL or sanitized excerpt</span><span>A cited diagnosis and one safe next check</span></a>
 </section>
 <section class="results" id="benchmarks" aria-labelledby="benchmarks-title">
- <span class="kicker">Published version → source preview</span>
+ <span class="kicker">Benchmark · earlier release → measured preview</span>
  <h2 id="benchmarks-title">Tokens per task</h2>
  <p>Each pair repeats one task in fresh chats. Bold totals include startup, later uncached input and output. Cached input appears separately.</p>
  <div class="shelf">
@@ -95,13 +95,31 @@
   <p>Synthetic CI failure<br><strong>11,338 → 10,329</strong><br>Cached input 20,546 → 19,069</p>
  </div>
  </div>
- <p>Compare versions within each skill. Tasks differ across skills, and the shared weekly meter cannot measure one chat’s exact cost.</p>
+ <p>These runs measured development previews before final review edits. Compare versions within each skill. Tasks differ across skills, and the shared weekly meter cannot measure one chat’s exact cost.</p>
 </section>
-<section class="results"><h2>Release checks</h2><div class="shelf">
+<section class="results" id="upgrade" aria-labelledby="upgrade-title">
+ <span class="kicker">Lite releases</span>
+ <h2 id="upgrade-title">Upgrade your skills</h2>
+ <div class="shelf">
+  <div><h3>Merge Guide <span>v0.4.1</span></h3>
+   <p>Choose your original target and scope. Preview the upgrade before applying it. Edited copies require a manual comparison.</p>
+   <p><a href="./merge-guide/#install">Upgrade Merge Guide →</a> · <a href="https://github.com/mangeshraut712/mangeshs-merge-guide/releases/tag/v0.4.1">Release notes</a></p>
+  </div>
+  <div><h3>Codex Insights <span>v0.9.1</span></h3>
+   <p>Update the CLI and refresh the plugin separately if you use <code>$insights</code>. Open a new thread to load the changes.</p>
+   <p><a href="./insights/#install">Upgrade Insights →</a> · <a href="https://github.com/mangeshraut712/codex-insights/releases/tag/v0.9.1">Release notes</a></p>
+  </div>
+  <div><h3>Actions Nurse <span>v0.1.3</span></h3>
+   <p>Preview the install location. Back up the existing folder outside the skills directory before installing the new copy.</p>
+   <p><a href="./actions-nurse/#install">Upgrade Actions Nurse →</a> · <a href="https://github.com/mangeshraut712/actions-nurse/releases/tag/v0.1.3">Release notes</a></p>
+  </div>
+ </div>
+</section>
+<details class="results"><summary>Previous release checks</summary><div class="shelf">
 <div><h3>Merge Guide <span>v0.4.0</span></h3><p>All <a href="https://github.com/mangeshraut712/mangeshs-merge-guide/actions/runs/52519025086">12 release jobs</a> passed. <a href="./merge-guide/#benchmark">Compare v0.3.1 and v0.4.0</a> on the same Intel issue, from reproduction to a replay of the maintainer merge.</p></div>
 <div><h3>Codex Insights <span>v0.9.0</span></h3><p>All <a href="https://github.com/mangeshraut712/codex-insights/actions/runs/50054464874">191 unit tests</a> passed. In a <a href="./insights/#results">two-session simulation</a>, the local report flagged both failed Git commands without making a model call.</p></div>
 <div><h3>Actions Nurse <span>v0.1.2</span></h3><p>All <a href="https://github.com/mangeshraut712/actions-nurse/actions/runs/50128281089">173 Python tests</a> passed. <a href="./actions-nurse/#field-tests">Try three real failures from 16 Codex sessions.</a></p></div>
-</div></section>
+</div></details>
 <section id="support" class="pair"><div><h2>Support my work</h2>
 <p>All three skills are free under the MIT license. Sponsorship helps me test new releases and maintain the installers.</p></div>
 <div class="actions"><a class="primary" href="https://github.com/sponsors/mangeshraut712"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21C7 17 2 13 2 8a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 5-5 9-10 13Z"/></svg> GitHub Sponsors</a><a href="https://buymeacoffee.com/mangeshraut">Buy Me a Coffee ↗</a></div></section>

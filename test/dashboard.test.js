@@ -1,5 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
+import {createHash} from 'node:crypto'
 import {readFileSync} from 'node:fs'
 import {delayUntilCheck, restoreReport} from '../docs/analytics/refresh.js'
 import {checkUpdate, change, completeReport, daysEnding, packages, readReport, totals, validate} from '../docs/analytics/metrics.js'
@@ -200,5 +201,35 @@ test('replay totals count startup once and match the CLI counters and skill over
       assert.equal(budgets[1] - budgets[0], 428)
       assert.match(section, /replays submitted no new PR/)
     }
+  }
+})
+
+test('upgrade links, install commands and GitHub releases agree on the current versions', () => {
+  const home = readFileSync(new URL('../docs/index.html', import.meta.url), 'utf8')
+  const cards = home.split('id="install"')[1].split('</section>')[0]
+  const upgrades = home.split('id="upgrade"')[1].split('</section>')[0]
+  const versions = [JSON.parse(readFileSync(new URL('../package.json', import.meta.url))).version, '0.9.1', '0.1.3']
+  const repos = ['mangeshs-merge-guide', 'codex-insights', 'actions-nurse']
+  for (const [i, slug] of ['merge-guide', 'insights', 'actions-nurse'].entries()) {
+    const detail = readFileSync(new URL('../docs/' + slug + '/index.html', import.meta.url), 'utf8')
+    const version = versions[i]
+    const card = cards.split('href="./' + slug + '/"')[1].split('</article>')[0]
+    assert.ok(card.includes('<span>v' + version + '</span>'))
+    assert.ok(upgrades.includes('href="./' + slug + '/#install"'))
+    assert.ok(upgrades.includes('https://github.com/mangeshraut712/' + repos[i] + '/releases/tag/v' + version))
+    assert.ok(detail.split('id="command"')[1].split('</code>')[0].includes(packages[i] + '@' + version + ' '))
+  }
+})
+
+test('Actions Nurse downloads match the checksums of the advertised release', () => {
+  const dir = new URL('../docs/actions-nurse/', import.meta.url)
+  const page = readFileSync(new URL('index.html', dir), 'utf8')
+  const version = page.match(/class="meta"[^>]*>[^<]*v(\d+\.\d+\.\d+)/)[1]
+  const names = ['actions-nurse.zip', 'mangeshraut712-actions-nurse-' + version + '.tgz']
+  const sums = readFileSync(new URL('SHA256SUMS', dir), 'utf8').trim().split(/\r?\n/)
+  for (const name of names) {
+    const digest = createHash('sha256').update(readFileSync(new URL(name, dir))).digest('hex')
+    assert.ok(sums.includes(digest + '  ' + name))
+    assert.ok(page.includes('download href="' + name))
   }
 })

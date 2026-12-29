@@ -26,13 +26,13 @@
 </nav></header>
 <nav class="library wrap" aria-label="Skill pages"><a class="merge" href="../merge-guide/">Merge Guide</a><a class="trace" href="../insights/">Codex Insights</a><a class="nurse" aria-current="page" href="../actions-nurse/">Actions Nurse</a></nav><main id="main" class="wrap nurse">
 <section class="hero">
-<div class="cover nurse"><span class="meta">Skill 03 &nbsp; / &nbsp; v0.1.2</span><h1>Actions Nurse</h1>
+<div class="cover nurse"><span class="meta">Skill 03 &nbsp; / &nbsp; v0.1.3</span><h1>Actions Nurse</h1>
  <img src="pulse.svg?v=10" alt=""></div>
 <div class="intro"><h2>What failed in CI?</h2>
 <p>Give Actions Nurse a sanitized log excerpt or a public run URL. Get the failing step, a quote from the evidence and one check for the person who can act.</p>
 <div class="actions"><a class="primary" href="#install">Install skill ↓</a><a href="#field-tests">Try a run ↓</a></div>
-<div class="actions files"><a download href="actions-nurse.zip">Download ZIP ↓</a><a download href="mangeshraut712-actions-nurse-0.1.2.tgz">npm tarball ↓</a></div>
-<p><a href="SHA256SUMS">Verify checksums</a> · <a href="https://github.com/mangeshraut712/actions-nurse/releases/tag/v0.1.2">GitHub release ↗</a> · <a href="https://www.npmjs.com/package/@mangeshraut712/actions-nurse">npm ↗</a> · <a href="https://github.com/mangeshraut712/actions-nurse">GitHub ↗</a></p></div></section>
+<div class="actions files"><a download href="actions-nurse.zip?v=0.1.3">Download ZIP ↓</a><a download href="mangeshraut712-actions-nurse-0.1.3.tgz">npm tarball ↓</a></div>
+<p><a href="SHA256SUMS?v=0.1.3">Verify checksums</a> · <a href="https://github.com/mangeshraut712/actions-nurse/releases/tag/v0.1.3">GitHub release ↗</a> · <a href="https://www.npmjs.com/package/@mangeshraut712/actions-nurse">npm ↗</a> · <a href="https://github.com/mangeshraut712/actions-nurse">GitHub ↗</a></p></div></section>
 <section class="pair" id="field-tests" aria-labelledby="field-title">
 <div>
 <span class="kicker">Field tests · v0.1.2</span>
@@ -73,22 +73,23 @@
 <section id="install" class="pair">
 <div><span class="kicker">01 / Setup</span><h2>Choose your agent</h2>
 <p>Use Node.js 20+ and Python 3.12. Preview the destination before installing. The installer keeps any existing skill intact.</p>
+<p><b>Upgrading?</b> Move the old folder to a backup outside the skills directory, then install to the original location. Compare local edits before restoring them. <a href="https://github.com/mangeshraut712/actions-nurse/blob/v0.1.3/README.md#upgrade-an-existing-copy">Upgrade instructions ↗</a></p>
 <p>Prefer the ZIP? Unzip it and copy the complete <code>actions-nurse</code> folder into your project’s <code>.agents/skills/</code> if it isn’t already there.</p></div>
 <div class="setup">
  <div id="targets" class="choices" role="group" aria-label="Agent"><button data-target="codex" aria-pressed="true">Codex</button><button data-target="claude" aria-pressed="false">Claude Code</button><button data-target="cursor" aria-pressed="false">Cursor</button></div>
  <div class="shell"><div class="between"><div class="choices" id="mode" role="group" aria-label="Command"><button aria-pressed="true">Preview</button><button aria-pressed="false">Install</button></div><button id="copy">Copy</button></div>
- <code id="command" aria-live="polite">npx @mangeshraut712/actions-nurse@0.1.2 install --target codex --dry-run</code></div>
+ <code id="command" aria-live="polite">npx @mangeshraut712/actions-nurse@0.1.3 install --target codex --dry-run</code></div>
  <small id="message" role="status">Preview lists the destination without installing the skill.</small>
  </div>
 </section>
 <section class="pair"><div><span class="kicker">02 / First task</span><h2>Investigate a failed run</h2>
 <p>In a new session, paste a public run URL after <code>$actions-nurse summary</code> for a three-line report. Omit <code>summary</code> for the full report with source links when available.</p>
 <h3>Check a sanitized log</h3><p>Run the CLI without installing the skill. The first use downloads the npm package.</p>
-<code>npx --yes @mangeshraut712/actions-nurse@0.1.2 triage &lt; sanitized.log</code></div>
+<code>npx --yes @mangeshraut712/actions-nurse@0.1.3 triage &lt; sanitized.log</code></div>
 <div><h3>Replay offline</h3><p>From the extracted ZIP’s parent directory, run the Python demo.</p>
 <code>python3 -I actions-nurse/scripts/replay_ci_case.py</code>
 <p>For the downloaded npm tarball, run this from its folder on macOS or Linux.</p>
-<code>npx --offline --yes --package="$PWD/mangeshraut712-actions-nurse-0.1.2.tgz" actions-nurse demo</code></div></section>
+<code>npx --offline --yes --package="$PWD/mangeshraut712-actions-nurse-0.1.3.tgz" actions-nurse demo</code></div></section>
 <section class="pair" id="examples"><div><span class="kicker">03 / Evidence · Synthetic</span><h2>Two missing exports</h2><p>TS2305 identifies <code>ActiveBurnStreakSummary</code> and <code>estimateRouteBurn</code>. The change author can compare the named imports with the exports of <code>./types</code> and <code>./scoring</code>.</p></div>
 <div><span class="kicker">Historical · Unknown</span><h2>Docker smoke test</h2><p>The <a href="https://github.com/mangeshraut712/actions-nurse/actions/runs/40328653045/job/121591898621">failed job</a> reports exit code 7. The later green run cannot establish the cause. Ask the run owner for the first sanitized error near the health probe.</p></div></section>
 <section class="pair"><h2>Keep logs private</h2><p>The demo runs locally. A public URL triggers anonymous GitHub access. Remove secrets before sharing an excerpt with your assistant. The skill never needs credentials or reruns a job. <a href="https://github.com/mangeshraut712/actions-nurse/actions/runs/50128281089">173 Python tests passed ↗</a></p></section>
