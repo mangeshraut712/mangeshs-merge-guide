@@ -1,6 +1,6 @@
 # Helper catalog
 
-These optional Python 3.10+ scripts live in `scripts/` next to this skill. Version 0.3.0 ships nineteen runtime files. Eighteen are commands. `helper_io.py` is a shared library and is not invoked directly.
+These optional Python 3.10+ scripts live in `scripts/` next to this skill. Version 0.3.1 ships nineteen runtime files. Eighteen are commands. `helper_io.py` is a shared library and is not invoked directly.
 
 The public check summary sends public repository, branch and revision identifiers to api.github.com without credentials. Other live GitHub helpers need an already authenticated `gh` CLI. Evidence analyzers read local JSON. The validation wrapper executes the project commands you supply. Choose trusted checks and review their side effects first. Keep real snapshots outside the skill folder.
 
@@ -42,6 +42,8 @@ A green helper result is not live GitHub certification, merge permission or main
 See [phase guidance](lite.md) and [runtime examples](runtime.md). Use `focus.py guide test` for a single section. Optional failure logs stay in an explicit private directory. Checkpoints store a source map only, keyed by task, head, base and environment. Refresh all live evidence before a decision.
 
 Run `pr_brief.py OWNER/REPO ISSUE --overlap TERM` before costly validation or publication. It reads all open PR pages via authenticated GitHub CLI and returns matching numbers. Exit 3 means inspect potential matches. Check linked and recently merged work separately. Stop on an incomplete read.
+
+Use `focus.py docs FILE` for the [heading index and bounded prose](runtime.md#reading-markdown). The `start` action also looks up the latest public release with a 24-hour GitHub CLI cache. Set `MERGE_GUIDE_NO_UPDATE_CHECK=1` to opt out.
 
 ## One PR
 

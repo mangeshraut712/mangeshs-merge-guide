@@ -101,3 +101,20 @@ test('Lite keeps one reference and a full upgrade restores the catalog',()=>fixt
   await install({...o,upgrade:true});
   assert.deepEqual(await fs.readdir(path.join(o.dest,'references')),['lite.md']);
 }));
+
+test('status compares numeric versions, reports unmanaged copies and never updates',()=>fixture(async o=>{
+  const {status}=await import('../cli/merge-guide.js');
+  const read=()=>status({dest:o.dest,version:'0.10.0'});
+  assert.equal((await read()).state,'missing');
+  await install({...o,version:'0.3.0'});
+  assert.equal((await read()).state,'update-available');
+  assert.equal((await status({dest:o.dest,version:'0.3.0'})).state,'current');
+  assert.equal((await status({dest:o.dest,version:'0.2.0'})).state,'newer-installed');
+  const marker=path.join(o.dest,'.merge-guide-install.json');
+  assert.equal(JSON.parse(await fs.readFile(marker)).version,'0.3.0');
+  await fs.writeFile(marker,'{"version":');
+  assert.equal((await read()).state,'unknown');
+  assert.equal(await fs.readFile(marker,'utf8'),'{"version":');
+  await fs.unlink(marker);
+  assert.equal((await read()).state,'unmanaged');
+}));

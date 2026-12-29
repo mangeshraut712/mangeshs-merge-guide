@@ -1,6 +1,6 @@
 # Documentation
 
-Start with the [project README](../README.md) for the 10-second install, the three-skill map and first use. Current release: **v0.3.0**.
+Start with the [project README](../README.md) for the 10-second install, the three-skill map and first use. Current release: **v0.3.1**.
 
 ## Try and install
 

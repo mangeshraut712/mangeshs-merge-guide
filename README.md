@@ -6,7 +6,7 @@ Merge Guide is a free skill for Codex, Claude Code and Cursor. It helps you take
 
 **If you already contribute:** the same loop adds optional Python helpers for open-PR triage, evidence snapshots, exact-head readiness, CI timing, review maps and contribution reports. A ready helper result is still not permission to merge.
 
-Current release: **[v0.3.0](https://github.com/mangeshraut712/mangeshs-merge-guide/releases/tag/v0.3.0)** · npm [`@mangeshraut712/merge-guide@0.3.0`](https://www.npmjs.com/package/@mangeshraut712/merge-guide)
+Current release: **[v0.3.1](https://github.com/mangeshraut712/mangeshs-merge-guide/releases/tag/v0.3.1)** · npm [`@mangeshraut712/merge-guide@0.3.1`](https://www.npmjs.com/package/@mangeshraut712/merge-guide)
 
 [![Release checks](https://github.com/mangeshraut712/mangeshs-merge-guide/actions/workflows/ci.yml/badge.svg)](https://github.com/mangeshraut712/mangeshs-merge-guide/actions)
 [![npm version](https://img.shields.io/npm/v/@mangeshraut712/merge-guide)](https://www.npmjs.com/package/@mangeshraut712/merge-guide)
@@ -33,22 +33,25 @@ When the preview looks right, drop `--dry-run` for the agent you use:
 npx @mangeshraut712/merge-guide@latest install --target codex
 ```
 
-Replace `codex` with `claude` or `cursor`. To pin this release, use `@mangeshraut712/merge-guide@0.3.0`. An existing installation is refused; use `--upgrade` only for an unchanged managed copy. See [installer options](docs/installer.md).
+Replace `codex` with `claude` or `cursor`. To pin this release, use `@mangeshraut712/merge-guide@0.3.1`. An existing installation is refused; use `--upgrade` only for an unchanged managed copy. See [installer options](docs/installer.md).
 
 After install, start a new agent session and invoke `oss-contribution-insights` (`$oss-contribution-insights` in Codex, `/oss-contribution-insights` in Claude Code or Cursor). Claude Code can also install the [plugin](#claude-code-plugin).
 
 ## Upgrade to Lite
 
-Version 0.3.0 starts with one issue, explicit invocation and no subagents. The npm installer includes [one compact reference](skills/oss-contribution-insights/references/lite.md) and the runtime helpers. Add `--full` for the extended reference library. Both editions keep the same skill name and review requirements.
+Version 0.3.1 starts with one issue, explicit invocation and no subagents. The npm installer includes [one compact reference](skills/oss-contribution-insights/references/lite.md) and the runtime helpers. Add `--full` for the extended reference library. Both editions keep the same skill name and review requirements.
 
-Already installed through npm? Check the destination and previous version, then upgrade an unchanged managed copy.
+**Already installed?** Run the latest installer’s read-only version check with your original target and scope. It works with older managed copies. Preview the upgrade and apply it only to an unchanged managed installation.
 
 ```sh
-npx @mangeshraut712/merge-guide@0.3.0 install --target codex --upgrade --dry-run
-npx @mangeshraut712/merge-guide@0.3.0 install --target codex --upgrade
+npx @mangeshraut712/merge-guide@latest status --target codex
+npx @mangeshraut712/merge-guide@0.3.1 install --target codex --upgrade --dry-run
+npx @mangeshraut712/merge-guide@0.3.1 install --target codex --upgrade
 ```
 
 Use the original target and scope. Manual copies and local edits require [separate handling](docs/installer.md#existing-installations-and-upgrades). A new GitHub or npm release does not change existing installations. Start a new session and invoke `$oss-contribution-insights` in Codex. See the [release notes](CHANGELOG.md) for the changes and limits.
+
+For release notifications on older versions, select **Watch → Custom → Releases** on GitHub. From 0.3.1, the online GitHub scope check can also show a newer stable release. [How the notice works and how to turn it off](docs/installer.md#update-notices).
 
 ## Which skill should I use?
 
@@ -151,8 +154,8 @@ The npm package is `@mangeshraut712/merge-guide`. The installed skill keeps its 
 Use Node.js 22, 24 or 26 (the current CI matrix) and npm:
 
 ```sh
-npx @mangeshraut712/merge-guide@0.3.0 install --target codex --dry-run
-npx @mangeshraut712/merge-guide@0.3.0 install --target codex
+npx @mangeshraut712/merge-guide@0.3.1 install --target codex --dry-run
+npx @mangeshraut712/merge-guide@0.3.1 install --target codex
 ```
 
 Replace `codex` with `claude` or `cursor`. The dry run shows the destination without writing; an existing installation is refused. To keep the installation in a project, run from that project's root and add `--scope project`. The version pin makes these commands reproducible. See [installer options and safe upgrades](docs/installer.md).
@@ -181,6 +184,8 @@ Replace `codex` with `claude` or `cursor` for that runtime. Add `--scope project
 Release checks passed on native Linux, macOS and Windows runners with Node 22, 24 and 26, including packed CLI installation, file integrity, dry runs and no-overwrite behavior. This is not a promise of support in every IDE or AI platform.
 
 ## Use the skill
+
+Invoke the skill explicitly. Use the [fresh CLI options](skills/oss-contribution-insights/references/runtime.md#fresh-cli) when you need only local tools and GitHub CLI. For large repositories, start with [document headings](skills/oss-contribution-insights/references/runtime.md#reading-markdown) and the affected source. Group [reproduction and checks](skills/oss-contribution-insights/references/runtime.md#fewer-model-interactions). A [single foreground wait](skills/oss-contribution-insights/references/runtime.md#waiting-for-feedback) gathers CI and review updates. Read missing evidence before acting.
 
 For one fix, start with the reported symptom and relevant paths. Request a [phase](skills/oss-contribution-insights/references/lite.md) only when needed. The [helper catalog](skills/oss-contribution-insights/references/helpers.md) covers compact checks, overlap detection and live PR evidence. The manual copy below includes all references.
 

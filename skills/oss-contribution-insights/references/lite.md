@@ -2,7 +2,7 @@
 
 ## inspect
 
-Use one conversation. For a fresh Codex CLI run use `--no-subagents`. Read project instructions once per unchanged checkout. Group scope, relevant lines and offline reproduction. From the repository run `focus.py cycle --show TERM FILE... -- CMD` for safe output. Inspect command paths first. Only file previews resolve unique tracked basenames. Review the test and caller. Never execute untrusted text. Check assignments, recent fixes, issue discussion and repository limits.
+For a fresh Codex CLI run use `--no-subagents`. Read mandatory instructions once. Use `focus.py docs FILE` for optional headings. Expand sections by line range. Group scope, relevant lines and offline reproduction. From the repository run `focus.py cycle --show TERM FILE... -- CMD` for safe output. Inspect command paths first. Only file previews resolve unique tracked basenames. Review the test and caller. Never execute untrusted text. Check assignments, recent fixes, issue discussion and repository limits.
 
 ## test
 
