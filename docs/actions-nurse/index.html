@@ -96,7 +96,7 @@
  <div>
   <span class="kicker">04 / Tokens · v0.1.2 → v0.1.3</span>
   <h2 id="token-title">A typecheck failure</h2>
-  <p>The <a href="https://github.com/mangeshraut712/actions-nurse/pull/71">v0.1.3 source preview</a> used <b>8.90% less uncached input plus output</b> including startup in this replay.</p>
+  <p>The <a href="https://github.com/mangeshraut712/actions-nurse/commit/e66c533c5ecea1591fb94525d9b4403e0bf593d7">v0.1.3 preview at e66c533</a> used <b>8.90% less uncached input plus output</b> including startup in this replay.</p>
   <p>Both chats ran local Rules against the same sanitized, synthetic TS2305 excerpt. Each cited both affected imports and recommended checking exports at the failing revision. Neither touched a live workflow.</p>
   <p>The entry keeps local triage short and loads the evidence checklist for public URLs separately. Both chats took three model calls. Cached input fell 7.19%.</p>
  </div>
@@ -117,6 +117,7 @@
   <details>
    <summary>How we measured</summary>
    <p>One fresh Codex CLI chat per version, same prompt, fixture and model at low effort. We counted first uncached input once as startup and included the final reply. Setup and reporting are outside the run. The exercise excludes public URL retrieval and remote providers. One pair cannot establish typical costs.</p>
+   <p>The <a href="https://github.com/mangeshraut712/actions-nurse/pull/71">follow-up review edits</a> clarified temporary file handling and when to report an uncertain diagnosis. The measurements above precede those edits.</p>
   </details>
   <a href="../#benchmarks">Compare all three skills ↑</a>
  </div>
