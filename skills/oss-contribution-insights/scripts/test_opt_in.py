@@ -37,3 +37,5 @@ class OptIn(unittest.TestCase):
         self.assertLess(phase.index(verify), phase.index("journey.py receipt"))
         self.assertIn("identical tested and merged trees", phase)
         self.assertIn("On mismatch or missing evidence stop", phase)
+        self.assertIn("Current role cannot prove past authority", phase)
+        self.assertIn("Never post automatically", phase)

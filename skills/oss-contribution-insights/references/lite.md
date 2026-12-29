@@ -22,6 +22,6 @@ Use `focus.py checkpoint OWNER/REPO#N BASE_SHA ENV` on a clean checkout. Supply 
 
 ## finish
 
-After merge run `pr_brief.py OWNER/REPO PR --verify ISSUE BASE_BRANCH HEAD_SHA` with the tested head for each linked issue. Without one verify merge, base, head, ancestry and identical tested and merged trees directly. On mismatch or missing evidence stop and inspect or retest.
+After merge run `pr_brief.py OWNER/REPO PR --verify ISSUE BASE_BRANCH HEAD_SHA` with tested head per linked issue. Without one verify merge, base, head, ancestry and identical tested and merged trees directly. On mismatch or missing evidence stop and inspect or retest.
 
-Use `journey.py receipt OWNER/REPO PR`. Check author, merger, time and maintainer role at that revision. Separate bots, self-merges and unknowns. Privately celebrate only verified merges with link, impact, credit and lesson. Never post automatically.
+Use `journey.py receipt OWNER/REPO PR`. Check author, merger and time. Verify maintainer status from records at merge. Current role cannot prove past authority. Separate bots, self-merges and unknowns. Celebrate verified merges privately with link, impact, credit and lesson. Never post automatically.
