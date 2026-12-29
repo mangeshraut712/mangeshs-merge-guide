@@ -62,7 +62,7 @@
  <div>
   <span class="kicker">04 / Tokens · v0.9.0 → v0.9.1</span>
   <h2 id="token-title">A private session report</h2>
-  <p>The <a href="https://github.com/mangeshraut712/codex-insights/pull/54">v0.9.1 source preview</a> used <b>14.70% less uncached input plus output</b> including startup in this replay.</p>
+  <p>The <a href="https://github.com/mangeshraut712/codex-insights/commit/993ece7e97e2a17894e3076d7dcbfeedadb2d41f">v0.9.1 preview at 993ece7</a> used <b>14.70% less uncached input plus output</b> including startup in this replay.</p>
   <p>Both chats ran the local wrapper against two synthetic sessions. Each found 3,000 historical tokens including 1,800 cached. The table measures what the agent used to generate and check the report.</p>
   <p>The shorter entry loads advanced routes and interpretation on demand. Model calls dropped from four to three. Cached input fell 42.17%.</p>
  </div>
@@ -83,6 +83,7 @@
   <details>
    <summary>How we measured</summary>
    <p>One fresh Codex CLI chat per version, same prompt, fixture and model at low effort. We counted first uncached input once as startup and included the final reply. Setup and reporting are outside the run. Both used a writable cache directory. We excluded a failed cache setup and a superseded draft. One pair cannot establish typical costs.</p>
+   <p>The <a href="https://github.com/mangeshraut712/codex-insights/pull/54">follow-up review edits</a> clarified plugin prompts and which aggregates to read for a workflow review. The measurements above precede those edits.</p>
   </details>
   <a href="../#benchmarks">Compare all three skills ↑</a>
  </div>
