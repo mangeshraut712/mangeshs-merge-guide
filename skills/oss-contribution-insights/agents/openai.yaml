@@ -1,6 +1,6 @@
 interface:
   display_name: Mangesh’s Merge Guide
-  short_description: Work on one GitHub issue or PR in Lite mode
+  short_description: Find a project, fix one issue or verify a merge
   default_prompt: Use $oss-contribution-insights in Lite mode for the issue or PR I specify.
 policy:
   allow_implicit_invocation: false

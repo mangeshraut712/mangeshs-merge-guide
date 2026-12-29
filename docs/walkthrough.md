@@ -12,6 +12,8 @@ This needs Claude Code 2.1.275 or later; on older versions, see [troubleshooting
 
 ## 2. Pick one issue
 
+If you know only the organization, try [the discovery prompt](../README.md#start-with-an-organization). Compare human review activity, policy and a test you can actually run. Ask for one choice and a fallback. When an issue already has a working fix, avoid a duplicate and investigate another candidate.
+
 Ask for help choosing, and give Claude the repository you care about:
 
 ```text
@@ -90,3 +92,8 @@ python3 scripts/merge_stats.py --author YOUR_LOGIN
 Then compare the result with [lessons from 105 merged PRs](../skills/oss-contribution-insights/references/lessons-from-merges.md).
 
 The skill never merges, approves or pings on your behalf. Every one of those actions is yours to take.
+
+
+## 7. Verify a maintainer merge and celebrate
+
+Ask the agent to check the PR after you see the merge event. Confirm the author, actor, branch, time and commit. A green check alone leaves the PR open. Check the linked issue separately. Credit maintainers only when you can verify their role. Use the [Stickler example](../README.md#celebrate-a-verified-merge) to write a short private recap with a link, the user benefit and what you learned.

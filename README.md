@@ -1,28 +1,46 @@
 # Mangesh’s Merge Guide
 
-Take one GitHub issue from a reproducible bug to a tested fix and a reviewable pull request. Already have a PR? Find out what is blocking it and who can act next.
+Start with a GitHub organization you care about. Find a repository that fits your skills, choose a useful issue, test a fix and follow your pull request through maintainer review. When it lands, see who merged it and celebrate the change you made.
 
-**[Release v0.3.1](https://github.com/mangeshraut712/mangeshs-merge-guide/releases/tag/v0.3.1)** · [Interactive setup](https://mangeshraut712.github.io/mangeshs-merge-guide/merge-guide/) · [npm](https://www.npmjs.com/package/@mangeshraut712/merge-guide) · [Download Lite ZIP](https://github.com/mangeshraut712/mangeshs-merge-guide/releases/download/v0.3.1/Merge-Guide-Lite-0.3.1.zip)
+**[Release v0.4.0](https://github.com/mangeshraut712/mangeshs-merge-guide/releases/tag/v0.4.0)** · [Interactive setup](https://mangeshraut712.github.io/mangeshs-merge-guide/merge-guide/) · [npm](https://www.npmjs.com/package/@mangeshraut712/merge-guide) · [Download Lite ZIP](https://github.com/mangeshraut712/mangeshs-merge-guide/releases/download/v0.4.0/Merge-Guide-Lite-0.4.0.zip)
 
 [![Release checks](https://github.com/mangeshraut712/mangeshs-merge-guide/actions/workflows/ci.yml/badge.svg)](https://github.com/mangeshraut712/mangeshs-merge-guide/actions)
 [![npm version](https://img.shields.io/npm/v/@mangeshraut712/merge-guide)](https://www.npmjs.com/package/@mangeshraut712/merge-guide)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![npm downloads per week](https://img.shields.io/npm/dw/@mangeshraut712/merge-guide)](https://www.npmjs.com/package/@mangeshraut712/merge-guide)
 
-**First time here?** Choose your platform below, start a new chat and ask for an issue assessment. Lite works on one task at a time. You decide when the agent may edit, publish or merge.
+**[Build a contribution prompt](https://mangeshraut712.github.io/mangeshs-merge-guide/merge-guide/#journey)** · [Get installation commands](https://mangeshraut712.github.io/mangeshs-merge-guide/merge-guide/#install) · [See a real merge](#celebrate-a-verified-merge)
+
+**Start anywhere.** Give the skill an organization, repository, issue or pull request. It can skip the earlier steps. Lite works on one contribution at a time. You control edits and publication. The project decides whether to merge.
 
 ## Table of contents
 
-1. [Choose your platform](#choose-your-platform)
+1. [Start with an organization](#start-with-an-organization) · [Choose your platform](#choose-your-platform)
 2. [Features](#features)
 3. [Install and invoke](#terminal-installer) · [ChatGPT dots](#chatgpt-dots) · [Grok Bot](#grok-bot) · [Grok Build and Cursor](#grok-build-and-cursor) · [Claude Code](#claude-code-plugin) · [Codex](#codex) · [Other agents](#other-agents-and-manual-installation)
 4. [Prompts for issues, fixes and reviews](#use-the-skill)
-5. [From issue to merge](#from-issue-to-merge) · [Blocked PRs](#when-checks-pass-but-a-pr-is-still-blocked)
+5. [From issue to merge](#from-issue-to-merge) · [Blocked PRs](#when-checks-pass-but-a-pr-is-still-blocked) · [Celebrate a verified merge](#celebrate-a-verified-merge)
 6. [Lite, full references and usage](#lite-and-full-references)
 7. [Commands and evidence helpers](#optional-evidence-helpers) · [Install from source](#quick-start-from-source)
 8. [Check your version and upgrade](#upgrade-to-lite) · [Troubleshooting](#troubleshooting)
 9. [Privacy and permissions](#privacy-and-scope) · [Validation](#validation-and-examples)
 10. [Related tools](#which-skill-should-i-use) · [Contribute](#contributing) · [Credits](#credits-and-license)
+
+## Start with an organization
+
+After [installing](#terminal-installer), select the skill in your agent. Try this prompt with an organization, your experience and the time you have.
+
+> Use Merge Guide (`oss-contribution-insights`). I want to contribute to awslabs. I know Python and have two hours. Compare up to three active repositories. Recommend one issue I can reproduce locally. Explain why it fits, link the evidence and stop before claiming or editing anything.
+
+| Where you are | What to give the agent | What to expect |
+| --- | --- | --- |
+| Organization | GitHub org, language, interests and time budget | A small shortlist based on activity, actual human reviews, contribution policy and test setup |
+| Repository | `OWNER/REPO` or a URL | One recommended issue, its expected behavior and any competing work |
+| Issue | Link, symptom and useful file paths | A reproduction, focused local patch and regression evidence within the authorized scope |
+| Pull request | PR link and current review goals | A review checklist, draft responses and the next owner |
+| Merge | PR link and linked issue | Verified status, actor, branch, commit, issue state and a short private recap |
+
+If a repo is archived, closed to outside contributions or hard to test in the available time, explain the tradeoff and try another candidate. Unassigned issues can have active work in the discussion. Check recent comments and linked PRs before committing to a fix.
 
 ## Choose your platform
 
@@ -45,6 +63,7 @@ The installer accepts exactly three target names — `codex`, `claude` and `curs
 
 | What you need | What the guide helps you do |
 | --- | --- |
+| Find a project | Shortlist public repositories and issues with optional language and label filters. Skip discovery for a known issue. |
 | Pick a useful issue | Read contribution rules, check assignments and look for overlapping or already merged fixes. |
 | Reproduce a bug | Capture the failing input, expected behavior, actual result and smallest reliable test. |
 | Make a focused fix | Inspect the relevant code, preserve unrelated edits and test the regression plus a nearby working case. |
@@ -52,6 +71,7 @@ The installer accepts exactly three target names — `codex`, `claude` and `curs
 | Draft a PR | Explain the problem, change, proof, limitations and next owner in the repository’s format. |
 | Respond to review | Match each finding to a code change, test or reasoned response. Draft replies for review. |
 | Check merge readiness | Compare the tested commit with the current PR, check approvals, rules, CI and unresolved threads. Verify the merged tree and issue state afterward. |
+| Celebrate a merge | Record what landed and who merged it. Distinguish people, automation, self-merges and missing evidence. |
 | Resume or triage | Reuse a local checkpoint for unchanged work, refresh live evidence and group open PRs by next action. |
 | Track contributions | Use optional local evidence reports to distinguish landed work, pending work and duplicate records. |
 
@@ -81,7 +101,7 @@ npx @mangeshraut712/merge-guide@latest install --target cursor
 ```
 
 - For one project, run both commands from its root with `--scope project`. Check the destination before committing project files.
-- To reproduce this release, replace `@latest` with `@0.3.1`. For existing copies, follow [upgrade instructions](#upgrade-to-lite).
+- To reproduce this release, replace `@latest` with `@0.4.0`. For existing copies, follow [upgrade instructions](#upgrade-to-lite).
 - Open a new agent session, locate the skill and try a [read-only request](#use-the-skill). The installer copies files. Your agent still needs access to the repository and any tools you want it to run.
 
 ### ChatGPT dots
@@ -96,7 +116,7 @@ For a desktop chat, type `@` and select the skill if it appears. GitHub app acce
 
 ### Grok Bot
 
-Start with a one-time request. Share the [pinned skill instructions](https://github.com/mangeshraut712/mangeshs-merge-guide/blob/v0.3.1/skills/oss-contribution-insights/SKILL.md) and an issue link the Bot can access. If it cannot open links, paste the relevant public text. This portable prompt also works for chat-only tools.
+Start with a one-time request. Share the [pinned skill instructions](https://github.com/mangeshraut712/mangeshs-merge-guide/blob/v0.4.0/skills/oss-contribution-insights/SKILL.md) and an issue link the Bot can access. If it cannot open links, paste the relevant public text. This portable prompt also works for chat-only tools.
 
 > Use the Merge Guide workflow for OWNER/REPO#123. Check the project rules, ownership and existing fixes. Give me reproduction steps, a minimal test plan and the next owner. Separate observations from proposed checks. If you cannot access the repository or execute commands, list what remains unverified. Do not publish anything.
 
@@ -139,7 +159,7 @@ $oss-contribution-insights Reproduce OWNER/REPO#123 locally and report the faili
 
 ### Other agents and manual installation
 
-Download the [Lite ZIP](https://github.com/mangeshraut712/mangeshs-merge-guide/releases/download/v0.3.1/Merge-Guide-Lite-0.3.1.zip) or use the [full source folder](skills/oss-contribution-insights). Review the files and import the complete `oss-contribution-insights` directory into the agent’s documented skills location. Keep `SKILL.md`, `scripts/`, `references/`, assets and the license together.
+Download the [Lite ZIP](https://github.com/mangeshraut712/mangeshs-merge-guide/releases/download/v0.4.0/Merge-Guide-Lite-0.4.0.zip) or use the [full source folder](skills/oss-contribution-insights). Review the files and import the complete `oss-contribution-insights` directory into the agent’s documented skills location. Keep `SKILL.md`, `scripts/`, `references/`, assets and the license together.
 
 For a custom destination, replace the example path with the exact new folder. Preview first, then remove `--dry-run` if correct. Use `--dest` on its own without `--target`.
 
@@ -158,6 +178,7 @@ Select the skill for your platform, then paste one request. Replace `OWNER/REPO`
 | Assess an issue | “Check OWNER/REPO#123 for project rules, existing claims and competing fixes. Recommend whether to proceed. No edits or comments.” |
 | Fix locally | “A blank date crashes the importer in `src/importer.py`. Reproduce it, add a regression test, fix it locally and test a valid date. Show commands and results. Stop before pushing.” |
 | Draft a pull request | “Review my diff against the base branch. Draft the PR using the project template. Include test evidence and skipped checks. Keep it local.” |
+| Submit after review | “Show me the target repository, base, proposed branch, final diff and test results. Check duplicates and signoffs. Wait for my approval before pushing or opening a PR. Leave the merge to the maintainer.” |
 | Review an open PR | “Inspect OWNER/REPO#456 at its current commit. Group unresolved feedback and failed checks by owner. Draft replies without posting.” |
 | Check readiness | “Check approvals, required CI, conflicts, branch rules and all review threads on OWNER/REPO#456. Report blockers. Do not merge.” |
 | Verify a merge | “Check whether PR #456 landed on main, compare the merged tree with the tested revision and confirm the status of issue #123.” |
@@ -167,7 +188,7 @@ Select the skill for your platform, then paste one request. Replace `OWNER/REPO`
 1. **Check scope.** Read the repository rules, including AI use, ownership and required signoffs. If another PR already fixes the issue, inspect it before starting a second implementation.
 2. **Reproduce.** Show a failure on the original revision through the interface users call. Record missing prerequisites if reproduction is blocked.
 3. **Fix and test.** Change the smallest relevant area, rerun the regression and check a nearby case. Review the diff and repeat the duplicate check before expensive validation or publication.
-4. **Prepare the PR.** Include the issue, change, evidence and limitations. Obtain authorization before pushing, opening a PR or posting a reply.
+4. **Prepare and submit the PR.** Confirm the fork, feature branch, upstream base and signoffs. Include the issue, change, evidence and limitations. Obtain authorization before pushing, opening a PR or posting a reply. Save the PR link and tested commit.
 5. **Review the current commit.** Inspect checks, permissions, rules, approvals and unresolved conversations, including outdated threads. Refresh evidence when the code changes.
 6. **Verify the outcome.** Merge only with authorization and satisfied repository requirements. Confirm what landed and whether the linked issue closed. Otherwise report the blocker and next owner.
 
@@ -188,6 +209,16 @@ See the [first contribution walkthrough](docs/walkthrough.md), [review examples]
 | Required reviewer has not responded | `awaiting_review` | Wait for review. Avoid repeated requests. |
 | Changes were requested and a fix was pushed | `awaiting_rereview` | Verify the fix addresses the feedback and follow the project’s review process. |
 | Approval is visible but thread data is incomplete | `inspect_gates` | Retrieve the remaining threads and branch rules before deciding readiness. |
+
+## Celebrate a verified merge
+
+**An example from AWS Labs.** [Stickler issue #541](https://github.com/awslabs/stickler/issues/541) reported that warnings pointed to the library instead of the caller. [PR #553](https://github.com/awslabs/stickler/pull/553) tested the warning location and fixed it. The [maintainer list at the merge](https://github.com/awslabs/stickler/blob/f6a0493e13df0733d4678c965dc73ac6ef9ae06d/MAINTAINERS.md) identifies the person who accepted the change.
+
+> 🎉 Merged! On 11 November 2026, maintainer @sromoam merged @mangeshraut712’s PR #553 into `dev`. The warning now points developers to their own code. Issue #541 closed. The useful regression check was the caller’s file and line.
+
+For your own contribution, ask the agent to leave merging to the maintainer and check the PR again when you return. A green check, an approval or a closed PR alone cannot establish a merge. Verify the author before calling it yours, and confirm the actor’s role from project records before crediting a maintainer. A bot merge, self-merge or unknown role deserves an accurate label. Check linked issue closure separately.
+
+The recap stays private unless you explicitly request publication. [Try the celebration](https://mangeshraut712.github.io/mangeshs-merge-guide/merge-guide/#merged) or run the read-only commands below.
 
 ## Lite and full references
 
@@ -212,6 +243,16 @@ python3 skills/oss-contribution-insights/scripts/ledger.py summary skills/oss-co
 python3 skills/oss-contribution-insights/scripts/contribution_report.py skills/oss-contribution-insights/assets/example-contributions.json
 ```
 
+**Find a project or check a merge.** With an authenticated GitHub CLI, try these independent read-only examples from the repository root. The first two return live samples. The third reads a historical PR.
+
+```sh
+python3 skills/oss-contribution-insights/scripts/journey.py repos awslabs --language Python
+python3 skills/oss-contribution-insights/scripts/journey.py issues awslabs/stickler
+python3 skills/oss-contribution-insights/scripts/journey.py receipt awslabs/stickler 553
+```
+
+Replace the organization, repository and PR number with your own. Omit `--language` to widen the search, or add `--label "help wanted"` to the issues command. Each search returns at most three candidates from the first ten recently updated public results. A receipt checks GitHub’s merge record and may look up the merger’s current role. Historical roles, linked issue state and the tested tree need separate evidence.
+
 **Read live GitHub evidence** with an authenticated GitHub CLI (`gh`). Replace the examples with a repository, issue number, search term and PR number you can access.
 
 ```sh
@@ -225,6 +266,7 @@ An overlap match needs inspection. An empty result can miss duplicates. For a bo
 
 | Task | Helpers |
 | --- | --- |
+| Repository discovery, issue shortlists and merge receipts | `journey.py` |
 | Focused reads, checks and cached evidence | `focus.py`, `verification_cache.py` |
 | Scope, claims and possible duplicates | `pr_brief.py`, `issue_claims.py`, `duplicate_pr_detector.py` |
 | PR evidence and public checks | `collect_pr_evidence.py`, `collect_pr_batch.py`, `public_checks.py` |

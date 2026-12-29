@@ -42,6 +42,9 @@ try {
     const status = [...exec, 'status', '--target', target, '--scope', 'project'];
     assert.equal(JSON.parse(run(status, temp)).state, 'current');
     assert.equal(marker.edition, 'lite');
+    assert.ok(marker.files['scripts/journey.py']);
+    const phases = await fs.readFile(path.join(dest, 'references/lite.md'), 'utf8');
+    for (const phase of ['discover','finish']) assert.ok(phases.includes('## ' + phase));
     assert.deepEqual(Object.keys(marker.files).filter(k => k.startsWith('references/')), ['references/lite.md']);
     for (const name of ['focus', 'pr_brief', 'public_checks', 'verification_cache']) {
       assert.ok(marker.files['scripts/' + name + '.py']);
