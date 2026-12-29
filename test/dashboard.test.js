@@ -90,6 +90,23 @@ test('every published page links all three skills, support and download data', (
   }
 })
 
+test('local page assets and cross-page skill links resolve from the Pages subdirectory', () => {
+  const root = new URL('../docs/', import.meta.url)
+  for (const dir of ['', 'merge-guide/', 'insights/', 'actions-nurse/', 'analytics/']) {
+    const url = new URL(dir + 'index.html', root)
+    const page = readFileSync(url, 'utf8')
+    for (const [, ref] of page.matchAll(/(?:href|src|srcset)="([^"]+)"/g)) {
+      if (ref.startsWith('https:') || ref.startsWith('#')) continue
+      const target = new URL(ref, url)
+      assert.ok(target.href.startsWith(root.href), dir + ' link escapes site root: ' + ref)
+      const file = target.pathname.endsWith('/') ? new URL('index.html', target) : target
+      const content = readFileSync(file)
+      assert.ok(content.length > 0, ref)
+      if (target.hash) assert.ok(content.includes('id="' + target.hash.slice(1) + '"'), ref)
+    }
+  }
+})
+
 test('automatic updates accept first reports and corrections but preserve confirmed data on outages', () => {
   const pending = [['2026-12-16', 10, 20, null]]
   const first = [['2026-12-17', 11, 21, 0]]

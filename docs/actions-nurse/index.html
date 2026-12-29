@@ -5,11 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Actions Nurse · Mangesh’s Skills</title>
 <meta name="description" content="Diagnose a failed GitHub Actions step with cited evidence and one safe next check.">
-<meta name="theme-color" content="#f8f8f4">
+<meta name="theme-color" content="#090909">
 <meta property="og:title" content="Actions Nurse · Mangesh’s Skills">
 <meta property="og:description" content="Diagnose a failed GitHub Actions step with cited evidence and one safe next check.">
-<link rel="stylesheet" href="../site.css?v=9">
-<link rel="icon" href="../branch.svg?v=6" type="image/svg+xml">
+<link rel="preload" href="../fonts/unbounded-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../site.css?v=10">
+<link rel="icon" href="../branch.svg?v=7" type="image/svg+xml">
 
 
 <script type="module" src="../setup.js"></script>
@@ -17,15 +18,15 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header><nav class="wrap" aria-label="Main">
- <a class="brand" aria-label="Mangesh Raut" href="../"><svg width="39" height="32" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 32"><path d="M0 30V2h7l7 12 7-12h7L14 26 7 14v16zm17 0L33 2h7L24 30zm12 0 6-11 5 11z" fill="#161719"/></svg>Mangesh Raut</a>
+ <a class="brand" aria-label="Mangesh Raut" href="../"><svg width="39" height="32" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 32"><path d="M0 30V2h7l7 12 7-12h7L14 26 7 14v16zm17 0L33 2h7L24 30zm12 0 6-11 5 11z" fill="currentColor"/></svg>Mangesh Raut</a>
  <a href="../">All skills</a>
 <a href="../analytics/">Downloads</a>
 <a class="support" href="#support">Support ↓</a>
 </nav></header>
 <nav class="library wrap" aria-label="Skill pages"><a class="merge" href="../merge-guide/">Merge Guide</a><a class="trace" href="../insights/">Codex Insights</a><a class="nurse" aria-current="page" href="../actions-nurse/">Actions Nurse</a></nav><main id="main" class="wrap nurse">
-<p class="crumb">GitHub Actions</p>
 <section class="hero">
-<div class="cover nurse"><img src="pulse.svg" alt=""><span class="meta">Skill 03 &nbsp; / &nbsp; v0.1.2</span><h1>Actions Nurse</h1></div>
+<div class="cover nurse"><span class="meta">Skill 03 &nbsp; / &nbsp; v0.1.2</span><h1>Actions Nurse</h1>
+ <img src="pulse.svg?v=10" alt=""></div>
 <div class="intro"><h2>What failed in CI?</h2>
 <p>Give Actions Nurse a sanitized log excerpt or a public run URL. Get the failing step, a quote from the evidence and one check for the person who can act.</p>
 <div class="actions"><a class="primary" href="#install">Install skill ↓</a><a href="#field-tests">Try a run ↓</a></div>
@@ -40,10 +41,10 @@
 <p>After installing the skill, paste the selected prompt into a fresh Codex session to check the public run yourself.</p>
 <div class="shell" hidden>
 <div class="between"><span>Codex</span><button id="copy-prompt" aria-live="polite">Copy prompt</button></div>
-<code id="prompt" style="display:block;margin-top:16px;color:#82dfbf"></code>
+<code id="prompt" style="display:block;margin-top:16px;color:var(--azure)"></code>
 </div>
 </div>
-<div class="demo nurse" style="--tint:#dff6ed" id="reports" aria-live="polite">
+<div class="demo nurse" id="reports" aria-live="polite">
 <article data-label="Deployment">
 <span class="kicker">Agent Console · <a href="https://github.com/mangeshraut712/agent-console/actions/runs/48115171875/job/147650511225">Deploy job ↗</a></span>
 <h2>Pages couldn’t find the artifact</h2>
@@ -95,7 +96,7 @@
 <div class="actions"><a class="primary" href="https://github.com/sponsors/mangeshraut712"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21C7 17 2 13 2 8a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 5-5 9-10 13Z"/></svg> GitHub Sponsors</a><a href="https://buymeacoffee.com/mangeshraut">Buy Me a Coffee ↗</a></div></section>
 </main>
 <footer class="wrap" id="feedback">
-<div><a class="brand" aria-label="Mangesh Raut" href="https://github.com/mangeshraut712"><svg width="34" height="28" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 32"><path d="M0 30V2h7l7 12 7-12h7L14 26 7 14v16zm17 0L33 2h7L24 30zm12 0 6-11 5 11z" fill="#161719"/></svg>Mangesh Raut</a>
+<div><a class="brand" aria-label="Mangesh Raut" href="https://github.com/mangeshraut712"><svg width="34" height="28" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 32"><path d="M0 30V2h7l7 12 7-12h7L14 26 7 14v16zm17 0L33 2h7L24 30zm12 0 6-11 5 11z" fill="currentColor"/></svg>Mangesh Raut</a>
 <p>Feedback is public. Please leave out private logs and credentials.</p></div>
 <div><a href="../merge-guide/"><b>Merge Guide</b></a>
 <a href="https://github.com/mangeshraut712/mangeshs-merge-guide/blob/main/CONTRIBUTING.md">Contribute ↗</a>
