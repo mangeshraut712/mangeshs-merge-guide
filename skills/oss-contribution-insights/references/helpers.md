@@ -1,6 +1,6 @@
 # Helper catalog
 
-These optional Python 3.10+ scripts live in `scripts/` next to this skill. Version 0.4.0 ships twenty runtime files. Nineteen are commands. `helper_io.py` is a shared library and is not invoked directly.
+These optional Python 3.10+ scripts live in `scripts/` next to this skill. `helper_io.py` is a shared library and is not invoked directly.
 
 The public check summary sends public repository, branch and revision identifiers to api.github.com without credentials. Other live GitHub helpers need an already authenticated `gh` CLI. Evidence analyzers read local JSON. The validation wrapper executes the project commands you supply. Choose trusted checks and review their side effects first. Keep real snapshots outside the skill folder.
 
@@ -16,6 +16,10 @@ The public check summary sends public repository, branch and revision identifier
 | `noise_check.py` | Flag repeated base merges, unanswered pings and waiting-state nudges | No | [Maintenance](maintenance.md) |
 | `merge_stats.py` | Summarize how an author's merged PRs landed | Yes, `gh` search | [Lessons from merges](lessons-from-merges.md) |
 | `open_pr_triage.py` | Sort open PRs by who acts next | Yes, `gh` GraphQL | [Contributor playbook](contributor-playbook.md) |
+| `work_queue.py` | Shortlist independent work from triage | No | [Independent review](independent-review.md) |
+| `upstream.py` | Check blind reviews and contributor evidence | No | [Independent review](independent-review.md) |
+| `quality.py` | Coordinate local assignments, check platforms and summarize outcomes | No | [Independent review](independent-review.md) |
+| `evaluate.py` | Compare trusted planner code against fixed cases | Executes supplied Python | [Independent review](independent-review.md) |
 | `pr_inbox.py` | Map triage rows to one next-owner inbox | Live `--author` uses triage | [Core engine](core-engine.md) |
 | `collect_pr_batch.py` | Collect several PR snapshots; same-repo jobs stay serial | Yes, through the collector | [Core engine](core-engine.md) |
 | `verification_cache.py` | Reuse immutable test evidence for the same head, base and environment | No | [Core engine](core-engine.md) |

@@ -232,6 +232,8 @@ See [runtime settings and reading strategies](skills/oss-contribution-insights/r
 
 ## Optional evidence helpers
 
+For substantial fixes, the [independent review guide](skills/oss-contribution-insights/references/independent-review.md) explains how to compare two implementations, isolate failures and track contributor credit. These source-branch tools work offline. The skill stays single-agent and starts no additional sessions.
+
 Use Python 3.10+ for the bundled scripts. Run the examples below from this repository’s root. With an installed copy, substitute its actual `scripts/` and `assets/` paths. On Windows, use `py -3` if needed.
 
 **Try offline** with the bundled sample data.

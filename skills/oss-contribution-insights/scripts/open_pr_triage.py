@@ -29,7 +29,7 @@ query($q: String!, $after: String) {
         reviewThreads(first: 50) { pageInfo { hasNextPage } nodes { isResolved isOutdated } }
         latestOpinionatedReviews(first: 50) { nodes { state submittedAt author { login __typename } } }
         commits(last: 1) { nodes { commit { committedDate statusCheckRollup { state
-          contexts(first: 50) { nodes { __typename
+          contexts(first: 50) { pageInfo { hasNextPage } nodes { __typename
             ... on CheckRun { name conclusion status }
             ... on StatusContext { context state description } } } } } } }
         allReviews: reviews(last: 30) { nodes { submittedAt author { login __typename } } }
@@ -181,7 +181,8 @@ def normalize(n):
     unresolved = [t for t in threads.get("nodes", []) if t and t["isResolved"] is False]
     commit = ((n.get("commits") or {}).get("nodes") or [{}])[-1].get("commit") or {}
     rollup = commit.get("statusCheckRollup")
-    contexts = ((rollup or {}).get("contexts") or {}).get("nodes") or []
+    connection = (rollup or {}).get("contexts") or {}
+    contexts = connection.get("nodes") or []
     failing = []
     action_required = []
     startup_failure = []
@@ -257,6 +258,7 @@ def normalize(n):
         "linked_issues": linked_issues or None,
         "cross_repository": bool(n.get("isCrossRepository")),
         "has_check_contexts": bool(contexts),
+        "checks_partial": bool((connection.get("pageInfo") or {}).get("hasNextPage")),
         "checks_state": (rollup or {}).get("state"),
         "failing_checks": failing,
         "action_required_checks": action_required,
@@ -297,7 +299,7 @@ def classify(pr, now, stale_days):
         bucket = "inspect_gates"
     elif pr["failing_checks"] or pr["checks_state"] in FAILED:
         bucket = "checks_failing"
-    elif pr["open_threads"] or pr["threads_partial"]:
+    elif pr["open_threads"] or pr["threads_partial"] or pr.get("checks_partial"):
         bucket = "inspect_gates"
     elif pr["merge_state"] == "BLOCKED" and pr["open_threads"] is None:
         bucket = "inspect_gates"
@@ -437,7 +439,8 @@ def build_report(nodes, now, stale_days):
                      "hosted_ci": ci, **verdict,
                      "merge_state": pr["merge_state"], "open_threads": pr["open_threads"],
                      "outdated_open_threads": pr["outdated_open_threads"],
-                     "threads_partial": pr["threads_partial"]})
+                     "threads_partial": pr["threads_partial"], "checks_partial": pr["checks_partial"],
+                     "review_decision": pr["review_decision"]})
     counts = {key: sum(r["bucket"] == key for r in rows) for key in BUCKETS}
     meta = getattr(fetch_open_prs, "last_meta", {}) or {}
     report = {"schema_version": 1, "generated_at": now, "stale_days": stale_days, "counts": counts, "pull_requests": rows}
