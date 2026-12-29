@@ -163,7 +163,7 @@ class FocusTests(unittest.TestCase):
         self.assertEqual(self.invoke("read", str(self.source), "x")[0], 2)
 
     def test_truncation_is_visible(self):
-        self.source.write_text("#" + "🙂" * 1000)
+        self.source.write_text("#" + "🙂" * 1000, encoding="utf-8")
         code, out = self.invoke("--limit", "120", "read", str(self.source), "1-1")
         self.assertEqual(code, 3)
         self.assertIn("truncated", out)

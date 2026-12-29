@@ -28,6 +28,13 @@ class Lite(unittest.TestCase):
             text=True,
         )
 
+    def test_narrow_console_keeps_status(self):
+        (self.root / "unicode.txt").write_text("🙂\n", encoding="utf-8")
+        with patch.dict(os.environ, {"PYTHONIOENCODING": "cp1252:strict"}):
+            result = self.cli("read", "unicode.txt", "1-1")
+        self.assertEqual(result.returncode, 0)
+        self.assertIn("?", result.stdout)
+
     def test_many_success_lines(self):
         result = self.cli(
             "check",

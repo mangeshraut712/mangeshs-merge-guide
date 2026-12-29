@@ -366,4 +366,6 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    # Preserve the exit status even on consoles that cannot render source text.
+    sys.stdout.reconfigure(errors="replace")
     sys.exit(main())
