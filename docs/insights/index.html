@@ -13,6 +13,7 @@
 <link rel="icon" href="../branch.svg?v=7" type="image/svg+xml">
 <script type="module" src="./insights.js?v=9"></script>
 <script type="module" src="../setup.js"></script>
+<link rel="stylesheet" href="../replay.css?v=1">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -57,6 +58,35 @@
 <a href="https://github.com/mangeshraut712/codex-insights/actions/runs/50054464874">191 unit tests passed ↗</a>
 <a href="https://github.com/mangeshraut712/codex-insights/blob/main/docs/examples.md">Try a synthetic report ↗</a></div></section>
 
+<section class="pair" id="benchmark" aria-labelledby="token-title">
+ <div>
+  <span class="kicker">04 / Tokens · v0.9.0 → v0.9.1</span>
+  <h2 id="token-title">A private session report</h2>
+  <p>The <a href="https://github.com/mangeshraut712/codex-insights/pull/54">v0.9.1 source preview</a> used <b>14.70% less uncached input plus output</b> including startup in this replay.</p>
+  <p>Both chats ran the local wrapper against two synthetic sessions. Each found 3,000 historical tokens including 1,800 cached. The table measures what the agent used to generate and check the report.</p>
+  <p>The shorter entry loads advanced routes and interpretation on demand. Model calls dropped from four to three. Cached input fell 42.17%.</p>
+ </div>
+ <div class="replay-data">
+  <table>
+   <caption>Tokens per fresh chat</caption>
+   <thead><tr><th scope="col">Component</th><th scope="col">v0.9.0</th><th scope="col">v0.9.1</th></tr></thead>
+   <tbody>
+    <tr><th scope="row">Startup input</th><td>9,674</td><td>9,674</td></tr>
+    <tr><th scope="row">Later uncached input</th><td>3,261</td><td>1,343</td></tr>
+    <tr><th scope="row">Output</th><td>400</td><td>358</td></tr>
+    <tr class="subtotal"><th scope="row">Uncached + output</th><td>13,335</td><td>11,375</td></tr>
+    <tr><th scope="row">Cached input</th><td>34,442</td><td>19,917</td></tr>
+    <tr><th scope="row">Including cache</th><td>47,777</td><td>31,292</td></tr>
+   </tbody>
+  </table>
+  <p>The shared weekly meter moved one percentage point during the baseline and zero during the preview. It rounds to whole percentages and cannot isolate a chat’s plan usage.</p>
+  <details>
+   <summary>How we measured</summary>
+   <p>One fresh Codex CLI chat per version, same prompt, fixture and model at low effort. We counted first uncached input once as startup and included the final reply. Setup and reporting are outside the run. Both used a writable cache directory. We excluded a failed cache setup and a superseded draft. One pair cannot establish typical costs.</p>
+  </details>
+  <a href="../#benchmarks">Compare all three skills ↑</a>
+ </div>
+</section>
 <section id="support" class="pair"><div><h2>Support my work</h2>
 <p>All three skills are free under the MIT license. Sponsorship helps me test new releases and maintain the installers.</p></div>
 <div class="actions"><a class="primary" href="https://github.com/sponsors/mangeshraut712"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21C7 17 2 13 2 8a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 5-5 9-10 13Z"/></svg> GitHub Sponsors</a><a href="https://buymeacoffee.com/mangeshraut">Buy Me a Coffee ↗</a></div></section>

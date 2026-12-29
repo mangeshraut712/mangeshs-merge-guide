@@ -1,5 +1,10 @@
 # Merge Guide releases
 
+## 0.4.1 (unreleased)
+
+- Use a dedicated offline path for supplied evidence. Keep GitHub checks and permission requirements on the live path.
+- Limit optional source reads, group reproduction and validation, and expand incomplete evidence before deciding.
+
 ## 0.4.0
 
 - Start with an organization, a repository, an issue or an existing pull request. Load discovery and completion guidance only when needed.

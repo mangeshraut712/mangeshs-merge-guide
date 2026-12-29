@@ -13,6 +13,8 @@ Start with a GitHub organization you care about. Find a repository that fits you
 
 **Start anywhere.** Give the skill an organization, repository, issue or pull request. It can skip the earlier steps. Lite works on one contribution at a time. You control edits and publication. The project decides whether to merge.
 
+**0.4.1 Lite preview.** The [source skill](skills/oss-contribution-insights/SKILL.md) separates offline replays from live contributions. Read mandatory rules once, select the relevant source and test lines, and group related checks. Try the checkout with `node cli/merge-guide.js install --target codex --scope project --dry-run`. The release links and npm commands refer to published builds.
+
 ## Table of contents
 
 1. [Start with an organization](#start-with-an-organization) · [Choose your platform](#choose-your-platform)

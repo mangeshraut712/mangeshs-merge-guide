@@ -16,3 +16,12 @@ class OptIn(unittest.TestCase):
         for text in ("explicitly invoke", "Lite by default", "Never spawn subagents"):
             self.assertIn(text, guide)
         self.assertIn("--no-subagents", (ROOT / "references/runtime.md").read_text())
+
+    def test_lite_routes_keep_live_gates(self):
+        entry = (ROOT / "SKILL.md").read_text(encoding="utf-8")
+        self.assertLessEqual(len(entry.encode()), 1800)
+        self.assertIn("Offline replay:", entry)
+        self.assertIn("800 characters", entry)
+        for required in ("--overlap", "--collect", "authorization", "unresolved threads",
+                         "tested head", "Missing evidence blocks merge", "attribution"):
+            self.assertIn(required, entry)

@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="./site.css?v=10">
 <link rel="icon" href="./branch.svg?v=7" type="image/svg+xml">
 <script type="module" src="./home.js?v=5"></script>
-<link rel="stylesheet" href="./home.css?v=10">
+<link rel="stylesheet" href="./home.css?v=11">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -55,14 +55,16 @@
  <p>Find recurring errors in local Codex sessions with a private HTML report.</p>
  <a class="numbers" href="./analytics/"><div><strong id="insights-count">—</strong> npm downloads · 30 days</div><svg viewBox="0 0 120 42" aria-hidden="true" id="insights-bars"></svg></a>
  <div class="actions"><a class="primary" href="./insights/#example">Explore a report →</a>
- <a href="./insights/#install" aria-label="Set up Codex Insights">Set up ↓</a></div>
+ <a href="./insights/#install" aria-label="Set up Codex Insights">Set up ↓</a>
+ <a href="./insights/#benchmark" aria-label="Codex Insights token benchmark">Tokens</a></div>
 </article>
 <article class="skill nurse">
  <h3><a href="./actions-nurse/">Actions Nurse</a> <span>v0.1.2</span></h3>
  <p>Trace a failed GitHub Actions step to the log line that explains it.</p>
  <a class="numbers" href="./analytics/"><div><strong id="nurse-count">—</strong> npm downloads · 30 days</div><svg viewBox="0 0 120 42" aria-hidden="true" id="nurse-bars"></svg></a>
  <div class="actions"><a class="primary" href="./actions-nurse/#field-tests">Trace a failure →</a>
- <a href="./actions-nurse/#install" aria-label="Set up Actions Nurse">Set up ↓</a></div>
+ <a href="./actions-nurse/#install" aria-label="Set up Actions Nurse">Set up ↓</a>
+ <a href="./actions-nurse/#benchmark" aria-label="Actions Nurse token benchmark">Tokens</a></div>
 </article>
 </section>
 <div class="note"><span id="fresh" role="status">Checking all three skills with npm…</span> <a href="./analytics/">Compare downloads →</a></div>
@@ -71,6 +73,29 @@
 <a class="comparison merge" href="./merge-guide/#helpers"><strong>Merge Guide</strong><span>A target organization, repository, issue or PR</span><span>A project shortlist, a tested fix or the next step in review</span></a>
 <a class="comparison trace" href="./insights/"><strong>Codex Insights</strong><span>Your local Codex history</span><span>A private HTML report with patterns to investigate</span></a>
 <a class="comparison nurse" href="./actions-nurse/"><strong>Actions Nurse</strong><span>A public run URL or sanitized excerpt</span><span>A cited diagnosis and one safe next check</span></a>
+</section>
+<section class="results" id="benchmarks" aria-labelledby="benchmarks-title">
+ <span class="kicker">Published version → source preview</span>
+ <h2 id="benchmarks-title">Tokens per task</h2>
+ <p>Each pair repeats one task in fresh chats. Bold totals include startup, later uncached input and output. Cached input appears separately.</p>
+ <div class="shelf">
+ <div>
+  <h3><a href="./merge-guide/#benchmark">Merge Guide ↗</a></h3>
+  <span class="kicker">v0.4.0 → v0.4.1</span>
+  <p>Intel timer regression<br><strong>17,197 → 14,551</strong><br>Cached input 87,867 → 89,851</p>
+ </div>
+ <div>
+  <h3><a href="./insights/#benchmark">Codex Insights ↗</a></h3>
+  <span class="kicker">v0.9.0 → v0.9.1</span>
+  <p>Two synthetic sessions<br><strong>13,335 → 11,375</strong><br>Cached input 34,442 → 19,917</p>
+ </div>
+ <div>
+  <h3><a href="./actions-nurse/#benchmark">Actions Nurse ↗</a></h3>
+  <span class="kicker">v0.1.2 → v0.1.3</span>
+  <p>Synthetic CI failure<br><strong>11,338 → 10,329</strong><br>Cached input 20,546 → 19,069</p>
+ </div>
+ </div>
+ <p>Compare versions within each skill. Tasks differ across skills, and the shared weekly meter cannot measure one chat’s exact cost.</p>
 </section>
 <section class="results"><h2>Release checks</h2><div class="shelf">
 <div><h3>Merge Guide <span>v0.4.0</span></h3><p>All <a href="https://github.com/mangeshraut712/mangeshs-merge-guide/actions/runs/52519025086">12 release jobs</a> passed. <a href="./merge-guide/#benchmark">Compare v0.3.1 and v0.4.0</a> on the same Intel issue, from reproduction to a replay of the maintainer merge.</p></div>

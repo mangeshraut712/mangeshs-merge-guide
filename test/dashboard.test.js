@@ -165,26 +165,40 @@ test('benchmark table keeps startup inside the uncached total and separates tria
   assert.equal(measured - 20000, number(section.match(/<span>([\d,]+) above/)[1]))
 })
 
-test('matched replay counts startup once and reconciles both bars with CLI input and output', () => {
-  const guide = readFileSync(new URL('../docs/merge-guide/index.html', import.meta.url), 'utf8')
-  const section = guide.split('<section id="benchmark"')[1].split('</section>')[0]
-  const cells = [...section.matchAll(/<td>([\d,]+)<\/td>/g)].map(m => Number(m[1].replaceAll(',', '')))
-  const bars = [...section.matchAll(/--used:(\d+)/g)].map(m => Number(m[1]))
-  const labels = [...section.matchAll(/<b>([\d,]+)<\/b>/g)].map(m => Number(m[1].replaceAll(',', '')))
-  assert.equal(cells.length, 12)
-  assert.deepEqual(labels, bars)
-  for (const [i, input, cached, output] of [[0, 101639, 86129, 1259], [1, 103791, 87867, 1273]]) {
-    const [first, later, reply, target, reused, total] = cells.filter((_, j) => j % 2 === i)
-    assert.equal(first, 9250)
-    assert.equal(first + later, input - cached)
-    assert.equal(reply, output)
-    assert.equal(target, first + later + reply)
-    assert.equal(reused, cached)
-    assert.equal(total, input + output)
-    assert.equal(bars[i], target)
-    assert.ok(target < 20000)
+test('replay totals count startup once and match the CLI counters and skill overview', () => {
+  const home = readFileSync(new URL('../docs/index.html', import.meta.url), 'utf8')
+  const overview = home.split('id="benchmarks"')[1].split('</section>')[0]
+  const runs = {
+    // First uncached input, all input, cached input, output
+    'merge-guide': [[9250, 101639, 86129, 1259], [9250, 103791, 87867, 1273], [9274, 103204, 89851, 1198]],
+    insights: [[9674, 47377, 34442, 400], [9674, 30934, 19917, 358]],
+    'actions-nurse': [[9600, 31633, 20546, 251], [9147, 29157, 19069, 241]]
   }
-  assert.equal(bars[1] - bars[0], 428)
-  assert.match(section, /428 more tokens \(\+2\.55%\)/)
-  assert.match(section, /Neither replay submitted a new PR/)
+  for (const [slug, samples] of Object.entries(runs)) {
+    const page = readFileSync(new URL('../docs/' + slug + '/index.html', import.meta.url), 'utf8')
+    const section = page.split('id="benchmark"')[1].split('</section>')[0]
+    const numbers = regex => [...section.matchAll(regex)].map(m => Number(m[1].replaceAll(',', '')))
+    const cells = numbers(/<td>([\d,]+)<\/td>/g)
+    assert.equal(cells.length, samples.length * 6)
+    const budgets = samples.map(([startup, input, cached, output], i) => {
+      const budget = input - cached + output
+      assert.deepEqual(cells.filter((_, j) => j % samples.length === i),
+        [startup, input - cached - startup, output, budget, cached, input + output])
+      assert.ok(budget < 20000)
+      return budget
+    })
+    assert.ok(budgets.at(-1) < 15000)
+    const saving = (100 * (1 - budgets.at(-1) / budgets.at(-2))).toFixed(2)
+    assert.ok(section.includes(saving + '%'))
+    const card = overview.split('href="./' + slug + '/#benchmark"')[1].split('</div>')[0]
+    for (const values of [budgets, samples.map(s => s[2])]) {
+      assert.ok(card.includes(values.slice(-2).map(n => n.toLocaleString('en-US')).join(' → ')))
+    }
+    if (slug === 'merge-guide') {
+      assert.deepEqual(numbers(/--used:(\d+)/g), budgets)
+      assert.deepEqual(numbers(/<b>([\d,]+)<\/b>/g), budgets)
+      assert.equal(budgets[1] - budgets[0], 428)
+      assert.match(section, /replays submitted no new PR/)
+    }
+  }
 })
