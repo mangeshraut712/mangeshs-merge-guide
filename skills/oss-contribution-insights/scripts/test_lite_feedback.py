@@ -88,7 +88,7 @@ class Lite(unittest.TestCase):
         self.assertFalse(list(self.root.iterdir()))
 
     def test_phase_budgets(self):
-        for name in ("inspect", "test", "review", "resume"):
+        for name in ("discover", "inspect", "test", "review", "resume", "finish"):
             result = self.cli("guide", name)
             self.assertEqual(result.returncode, 0)
             self.assertIn("## " + name, result.stdout)

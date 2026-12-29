@@ -1,5 +1,11 @@
 # Merge Guide releases
 
+## 0.4.0
+
+- Start with an organization, a repository, an issue or an existing pull request. Load discovery and completion guidance only when needed.
+- Use `journey.py` for a small public shortlist and a read-only merge receipt. Verify maintainer credit before celebrating privately.
+- Follow the interactive walkthrough and platform setup guide for ChatGPT dots, Grok Bot, Grok Build, Claude Code, Cursor, Codex and manual copies.
+
 ## 0.3.1
 
 - Inspect Markdown headings by line number and request bounded, compact prose. Expand any omitted details needed for a decision.

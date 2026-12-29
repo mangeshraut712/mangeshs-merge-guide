@@ -3,15 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mangesh’s Merge Guide · A pull request field guide</title>
-<meta name="description" content="Try a pull request review scenario and install the open-source contribution skill for Codex, Claude Code or Cursor.">
+<title>Mangesh’s Merge Guide · From organization to merged PR</title>
+<meta name="description" content="Explore a GitHub organization, choose an issue, test a fix and verify the merge. Build a prompt for your agent and install Merge Guide.">
 <meta name="theme-color" content="#f8f8f4">
-<meta property="og:title" content="Mangesh’s Merge Guide · A pull request field guide">
-<meta property="og:description" content="Try a pull request review scenario and install the open-source contribution skill for Codex, Claude Code or Cursor.">
+<meta property="og:title" content="Mangesh’s Merge Guide · From organization to merged PR">
+<meta property="og:description" content="Explore a GitHub organization, choose an issue, test a fix and verify the merge. Build a prompt for your agent and install Merge Guide.">
 <link rel="stylesheet" href="../site.css?v=9">
 <link rel="icon" href="../branch.svg?v=6" type="image/svg+xml">
 <script type="module" src="../guide.js?v=9"></script>
-<script type="module" src="../setup.js?v=031"></script>
+<link rel="stylesheet" href="journey.css?v=040">
+<script type="module" src="journey.js?v=040"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -22,14 +23,72 @@
 <a class="support" href="#support">Support ↓</a>
 </nav></header>
 <nav class="library wrap" aria-label="Skill pages"><a class="merge" aria-current="page" href="../merge-guide/">Merge Guide</a><a class="trace" href="../insights/">Codex Insights</a><a class="nurse" href="../actions-nurse/">Actions Nurse</a></nav><main id="main" class="wrap merge">
-<p class="crumb">Pull requests</p>
+<nav class="guide-nav" aria-label="Guide sections"><a href="#journey">Plan</a><a href="#install">Set up</a><a href="#example">Review</a><a href="#helpers">Features</a><a href="#merged">Merge</a></nav>
 <section class="hero merge">
  <div class="intro"><div class="cover merge">
  <img alt="" src="../merge.svg">
- <span class="meta">Skill 01 &nbsp; / &nbsp; v0.3.1</span>
+ <span class="meta">Skill 01 &nbsp; / &nbsp; v0.4.0</span>
  <h1>Merge Guide</h1>
- </div><p>Reproduce a bug, test the fix and see who needs to act next on your pull request.</p><div class="actions"><a class="primary" href="#install">Install skill ↓</a>
+ </div><p>Start with an organization you care about. Find a project that fits, fix one issue and follow your pull request through maintainer review.</p><div class="actions"><a class="primary" href="#install">Set up your agent</a>
  <a href="https://github.com/mangeshraut712/mangeshs-merge-guide" aria-label="Star Merge Guide on GitHub"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 3.1 6.4 7 1-5 5 1.1 7-6.2-3.3-6.2 3.3 1.1-7-5-5 7-1z"/></svg> Star on GitHub</a></div></div>
+ <article class="demo planner" id="journey">
+  <div class="between"><h2>Plan a contribution</h2><span id="position">1 / 7</span></div>
+  <div id="track" aria-label="Contribution stage" role="group">
+   <button aria-pressed="true">Org</button><button aria-pressed="false">Repo</button><button aria-pressed="false">Issue</button><button aria-pressed="false">Fix</button><button aria-pressed="false">PR</button><button aria-pressed="false">Review</button><button aria-pressed="false">Merge</button>
+  </div>
+  <form id="plan">
+   <div class="fields">
+    <label>Organization<input name="org" placeholder="awslabs" maxlength="39" autocomplete="off" spellcheck="false"></label>
+    <label>Language or skill<input name="skill" placeholder="Python" maxlength="50" autocomplete="off"></label>
+    <label hidden>Repository<input name="repo" placeholder="stickler" maxlength="100" autocomplete="off" spellcheck="false"></label>
+    <label hidden>Issue number<input name="issue" placeholder="541" inputmode="numeric" maxlength="10" autocomplete="off"></label>
+    <label hidden>PR number<input name="pr" placeholder="553" inputmode="numeric" maxlength="10" autocomplete="off"></label>
+   </div>
+   <div class="brief"><h3 id="stage" aria-live="polite">Choose a project</h3><p id="prompt">Use Merge Guide to compare three projects in awslabs for a Python contributor. Check activity, maintainer reviews and contribution rules. Recommend one project. Read only.</p></div>
+   <div class="between-controls"><button type="button" data-copy="prompt">Copy prompt</button><button type="submit" id="next">Next · Repo →</button></div>
+  </form>
+  <small id="prompt-status" role="status">Example values. Edit locally, then paste into your agent. No GitHub requests.</small>
+  <noscript><a href="https://github.com/mangeshraut712/mangeshs-merge-guide#start-with-an-organization">Open the step-by-step guide</a></noscript>
+ </article>
+</section>
+<section id="install" class="pair">
+ <div>
+  <h2>Set up your agent</h2>
+  <p>Pick the platform where you work. Start with one task in Lite mode. No background jobs or automatic posting.</p>
+  <label class="select-label">Platform
+   <select id="platform">
+    <option value="dots">ChatGPT dots</option><option value="desktop">ChatGPT desktop</option>
+    <option value="bot">Grok Bot</option><option value="build">Grok Build</option>
+    <option value="claude">Claude Code</option><option value="plugin">Claude Code plugin</option>
+    <option value="cursor">Cursor</option><option value="codex">Codex CLI or IDE</option>
+    <option value="manual">Other agents · manual</option>
+   </select>
+  </label>
+  <p id="instructions">Install on the computer with your repository. Open your dot’s profile and connect it under Computers. Confirm the skill appears under Skills.</p>
+  <a id="platform-doc" href="https://github.com/mangeshraut712/mangeshs-merge-guide#chatgpt-dots">Platform guide ↗</a> · <a href="https://github.com/mangeshraut712/mangeshs-merge-guide/releases/tag/v0.4.0">Release v0.4.0 ↗</a> · <a href="https://www.npmjs.com/package/@mangeshraut712/merge-guide">npm ↗</a>
+ </div>
+ <div class="setup">
+  <div id="terminal-options">
+   <label>Action<select id="mode">
+    <option value="preview">Preview install</option><option value="install">Install</option>
+    <option value="status">Check version</option><option value="upgrade-preview">Preview upgrade</option>
+    <option value="upgrade">Upgrade</option>
+   </select></label>
+   <div class="switches"><label><input type="checkbox" id="project"> Project only</label><label><input type="checkbox" id="full"> Full references</label></div>
+  </div>
+  <div id="terminal" class="shell">
+   <div class="between"><b id="where">Terminal · Node.js 20+</b><button id="copy" data-copy="command">Copy</button></div>
+   <code id="command" aria-live="polite">npx @mangeshraut712/merge-guide@0.4.0 install --target codex --dry-run</code>
+  </div>
+  <small id="message" role="status">Preview the location. The codex target writes the shared local skills directory.</small>
+  <div class="invocation"><div class="between"><b>In your chat</b><button data-copy="invoke">Copy</button></div>
+   <p id="invoke">On my connected computer, use Mangesh’s Merge Guide (oss-contribution-insights). Confirm the skill is available before starting.</p>
+  </div>
+  <a id="download" hidden href="https://github.com/mangeshraut712/mangeshs-merge-guide/releases/download/v0.4.0/Merge-Guide-Lite-0.4.0.zip">Download Lite ZIP ↗</a><a id="botguide" hidden href="https://github.com/mangeshraut712/mangeshs-merge-guide/blob/v0.4.0/skills/oss-contribution-insights/SKILL.md">Open the skill instructions ↗</a><small>Follow with your <a href="#journey">contribution prompt</a>. Installation and discovery depend on the host. <a href="https://github.com/mangeshraut712/mangeshs-merge-guide#upgrade-to-lite">Updates and notifications</a></small>
+ </div>
+</section>
+<section class="pair practice">
+ <div><h2>Who acts next?</h2><p>Try each review state. A passing test can still leave the PR waiting for a reviewer, CI permission or changes from you.</p><a href="https://github.com/mangeshraut712/mangeshs-merge-guide#when-checks-pass-but-a-pr-is-still-blocked">Read the review guide ↗</a></div>
  <article class="demo" id="example">
   <div class="between"><span class="kicker">Try a review</span><span class="tag">Example PR #42</span></div>
   <h2>Fix date parsing in exports</h2>
@@ -43,35 +102,36 @@
   <noscript>Enable JavaScript to switch examples.</noscript>
  </article>
 </section>
-<section id="install" class="pair">
- <div><span class="kicker">01 / Setup</span><h2>Choose your agent</h2><p>Use Node.js 20 or later. Preview the destination before installing. Already installed? Select Check version to compare a managed copy with the latest release.</p>
- <a href="https://github.com/mangeshraut712/mangeshs-merge-guide/releases/tag/v0.3.1">Release v0.3.1 ↗</a> · <a href="https://github.com/mangeshraut712/mangeshs-merge-guide/blob/main/docs/installer.md">Installer guide ↗</a> · <a href="https://github.com/mangeshraut712/mangeshs-merge-guide/blob/main/docs/walkthrough.md">Walkthrough ↗</a> · <a href="https://www.npmjs.com/package/@mangeshraut712/merge-guide">npm ↗</a></div>
- <div class="setup">
- <div id="targets" class="choices" role="group" aria-label="Agent"><button data-target="codex" aria-pressed="true">Codex</button><button data-target="claude" aria-pressed="false">Claude Code</button><button data-target="cursor" aria-pressed="false">Cursor</button></div>
- <div class="shell"><div class="between"><div class="choices" id="mode" role="group" aria-label="Command"><button aria-pressed="true">Preview</button><button aria-pressed="false">Install</button><button data-action="status" aria-pressed="false">Check version</button></div><button id="copy">Copy</button></div>
- <code id="command" aria-live="polite">npx @mangeshraut712/merge-guide@0.3.1 install --target codex --dry-run</code></div>
- <small id="message" role="status">Preview lists the destination without installing the skill.</small>
- </div>
-</section>
 <section class="pair">
- <div><span class="kicker">02 / First task</span><h2>Give a reviewer the evidence</h2>
+ <div><h2>Give a reviewer the evidence</h2>
  <p>In a new session, ask your agent to use <code>oss-contribution-insights</code> to check one change. This fictional example shows how to summarize your own results.</p>
  <a href="https://github.com/mangeshraut712/mangeshs-merge-guide/blob/main/skills/oss-contribution-insights/references/field-tested-decisions.md">See real review examples ↗</a></div>
  <dl><dt>Problem</dt><dd>The export drops dates on leap day.</dd><dt>Fix</dt><dd>Validate the date against its actual year.</dd><dt>Proof</dt><dd>Feb 29, 2024 now exports. The same date in 2023 still fails validation.</dd><dt>Limits</dt><dd>Only the CSV path was exercised.</dd><dt>Next owner</dt><dd>Reviewer to confirm the expected JSON behavior.</dd></dl>
 </section>
 <section class="pair" id="helpers">
- <div><span class="kicker">03 / Helpers</span><h2>Optional PR helpers</h2>
- <p>Version <code>0.3.1</code> defaults to Lite and includes the runtime helpers. Use <code>--full</code> for extended references. A ready or complete helper result is not permission to merge.</p>
- <a href="https://github.com/mangeshraut712/mangeshs-merge-guide/blob/main/docs/walkthrough.md">Walkthrough of the helper loop ↗</a> · <a href="https://github.com/mangeshraut712/mangeshs-merge-guide/blob/main/docs/rc-verification-matrix.md">Verification matrix ↗</a></div>
+ <div><h2 id="features">What the skill does</h2>
+ <p>Lite includes all runtime helpers and one short reference. Run helpers with Python 3.10+ and use authenticated GitHub CLI for live discovery. Use <code>--full</code> for extended references. A ready or complete helper result is not permission to merge.</p>
+ <a href="https://github.com/mangeshraut712/mangeshs-merge-guide/blob/main/docs/walkthrough.md">Helper walkthrough ↗</a> · <a href="https://github.com/mangeshraut712/mangeshs-merge-guide/blob/main/docs/rc-verification-matrix.md">Verification matrix ↗</a></div>
  <div class="links">
+ <h3>Find the right work</h3><p><code>journey.py</code> samples public projects and open issues. Check ownership, existing fixes, contribution rules and test setup before choosing one.</p>
+ <h3>Keep the fix focused</h3><p><code>focus.py</code> finds Markdown sections, reads selected code and summarizes trusted checks. Save a private checkpoint to resume without repeating the search.</p>
  <h3>Triage through readiness</h3>
  <p><code>open_pr_triage.py</code> records state and base SHA. <code>pr_inbox.py</code> names the next owner. <code>collect_pr_evidence.py</code> and <code>collect_pr_batch.py</code> save snapshots, including review threads. <code>verification_cache.py</code> reuses immutable tests. <code>merge_readiness.py</code> fails closed on missing threads, stale approval and required check failures; benign skipped checks stay non-blocking unless required.</p>
  <h3>CI, review, duplicates, handoff, credits</h3>
  <p><code>ci_bottleneck.py</code> separates queue wait from execution on the current head. <code>review_fix_map.py</code> maps findings or snapshot threads to proof. <code>duplicate_pr_detector.py</code> is advisory only. <code>batch_handoff.py</code> keeps one owner per repository. <code>contribution_report.py</code> deduplicates stable IDs. The synthetic ledger is valid for <code>ledger.py</code> and exits 2 in the contribution report until coverage is declared.</p>
  </div>
 </section>
+<section class="landing" id="merged">
+ <div><span class="landed"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="6" cy="5" r="3"/><circle cx="6" cy="19" r="3"/><circle cx="18" cy="14" r="3"/><path d="M6 8v8M6 8q2 6 9 6"/></svg> Merged into dev</span>
+ <h2>A fix worth celebrating</h2>
+ <p>Warnings in AWS Labs Stickler now point to the caller’s code. Developers can go straight to the line they need to fix.</p></div>
+ <div><h3><a href="https://github.com/awslabs/stickler/pull/553">awslabs/stickler #553 ↗</a></h3>
+ <p>On 11 November 2026, <a href="https://github.com/awslabs/stickler/blob/f6a0493e13df0733d4678c965dc73ac6ef9ae06d/MAINTAINERS.md">maintainer @sromoam</a> merged @mangeshraut712’s fix for <a href="https://github.com/awslabs/stickler/issues/541">issue #541</a>.</p>
+ <button id="celebrate" type="button">Celebrate this merge</button>
+ <p id="cheer" role="status">A real example. The button celebrates here only.</p></div>
+</section>
 <section class="pair">
- <div><span class="kicker">04 / Evidence</span><h2>Two fixes that merged</h2>
+ <div><h2>Two fixes that merged</h2>
  <p>These contributions by Mangesh Raut illustrate the checks the guide teaches. They don’t establish that the guide caused either merge or that these projects use it.</p>
  <a href="https://github.com/mangeshraut712/mangeshs-merge-guide/blob/main/docs/results.md">Release validation · historical results for v0.2.0 ↗</a></div>
  <div class="links"><h3><a href="https://github.com/awslabs/stickler/pull/553">AWS Labs · Stickler #553 ↗</a></h3>

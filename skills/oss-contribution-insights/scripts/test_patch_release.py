@@ -89,13 +89,13 @@ class Notice(unittest.TestCase):
     @patch.dict(os.environ, {"MERGE_GUIDE_NO_UPDATE_CHECK": "0"})
     @patch("subprocess.run")
     def test_older_same_invalid_and_new(self, run):
-        for version in ["v0.3.0", "v0.3.1", "v0.4.1-rc.1", "v2.0.1 && bad", "n/a"]:
+        for version in ["v0.3.0", "v0.4.0", "v0.4.1-rc.1", "v2.0.1 && bad", "n/a"]:
             run.return_value.stdout = version
             self.assertIsNone(pr_brief.update_notice())
         run.return_value.stdout = "v0.10.0\n"
         result = pr_brief.update_notice()
         self.assertIn("0.10.0", result)
-        self.assertIn("0.3.1", result)
+        self.assertIn("0.4.0", result)
         self.assertIn("24h", run.call_args.args[0])
         self.assertLessEqual(run.call_args.kwargs["timeout"], 3)
 

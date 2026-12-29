@@ -1,11 +1,12 @@
 # Helper catalog
 
-These optional Python 3.10+ scripts live in `scripts/` next to this skill. Version 0.3.1 ships nineteen runtime files. Eighteen are commands. `helper_io.py` is a shared library and is not invoked directly.
+These optional Python 3.10+ scripts live in `scripts/` next to this skill. Version 0.4.0 ships twenty runtime files. Nineteen are commands. `helper_io.py` is a shared library and is not invoked directly.
 
 The public check summary sends public repository, branch and revision identifiers to api.github.com without credentials. Other live GitHub helpers need an already authenticated `gh` CLI. Evidence analyzers read local JSON. The validation wrapper executes the project commands you supply. Choose trusted checks and review their side effects first. Keep real snapshots outside the skill folder.
 
 | Script | Role | Network | Details |
 | --- | --- | --- | --- |
+| `journey.py` | Shortlist public repos and issues or verify a PR merge. | Yes, gh | [Usage](#discovery-and-merge-receipts) |
 | `focus.py` | Read selected definitions or run bounded validation. | Depends on your command | [Usage](runtime.md#selective-reading-and-validation) |
 | `pr_brief.py` | Read one GitHub PR, checks, rules and feedback IDs. | Yes, gh | [Usage](#one-pr) |
 | `public_checks.py` | Summarize public check runs and branch protection. A successful read never certifies readiness. | Yes, public REST GET | [Validation](validation.md#read-a-hosted-ci-receipt) |
@@ -52,3 +53,17 @@ Run `python3 scripts/pr_brief.py OWNER/REPO NUMBER` in the skill directory with 
 For example, if pytest passed but a thread is outdated and unresolved, inspect the discussion before merging. A successful command only confirms data retrieval. Over 100 checks, reviews, comments or threads, missing CI or a head mismatch require direct reads. Paginate all remaining results and recheck after a push.
 
 See [live reads](runtime.md#live-reads) for scope, bounded CI waits and post-merge verification.
+
+## Discovery and merge receipts
+
+Run these commands in the skill directory with Python 3.10+ and authenticated GitHub CLI.
+
+```sh
+python3 scripts/journey.py repos awslabs --language Python
+python3 scripts/journey.py issues awslabs/stickler
+python3 scripts/journey.py receipt awslabs/stickler 553
+```
+
+Repository and issue search use one page of up to ten recently updated public results and show at most three. Omit the optional language or add `--label "help wanted"` for issues. Check any incomplete results on GitHub. Read the full discussion, policy and related work before proposing a fix. A label, unassigned issue or recent push cannot establish maintainer interest.
+
+A receipt reads the PR and, for another human merger, attempts one current role lookup. An inaccessible role stays unknown. A closed unmerged PR gets no celebration. Check historical roles against the project's maintainer list, and verify tree, tests and linked issue state separately. The helper never writes to GitHub.

@@ -296,7 +296,7 @@ query($owner:String!, $repo:String!) {
 """
 
 
-VERSION = "0.3.1"
+VERSION = "0.4.0"
 
 
 def update_notice():

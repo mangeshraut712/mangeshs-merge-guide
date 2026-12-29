@@ -1,9 +1,11 @@
 # Documentation
 
-Start with the [project README](../README.md) for the [platform guide](../README.md#choose-your-platform), [example prompts](../README.md#use-the-skill) and [upgrade steps](../README.md#upgrade-to-lite) for **v0.3.1**.
+Start with the [project README](../README.md) for the [platform guide](../README.md#choose-your-platform), [example prompts](../README.md#use-the-skill) and [upgrade steps](../README.md#upgrade-to-lite) for **v0.4.0**.
 
 ## Try and install
 
+- [From organization to merged PR](../README.md#start-with-an-organization)
+- [Interactive planner and installer](https://mangeshraut712.github.io/mangeshs-merge-guide/merge-guide/)
 - [Beginner walkthrough](walkthrough.md)
 - [Installer](installer.md)
 - [Troubleshooting](troubleshooting.md)

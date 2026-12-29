@@ -390,7 +390,7 @@ def main(argv=None):
     checking.add_argument("--fail-dir", type=Path)
     checking.add_argument("argv", nargs=argparse.REMAINDER)
     modes.add_parser("guide").add_argument(
-        "phase", choices=["inspect", "test", "review", "resume"]
+        "phase", choices=["discover", "inspect", "test", "review", "resume", "finish"]
     )
     notes = modes.add_parser("checkpoint")
     notes.add_argument("task")

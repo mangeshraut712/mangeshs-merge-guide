@@ -1,7 +1,7 @@
 {
   "name": "@mangeshraut712/merge-guide",
-  "version": "0.3.1",
-  "description": "Install Mangesh’s Merge Guide into a supported agent skill directory",
+  "version": "0.4.0",
+  "description": "Choose an open-source project, test a fix and follow a GitHub pull request through maintainer review and merge.",
   "license": "MIT",
   "type": "module",
   "bin": {
@@ -31,6 +31,7 @@
     "skills/oss-contribution-insights/scripts/noise_check.py",
     "skills/oss-contribution-insights/scripts/open_pr_triage.py",
     "skills/oss-contribution-insights/scripts/pr_inbox.py",
+    "skills/oss-contribution-insights/scripts/journey.py",
     "skills/oss-contribution-insights/scripts/focus.py",
     "skills/oss-contribution-insights/scripts/pr_brief.py",
     "skills/oss-contribution-insights/scripts/public_checks.py",
