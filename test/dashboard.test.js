@@ -233,3 +233,11 @@ test('Actions Nurse downloads match the checksums of the advertised release', ()
     assert.ok(page.includes('download href="' + name))
   }
 })
+
+test('installer-specific upgrade guidance is inside the terminal controls', () => {
+  const guide = readFileSync(new URL('../docs/merge-guide/index.html', import.meta.url), 'utf8')
+  const controls = guide.split('id="terminal-options"')[1].split('</div>')[0]
+  assert.ok(controls.includes('id="upgrade-help"'))
+  assert.ok(controls.includes('value="upgrade-preview"'))
+  assert.ok(controls.includes('value="upgrade"'))
+})
