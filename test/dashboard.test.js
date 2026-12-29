@@ -1,7 +1,8 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {checkUpdate, change, daysEnding, packages, readWindow, totals, validate} from '../docs/analytics/metrics.js'
+import {delayUntilCheck, restoreReport} from '../docs/analytics/refresh.js'
+import {checkUpdate, change, completeReport, daysEnding, packages, readReport, totals, validate} from '../docs/analytics/metrics.js'
 
 const snapshot = JSON.parse(readFileSync(new URL('../docs/analytics/downloads.json', import.meta.url)))
 const dates = daysEnding(snapshot[0][0].end)
@@ -33,15 +34,42 @@ test('rejects wrong dates, unknown packages, missing days, invalid counts and st
 
 test('refresh checks both sources for all three skills over the same dates', async () => {
   const requests = []
-  const rows = await readWindow(dates.at(-1), async url => {
+  const pauses = []
+  const {rows} = await readReport(dates.at(-1), async url => {
     requests.push(url)
     assert.ok(url.startsWith('https://api.npmjs.org/downloads/'))
     assert.ok(url.includes(dates[0] + ':' + dates.at(-1)))
     return snapshot[packages.findIndex(name => url.endsWith(name))][url.includes('/point/') ? 1 : 0]
-  })
+  }, () => pauses.push(requests.length))
+  assert.deepEqual(pauses, [2, 4])
   assert.equal(new Set(requests).size,6)
   assert.equal(rows.length,35)
-  await assert.rejects(readWindow(dates.at(-1), async () => { throw Error('Offline') }))
+  await assert.rejects(readReport(dates.at(-1), async () => { throw Error('Offline') }))
+})
+
+test('a missing package, an inconsistent cache or a future report cannot replace verified counts', async () => {
+  const checkedAt = Date.parse(dates.at(-1)) + 86400000
+  const rows = completeReport(snapshot, dates.at(-1))
+  assert.deepEqual(restoreReport({snapshot, checkedAt}, checkedAt).rows, rows)
+  assert.throws(() => restoreReport({snapshot, checkedAt}, checkedAt - 1))
+  assert.throws(() => restoreReport({snapshot, checkedAt:checkedAt - 1}, checkedAt))
+  const copy = structuredClone(snapshot)
+  copy[2][1].downloads++
+  assert.throws(() => restoreReport({snapshot:copy, checkedAt}, checkedAt))
+  copy[2] = [null, null]
+  assert.throws(() => completeReport(copy, dates.at(-1)))
+  await assert.rejects(readReport(dates.at(-1), async () => null))
+})
+
+test('auto-refresh honors the cache, UTC rollover and the retry deadline after a manual failure', () => {
+  const start = Date.parse('2026-12-29T23:45:00Z')
+  const minute = 60000
+  assert.equal(delayUntilCheck(start, 0, 0), 0)
+  assert.equal(delayUntilCheck(start + minute, start, 0), 29 * minute)
+  assert.equal(delayUntilCheck(start + 15 * minute, start, 0), 0)
+  assert.equal(delayUntilCheck(start, start, start + minute), minute)
+  assert.equal(delayUntilCheck(start + minute, start, start + minute), 0)
+  assert.equal(delayUntilCheck(start, start - 30 * minute, 0), 0)
 })
 
 test('pending Actions Nurse stats are distinct from a verified zero', () => {
