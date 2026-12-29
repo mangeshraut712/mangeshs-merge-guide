@@ -6,14 +6,14 @@ For [ChatGPT dots, Grok Bot and other platforms](../README.md#choose-your-platfo
 
 ## Current availability
 
-Use `@latest` for the published release. The checkout below previews v0.4.1. Use `npm view @mangeshraut712/merge-guide version` to see the current registry version. The installer’s `--version` reports its own version.
+Use `@latest` for the published release. Use `@0.4.1` to pin this release. Use `npm view @mangeshraut712/merge-guide version` to see the current registry version. The installer’s `--version` reports its own version.
 
 ```sh
 npx @mangeshraut712/merge-guide@latest install --target codex --dry-run
 npx @mangeshraut712/merge-guide@latest install --target codex
 ```
 
-Use `--target claude` or `--target cursor` for those tools. To reproduce the published benchmark, replace `@latest` with `@0.4.0`. See [validation results](results.md) for the distinction between installer checks, runtime discovery, and native task execution.
+Use `--target claude` or `--target cursor` for those tools. The historical benchmark records the revision used in each run. See [validation results](results.md) for the distinction between installer checks, runtime discovery, and native task execution.
 
 After reviewing/downloading this repository, from its root:
 
