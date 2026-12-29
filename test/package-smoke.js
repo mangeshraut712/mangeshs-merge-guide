@@ -39,6 +39,11 @@ try {
     run([...exec, 'install', '--target', target, '--scope', 'project'], temp);
     const marker = JSON.parse(await fs.readFile(path.join(dest, '.merge-guide-install.json'), 'utf8'));
     assert.equal(marker.version, JSON.parse(await fs.readFile(path.join(root, 'package.json'), 'utf8')).version);
+    assert.equal(marker.edition, 'lite');
+    assert.deepEqual(Object.keys(marker.files).filter(k => k.startsWith('references/')), ['references/lite.md']);
+    for (const name of ['focus', 'pr_brief', 'public_checks', 'verification_cache']) {
+      assert.ok(marker.files['scripts/' + name + '.py']);
+    }
     for (const [file, hash] of Object.entries(marker.files)) {
       const actual = await fs.readFile(path.join(dest, ...file.split('/')));
       assert.equal(crypto.createHash('sha256').update(actual).digest('hex'), hash);
@@ -54,6 +59,8 @@ try {
     const backups = siblings.filter(name => name.startsWith('oss-contribution-insights.backup-'));
     assert.equal(backups.length, 0);
     assert.equal(await fs.readFile(path.join(dest, 'SKILL.md'), 'utf8'), before);
+    run([...upgrade, '--full'], temp);
+    await fs.access(path.join(dest, 'references', 'helpers.md'));
     const edited = before + '\nLocal contribution notes.\n';
     await fs.writeFile(path.join(dest, 'SKILL.md'), edited);
     assert.match(run(upgrade, temp, 1), /modified or added/);

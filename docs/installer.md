@@ -4,14 +4,14 @@ The installer copies the bundled skill to an explicit agent destination. It does
 
 ## Current availability
 
-Use the pinned npm commands to install `v0.2.0`. For a first try, `@latest` currently resolves to the same release.
+Use the pinned npm commands to install `v0.3.0`. Use `npm view @mangeshraut712/merge-guide version` to see the current registry version. The installer’s `--version` reports its own version.
 
 ```sh
-npx @mangeshraut712/merge-guide@0.2.0 install --target codex --dry-run
-npx @mangeshraut712/merge-guide@0.2.0 install --target codex
+npx @mangeshraut712/merge-guide@0.3.0 install --target codex --dry-run
+npx @mangeshraut712/merge-guide@0.3.0 install --target codex
 ```
 
-Use `--target claude` or `--target cursor` for those tools. To pin the exact release, use `npx @mangeshraut712/merge-guide@0.2.0`. See [validation results](results.md) for the distinction between installer checks, runtime discovery, and native task execution.
+Use `--target claude` or `--target cursor` for those tools. To pin the exact release, use `npx @mangeshraut712/merge-guide@0.3.0`. See [validation results](results.md) for the distinction between installer checks, runtime discovery, and native task execution.
 
 After reviewing/downloading this repository, from its root:
 
@@ -24,8 +24,8 @@ To test the real npm packaging locally (no registry publication):
 
 ```sh
 npm pack
-npx --package ./mangeshraut712-merge-guide-0.2.0.tgz merge-guide install --target codex --dry-run
-npx --package ./mangeshraut712-merge-guide-0.2.0.tgz merge-guide install --target codex
+npx --package ./mangeshraut712-merge-guide-0.3.0.tgz merge-guide install --target codex --dry-run
+npx --package ./mangeshraut712-merge-guide-0.3.0.tgz merge-guide install --target codex
 ```
 
 These commands use Node/npm, not POSIX-specific copy syntax; npm may ask for execution consent. Node 20+ and npm are prerequisites. A package name alone is not ownership proof; verify the npm owner and linked source repository.
@@ -42,9 +42,15 @@ Use `--scope project` only from the intended repository root. `--dest PATH` sele
 
 Official documentation: [Codex](https://learn.chatgpt.com/docs/build-skills), [Claude Code](https://code.claude.com/docs/en/skills/), [Claude configuration roots](https://code.claude.com/docs/en/claude-directory), [Cursor](https://cursor.com/docs/skills). Codex uses `$oss-contribution-insights`; Claude Code uses `/oss-contribution-insights`; Cursor exposes `/oss-contribution-insights` in its Agent chat skill selector. Verify discovery in your installed version.
 
-The current suite is 31 Node tests (`npm test`), packed-install checks (`npm run test:package`), 332 Python helper tests and 7 repository-script tests. CI runs these on native Linux, macOS and Windows with Node 22, 24 and 26. [View release checks](https://github.com/mangeshraut712/mangeshs-merge-guide/actions/workflows/ci.yml). Claude/Cursor discovery and native agent-task invocation remain **unverified**; installer success does not establish runtime execution or every filesystem/ACL configuration. This is not universal IDE support, cloud installation or synchronization. A working agent runtime remains required; the earlier Codex task invocation was host-blocked despite successful discovery.
+The suite includes Node tests, packed installer checks, Python helper tests and repository tests. CI runs these on native Linux, macOS and Windows with Node 22, 24 and 26. [View release checks](https://github.com/mangeshraut712/mangeshs-merge-guide/actions/workflows/ci.yml). Claude/Cursor discovery and native agent-task invocation remain **unverified**; installer success does not establish runtime execution or every filesystem/ACL configuration. This is not universal IDE support, cloud installation or synchronization. A working agent runtime remains required; the earlier Codex task invocation was host-blocked despite successful discovery.
 
 ## Existing installations and upgrades
+
+To check an existing installation, run `npx @mangeshraut712/merge-guide@0.3.0 install --target codex --upgrade --dry-run`. Select the same target, scope or custom destination used originally. Check `previousVersion`, `version`, `edition` and destination. Remove `--dry-run` to apply the update. Restart your agent session. The invocation is unchanged.
+
+Lite installs every runtime helper with one reference. Add `--full` to the same install or upgrade command for the complete reference library. Repeat the flag on future upgrades to retain it. Extended references remain in GitHub and the package. The default upgrade removes older managed reference files from the installation. Manual GitHub copies and plugin installs retain the full library.
+
+If your old copy was edited or manually installed, preserve it. Install to a separate empty path with `--dest PATH`, compare the files and reconcile local changes before selecting one active copy. Avoid activating duplicate copies.
 
 `--upgrade` stages the previous managed install in a hidden temporary directory on the same filesystem, swaps in the new files, then removes that temporary backup. It does not leave a permanent `*.backup-<uuid>` sibling next to the skill folder. If the swap fails, the previous install is restored from that same-filesystem backup. Reload the agent and check for one `oss-contribution-insights` entry.
 

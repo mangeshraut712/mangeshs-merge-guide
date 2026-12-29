@@ -51,21 +51,29 @@ async function inventory(root, skipMarker=false, skipGenerated=false) {
 }
 const hashes = files => Object.fromEntries(Object.keys(files).sort().map(k=>[k,digest(files[k])]));
 
-export async function install({dest,source=path.join(packageRoot,'skills',NAME),dryRun=false,upgrade=false,version}) {
+export async function install({dest,source=path.join(packageRoot,'skills',NAME),dryRun=false,upgrade=false,full=false,version}) {
   version??=JSON.parse(await fs.readFile(path.join(packageRoot,'package.json'),'utf8')).version;
   dest=path.resolve(dest);
   await rejectSymlinkAncestors(dest);
   const files=await inventory(source,false,true);
   if(!files['SKILL.md'] || !files.LICENSE || files[MARKER]) throw new Error('Invalid packaged skill');
+  // Keep the helpers available without loading the extended reference library.
+  if(!full && files['references/lite.md']) {
+    for(const file of Object.keys(files)) {
+      if(file.startsWith('references/') && file!=='references/lite.md') delete files[file];
+    }
+  }
+  const details={version,edition:full?'full':'lite',previousVersion:null};
   const prior=await exists(dest);
   if(prior) {
     if(!upgrade) throw new Error('Destination already exists. Use --upgrade only for an unchanged managed installation.');
     const markerStat=await exists(path.join(dest,MARKER));
     if(!markerStat?.isFile() || markerStat.isSymbolicLink()) throw new Error('Existing installation is not managed; no files changed.');
     const marker=JSON.parse(await fs.readFile(path.join(dest,MARKER),'utf8'));
+    details.previousVersion=marker.version??null;
     if(marker.name!==NAME || marker.schema!==1 || JSON.stringify(hashes(await inventory(dest,true,true)))!==JSON.stringify(marker.files)) throw new Error('Existing files were modified or added; preserve them manually before upgrading.');
   } else if(upgrade) throw new Error('No existing managed installation to upgrade.');
-  if(dryRun) return {destination:dest,action:prior?'upgrade':'install',dryRun:true,files:Object.keys(files).length};
+  if(dryRun) return {...details,destination:dest,action:prior?'upgrade':'install',dryRun:true,files:Object.keys(files).length};
   const parent=path.dirname(dest);
   await fs.mkdir(parent,{recursive:true});
   await rejectSymlinkAncestors(parent);
@@ -85,7 +93,7 @@ export async function install({dest,source=path.join(packageRoot,'skills',NAME),
     for(const [rel,data] of Object.entries(files)) {
       const out=path.join(stage,...rel.split('/'));await fs.mkdir(path.dirname(out),{recursive:true});await fs.writeFile(out,data,{flag:'wx'});
     }
-    await fs.writeFile(path.join(stage,MARKER),JSON.stringify({schema:1,name:NAME,version,files:hashes(files)},null,2)+'\n',{flag:'wx',mode:0o600});
+    await fs.writeFile(path.join(stage,MARKER),JSON.stringify({schema:1,name:NAME,version,edition:details.edition,files:hashes(files)},null,2)+'\n',{flag:'wx',mode:0o600});
     if(prior) {
       // Keep the backup on the destination filesystem so rename stays atomic.
       backupRoot=await fs.mkdtemp(path.join(parent,'.merge-guide-backup-'));
@@ -100,7 +108,7 @@ export async function install({dest,source=path.join(packageRoot,'skills',NAME),
       await fs.rm(backupRoot,{recursive:true,force:true});
       backup=null;backupRoot=null;
     }
-    return {destination:dest,action:prior?'upgraded':'installed',backup:null,files:Object.keys(files).length};
+    return {...details,destination:dest,action:prior?'upgraded':'installed',backup:null,files:Object.keys(files).length};
   } catch(e) {
     if(backup && !(await exists(dest))) {
       try {await fs.rename(backup,dest);backup=null;} catch { /* keep the same-filesystem backup for recovery */ }
@@ -114,9 +122,9 @@ export async function install({dest,source=path.join(packageRoot,'skills',NAME),
 }
 
 const HELP=`Mangesh’s Merge Guide installer
-Usage: merge-guide install --target codex|claude|cursor [--scope user|project] [--dry-run] [--upgrade]
-       merge-guide install --dest PATH [--dry-run] [--upgrade]
-Installs the complete skill, not the agent runtime. --dest is the exact skill folder.
+Usage: merge-guide install --target codex|claude|cursor [--scope user|project] [--dry-run] [--upgrade] [--full]
+       merge-guide install --dest PATH [--dry-run] [--upgrade] [--full]
+Lite includes all runtime helpers and one short reference. --full adds the extended references. --dest is the exact skill folder.
 No credentials, telemetry, background jobs or automatic updates. Existing files are preserved.
 `;
 export async function main(args=process.argv.slice(2)) {
@@ -131,6 +139,7 @@ export async function main(args=process.argv.slice(2)) {
   for(let i=1;i<args.length;i++) {
     const a=args[i];
     if(['--dry-run','--upgrade'].includes(a)) options[a==='--dry-run'?'dryRun':'upgrade']=true;
+    else if(a==='--full') options.full=true;
     else if(['--target','--scope','--dest'].includes(a)) {const v=args[++i];if(!v || v.startsWith('--')) throw new Error(`Missing value for ${a}`);if(options[a.slice(2)])throw new Error(`Duplicate ${a}`);options[a.slice(2)]=v;}
     else if(a.startsWith('--target=') || a.startsWith('--scope=') || a.startsWith('--dest=')) {
       const eq=a.indexOf('=');

@@ -83,3 +83,21 @@ test('cache-named symlinks are refused in source and managed installs',()=>fixtu
     }
   }
 }));
+
+test('Lite keeps one reference and a full upgrade restores the catalog',()=>fixture(async o=>{
+  const refs=path.join(o.source,'references');
+  await fs.mkdir(refs);
+  for(const file of ['lite.md','helpers.md']) await fs.writeFile(path.join(refs,file),file);
+  const first=await install({...o,version:'0.1.10'});
+  assert.deepEqual(await fs.readdir(path.join(o.dest,'references')),['lite.md']);
+  assert.equal(first.edition,'lite');
+  const next={...o,version:'0.3.0',upgrade:true,full:true};
+  const preview=await install({...next,dryRun:true});
+  assert.equal(preview.previousVersion,'0.1.10');
+  assert.equal(preview.version,'0.3.0');
+  assert.equal(preview.edition,'full');
+  assert.equal((await install(next)).edition,'full');
+  assert.deepEqual((await fs.readdir(path.join(o.dest,'references'))).sort(),['helpers.md','lite.md']);
+  await install({...o,upgrade:true});
+  assert.deepEqual(await fs.readdir(path.join(o.dest,'references')),['lite.md']);
+}));
