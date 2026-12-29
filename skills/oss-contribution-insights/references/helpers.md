@@ -1,6 +1,6 @@
 # Helper catalog
 
-These optional Python 3.10+ scripts live in `scripts/` next to this skill. Version 0.4.0 ships twenty runtime files. Nineteen are commands. `helper_io.py` is a shared library and is not invoked directly.
+These optional Python 3.10+ scripts live in `scripts/` next to this skill. Version 0.4.1 ships twenty runtime files. Nineteen are commands. `helper_io.py` is a shared library and is not invoked directly.
 
 The public check summary sends public repository, branch and revision identifiers to api.github.com without credentials. Other live GitHub helpers need an already authenticated `gh` CLI. Evidence analyzers read local JSON. The validation wrapper executes the project commands you supply. Choose trusted checks and review their side effects first. Keep real snapshots outside the skill folder.
 
