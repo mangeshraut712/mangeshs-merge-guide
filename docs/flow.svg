@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 312" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="thread">
+      <stop stop-color="#f6f6f3" stop-opacity=".24"/>
+      <stop offset=".72" stop-color="#f6f6f3" stop-opacity=".88"/>
+      <stop offset="1" stop-color="#f6f6f3"/>
+    </linearGradient>
+    <linearGradient id="gate" x2="0" y2="1">
+      <stop stop-color="#282828"/><stop offset="1" stop-color="#121212"/>
+    </linearGradient>
+    <linearGradient id="out">
+      <stop stop-color="#fafaf7"/><stop offset="1" stop-color="#97ccff"/>
+    </linearGradient>
+    <g id="fan" fill="none" stroke="url(#thread)" stroke-width="1.5">
+      <path d="M2 18 C222 18 228 149 452 149"/>
+      <path d="M2 24 C222 24 228 149.4 452 149.4"/>
+      <path d="M2 30 C222 30 228 149.8 452 149.8"/>
+      <path d="M2 36 C222 36 228 150.2 452 150.2"/>
+      <path d="M2 42 C222 42 228 150.6 452 150.6"/>
+      <path d="M2 48 C222 48 228 151 452 151"/>
+      <path d="M2 54 C222 54 228 151.4 452 151.4"/>
+      <path d="M2 60 C222 60 228 151.8 452 151.8"/>
+      <path d="M2 66 C222 66 228 152.2 452 152.2"/>
+      <path d="M2 72 C222 72 228 152.6 452 152.6"/>
+      <path d="M2 78 C222 78 228 153 452 153"/>
+      <path d="M2 84 C222 84 228 153.4 452 153.4"/>
+      <path d="M2 17V85" stroke="#f6f6f3" stroke-width="3"/>
+    </g>
+    <g id="level" stroke="url(#thread)" fill="none" stroke-width="1.5">
+      <path d="M2 123 C222 123 250 153.5 452 153.5"/>
+      <path d="M2 129 C222 129 250 154 452 154"/>
+      <path d="M2 135 C222 135 250 154.5 452 154.5"/>
+      <path d="M2 141 C222 141 250 155 452 155"/>
+      <path d="M2 147 C222 147 250 155.5 452 155.5"/>
+      <path d="M2 153 C222 153 250 156 452 156"/>
+    </g>
+  </defs>
+  <rect x="409" y="5" width="84" height="302" rx="12" fill="url(#gate)" stroke="#353535" stroke-width="1.6"/>
+  <path d="M435 38l10 9-10 9m16 0h15" fill="none" stroke="#c6c6c6" stroke-width="3.5"/>
+  <use href="#fan"/><use href="#level"/>
+  <g transform="translate(0 312) scale(1 -1)"><use href="#fan"/><use href="#level"/></g>
+  <path d="M2 122V190" stroke="#fafaf6" stroke-width="3"/>
+  <g fill="#f7f7f4">
+    <circle cx="65" cy="46" r="4"/><circle cx="110" cy="87" r="4"/><circle cx="176" cy="77" r="4"/>
+    <circle cx="208" cy="113" r="4"/><circle cx="267" cy="121" r="4"/>
+    <circle cx="21" cy="159" r="4"/><circle cx="98" cy="137" r="4"/><circle cx="135" cy="174" r="4"/>
+    <circle cx="182" cy="154" r="4"/><circle cx="224" cy="169" r="4"/><circle cx="240" cy="143" r="4"/>
+    <circle cx="42" cy="246" r="4"/><circle cx="124" cy="264" r="4"/><circle cx="155" cy="218" r="4"/>
+    <circle cx="235" cy="218" r="4"/><circle cx="285" cy="185" r="4"/>
+  </g>
+  <path fill="url(#out)" d="M445 148.4C492 148.4 488 154 528 154v4c-40 0-36 5.6-83 5.6Z"/>
+  <path stroke="#a4d2ff" stroke-width="4" d="M526 156H800"/>
+  <g fill="#a4d2ff">
+    <circle cx="556" cy="156" r="8"/><circle cx="579" cy="156" r="8"/><circle cx="602" cy="156" r="8"/>
+    <circle cx="650" cy="156" r="8"/><circle cx="704" cy="156" r="8"/><circle cx="727" cy="156" r="8"/><circle cx="777" cy="156" r="8"/>
+  </g>
+</svg>

@@ -20,6 +20,7 @@ Start with the [project README](../README.md) for the [platform guide](../README
 - [Analytics](analytics.md)
 - [Compatibility and validation](compatibility.md)
 - [Maintenance](maintenance.md)
+- [Designing skill pages and presentations](design.md)
 - [December 2026 evidence refresh](december-2026-review.md)
 - [November 2026 review](november-2026-review.md)
 - [Security reporting](../SECURITY.md)

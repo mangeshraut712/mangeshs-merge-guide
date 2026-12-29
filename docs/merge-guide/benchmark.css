@@ -1,8 +1,8 @@
 #benchmark {
-  --first: #3764c8;
-  --later: #17806b;
-  --reply: #af611a;
-  --tint-panel: #ebf0fe;
+  --first: var(--azure);
+  --later: #b4b4bb;
+  --reply: var(--orange);
+  --tint-panel: var(--tint);
   scroll-margin-top: 10px;
   font-variant-numeric: tabular-nums;
 }
@@ -64,7 +64,4 @@
   .bench-panel.interactive :is(th,td):nth-child(-n+2) { padding-right: 6px; }
   .interactive tbody td:nth-child(n+3)::before { left: 4px; right: 88px; }
   .breakdown dt, .breakdown dd { font-size: 14px; }
-}
-@media (prefers-color-scheme: dark) {
-  #benchmark { --first:#98b7ff; --later:#56caaa; --reply:#f3ac68; --tint-panel:#1d2e43; }
 }
