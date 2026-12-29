@@ -4,7 +4,11 @@
 
 [All 12 release jobs](https://github.com/mangeshraut712/mangeshs-merge-guide/actions/runs/52519025086) passed for [the release commit](https://github.com/mangeshraut712/mangeshs-merge-guide/commit/72a692071be4333a103502f7fbbc675af352b4b4). The [npm workflow](https://github.com/mangeshraut712/mangeshs-merge-guide/actions/runs/52519038396) published with provenance. The installer has three targets. ChatGPT dots and Grok instructions describe setup paths without end-to-end validation in those hosts.
 
-The [token comparison](https://mangeshraut712.github.io/mangeshs-merge-guide/merge-guide/#benchmark) separates discovery and review of an existing PR from earlier runs that included implementation. No full contribution benchmark or plan savings are claimed for v0.4.0.
+The [matched replay](https://mangeshraut712.github.io/mangeshs-merge-guide/merge-guide/#benchmark) used two fresh Codex CLI chats on [Intel Torch Tweak #214](https://github.com/intel/torch-tweak/issues/214). The same prompt, Intel shortlist, policy summary, [base revision](https://github.com/intel/torch-tweak/tree/5734784420edb2a4e50b543103ca30ec2e123f20), standalone test harness and historical evidence were supplied to both. Each chat reproduced the defect, added a failing regression, fixed it, passed 38 isolated timer tests, drafted a PR and checked the recorded outcome of [PR #215](https://github.com/intel/torch-tweak/pull/215). The original PR had seven successful checks. The replay patches did not run upstream CI or receive maintainer review.
+
+Each chat had eight model calls and 9,250 initial uncached input tokens. The v0.3.1 run used 15,510 uncached input tokens including startup, 1,259 output tokens and 86,129 cached input tokens. The v0.4.0 run used 15,924, 1,273 and 87,867 respectively. All eight increments reconciled to the CLI totals for each chat. The shared weekly meter showed no whole percentage point change during either run. Exact plan cost is unknown.
+
+The [14 earlier observations](https://mangeshraut712.github.io/mangeshs-merge-guide/merge-guide/#history) include a v0.4.0 triage run and earlier tasks with different starting points. Neither series measures the cost of a new live contribution through acceptance on the same issue.
 
 ## December 27, 2026 · [npm v0.2.0](https://www.npmjs.com/package/@mangeshraut712/merge-guide/v/0.2.0)
 

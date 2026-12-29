@@ -149,7 +149,7 @@ test('automatic updates accept first reports and corrections but preserve confir
 
 test('benchmark table keeps startup inside the uncached total and separates triage', () => {
   const guide = readFileSync(new URL('../docs/merge-guide/index.html', import.meta.url), 'utf8')
-  const section = guide.split('<section id="benchmark"')[1].split('</section>')[0]
+  const section = guide.split('<section id="history"')[1].split('</section>')[0]
   const number = text => Number(text.replaceAll(',', ''))
   const totals = [...section.matchAll(/<tr><th scope="row">.*?<\/th><td>(.*?)<\/td><td>(.*?)<\/td><td>(.*?)<\/td><td>(.*?)<\/td><\/tr>/g)]
   assert.equal(totals.length, 14)
@@ -163,4 +163,28 @@ test('benchmark table keeps startup inside the uncached total and separates tria
   assert.equal(measured, number(totals[0][2]))
   assert.equal(measured, number(section.match(/<strong>([\d,]+)<\/strong>/)[1]))
   assert.equal(measured - 20000, number(section.match(/<span>([\d,]+) above/)[1]))
+})
+
+test('matched replay counts startup once and reconciles both bars with CLI input and output', () => {
+  const guide = readFileSync(new URL('../docs/merge-guide/index.html', import.meta.url), 'utf8')
+  const section = guide.split('<section id="benchmark"')[1].split('</section>')[0]
+  const cells = [...section.matchAll(/<td>([\d,]+)<\/td>/g)].map(m => Number(m[1].replaceAll(',', '')))
+  const bars = [...section.matchAll(/--used:(\d+)/g)].map(m => Number(m[1]))
+  const labels = [...section.matchAll(/<b>([\d,]+)<\/b>/g)].map(m => Number(m[1].replaceAll(',', '')))
+  assert.equal(cells.length, 12)
+  assert.deepEqual(labels, bars)
+  for (const [i, input, cached, output] of [[0, 101639, 86129, 1259], [1, 103791, 87867, 1273]]) {
+    const [first, later, reply, target, reused, total] = cells.filter((_, j) => j % 2 === i)
+    assert.equal(first, 9250)
+    assert.equal(first + later, input - cached)
+    assert.equal(reply, output)
+    assert.equal(target, first + later + reply)
+    assert.equal(reused, cached)
+    assert.equal(total, input + output)
+    assert.equal(bars[i], target)
+    assert.ok(target < 20000)
+  }
+  assert.equal(bars[1] - bars[0], 428)
+  assert.match(section, /428 more tokens \(\+2\.55%\)/)
+  assert.match(section, /Neither replay submitted a new PR/)
 })

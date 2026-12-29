@@ -1,4 +1,4 @@
-#benchmark {
+#history {
   --first: var(--azure);
   --later: #b4b4bb;
   --reply: var(--orange);
@@ -6,7 +6,7 @@
   scroll-margin-top: 10px;
   font-variant-numeric: tabular-nums;
 }
-#benchmark p { max-width: 57ch; }
+#history p { max-width: 57ch; }
 .breakdown { margin: 25px 0 18px; padding: clamp(18px, 2.6vw, 32px); background: var(--tint-panel); border-radius: 10px; }
 .breakdown figcaption { font-weight: 600; }
 .breakdown strong { display: block; font-size: clamp(44px, 5vw, 66px); letter-spacing: -.055em; line-height: 1.2; }
@@ -21,7 +21,7 @@
 .parts i:nth-child(2), .breakdown dl > div:nth-child(2) dt::before { background: var(--later); }
 .parts i:last-child, .breakdown dl > div:last-child dt::before { background: var(--reply); }
 .case { margin-top: 28px; padding-left: 18px; border-left: 3px solid var(--reply); }
-#benchmark .case p { margin: 8px 0 0; }
+#history .case p { margin: 8px 0 0; }
 .bench-panel { padding-top: 6px; }
 .bench-panel p { font-size: 15px; }
 #metrics { margin: 16px 0; }
@@ -52,9 +52,27 @@
 }
 .bench-panel details { font-size: 15px; }
 .bench-panel summary { font-weight: 600; padding-block: 10px; cursor: pointer; }
+/* The replay uses a fixed scale. Historical bars scale to the selected metric. */
+.replay-bars { margin: 26px 0; }
+.replay-bars figcaption, .replay-bars div { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.replay-bars figcaption { color: var(--sub); font-size: 14px; }
+.replay-bars div { margin-top: 18px; font: 16px var(--mono); }
+.replay-bars .replay-track {
+  margin-top: 8px;
+  height: 12px;
+  background: var(--line);
+  border-right: 2px solid var(--ink);
+}
+.replay-track::before { content: ""; background: var(--azure); width: calc(100% * var(--used) / 20000); }
+.replay-data table { margin-top: 0; font: clamp(13px, 1.22vw, 16px) var(--mono); }
+.replay-data caption { text-align: left; font: 450 19px/1.25 var(--display); margin-bottom: 10px; }
+.replay-data tbody th { font: 400 15px/1.3 "Helvetica Neue", Arial, sans-serif; }
+.replay-data .subtotal { color: var(--azure); background: var(--tint); }
+.replay-data summary { margin: 18px 0; font-weight: 600; }
+.replay-data > a { display: inline-block; margin-top: 8px; color: var(--azure); }
 @media (max-width: 960px) {
-  #benchmark { grid-template-columns: minmax(0, 1fr); gap: 24px; }
-  #benchmark p { max-width: none; }
+  #benchmark, #history { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  #benchmark p, #history p { max-width: none; }
 }
 @media (max-width: 430px) {
   #metrics button { font-size: 12px; padding-inline: 6px; }
