@@ -11,7 +11,7 @@
 <link rel="preload" href="../fonts/unbounded-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../site.css?v=10">
 <link rel="icon" href="../branch.svg?v=7" type="image/svg+xml">
-<script type="module" src="./chart.js?v=4"></script>
+<script type="module" src="./chart.js?v=5"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -31,8 +31,7 @@
  <p id="status" role="status">Loading verified public totals…</p>
  <noscript>Use the source links below to view the data without JavaScript.</noscript>
  <div id="stats" hidden>
- <div class="figures"><div><span id="sumLabel">Combined</span><strong id="sum"></strong></div><div><span class="key"></span>Merge Guide<strong id="mg"></strong></div><div><span class="key alt"></span>Codex Insights<strong id="ci"></strong></div><div><span class="key nurse"></span>Actions Nurse<strong id="an"></strong></div></div>
- <p id="pending" hidden>Actions Nurse launched on December 17, 2026. Until npm reports downloads, its count is excluded from the combined total and its CSV cells are blank.</p>
+ <div class="figures"><div><span>Combined</span><strong id="sum"></strong></div><div><span class="key"></span>Merge Guide<strong id="mg"></strong></div><div><span class="key alt"></span>Codex Insights<strong id="ci"></strong></div><div><span class="key nurse"></span>Actions Nurse<strong id="an"></strong></div></div>
  <section class="panel"><div class="between"><h2>Daily downloads</h2><span id="dates"></span></div>
  <p class="hint">Choose a day or use the arrow keys to compare all three packages.</p><div class="graph"><div id="ticks"></div><div id="bars" role="group" aria-label="Downloads by day. Use left and right arrow keys to explore."></div></div>
  <div id="axis" class="between"></div><output aria-live="polite" id="point"></output></section>
@@ -43,11 +42,11 @@
  </div>
 </section>
 <section class="pair" id="sources">
- <div><span class="kicker">Method</span><h2>Public data only</h2><p>Opening this page automatically requests the last 35 complete UTC days from npm for all three packages. Each daily series must agree with its fixed-date total before it appears. A dated snapshot remains available if npm is behind.</p><p>These pages collect no session history or private GitHub traffic. This page and the homepage check again every 30 minutes while visible. Use Refresh for an immediate check.</p></div>
+ <div><span class="kicker">Method</span><h2>Public data only</h2><p>We check 35 complete UTC days for all three packages. Each daily series must match its dated npm total. If a check fails, we keep the latest verified counts and show their cutoff date.</p><p>This page and the homepage reuse verified public counts in your browser. They check every 30 minutes while visible and retry after interruptions. Use Refresh for an immediate check.</p></div>
  <div class="links">
- <h3><a href="../merge-guide/">Merge Guide →</a></h3><div><a id="mgSource" href="https://api.npmjs.org/downloads/range/2026-11-12:2026-12-16/@mangeshraut712/merge-guide">Daily counts ↗</a> · <a href="https://github.com/mangeshraut712/mangeshs-merge-guide">GitHub ↗</a> · <a href="https://www.npmjs.com/package/@mangeshraut712/merge-guide">npm ↗</a></div>
- <h3><a href="../insights/">Codex Insights →</a></h3><div><a id="ciSource" href="https://api.npmjs.org/downloads/range/2026-11-12:2026-12-16/@mangeshraut712/codex-insights">Daily counts ↗</a> · <a href="https://github.com/mangeshraut712/codex-insights">GitHub ↗</a> · <a href="https://www.npmjs.com/package/@mangeshraut712/codex-insights">npm ↗</a></div>
- <h3><a href="../actions-nurse/">Actions Nurse →</a></h3><div><a id="anSource" href="https://api.npmjs.org/downloads/range/2026-11-12:2026-12-16/@mangeshraut712/actions-nurse">Daily counts ↗</a> · <a href="https://github.com/mangeshraut712/actions-nurse">GitHub ↗</a> · <a href="https://www.npmjs.com/package/@mangeshraut712/actions-nurse">npm ↗</a></div>
+ <h3><a href="../merge-guide/">Merge Guide →</a></h3><div><a id="mgSource" href="https://api.npmjs.org/downloads/range/last-month/@mangeshraut712/merge-guide">Daily counts ↗</a> · <a href="https://github.com/mangeshraut712/mangeshs-merge-guide">GitHub ↗</a> · <a href="https://www.npmjs.com/package/@mangeshraut712/merge-guide">npm ↗</a></div>
+ <h3><a href="../insights/">Codex Insights →</a></h3><div><a id="ciSource" href="https://api.npmjs.org/downloads/range/last-month/@mangeshraut712/codex-insights">Daily counts ↗</a> · <a href="https://github.com/mangeshraut712/codex-insights">GitHub ↗</a> · <a href="https://www.npmjs.com/package/@mangeshraut712/codex-insights">npm ↗</a></div>
+ <h3><a href="../actions-nurse/">Actions Nurse →</a></h3><div><a id="anSource" href="https://api.npmjs.org/downloads/range/last-month/@mangeshraut712/actions-nurse">Daily counts ↗</a> · <a href="https://github.com/mangeshraut712/actions-nurse">GitHub ↗</a> · <a href="https://www.npmjs.com/package/@mangeshraut712/actions-nurse">npm ↗</a></div>
  </div>
 </section>
 

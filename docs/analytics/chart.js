@@ -1,9 +1,9 @@
-import {checkUpdate, watchDownloads, packages, names, format, dateKey, daysEnding, validate, readWindow, totals, source, change} from './metrics.js?v=4'
+import {packages, names, format, totals, source, change} from './metrics.js?v=5'
+import {watchDownloads} from './refresh.js?v=5'
 
 const el = id => document.getElementById(id)
 const short = date => new Date(date).toLocaleDateString('en-US', {month:'short', day:'numeric', timeZone:'UTC'})
 const span = rows => short(rows[0][0]) + ' – ' + short(rows.at(-1)[0])
-const windowEnd = () => dateKey(Date.now() - 86400000)
 let days = 30
 let data = []
 
@@ -62,13 +62,9 @@ function chart(rows) {
 function render() {
   const rows = data.slice(-days)
   const counts = totals(rows)
-  const available = counts.filter(value => value !== null)
-  el('sumLabel').textContent = available.length === counts.length ? 'Combined' : 'Combined (2 skills)'
-  el('sum').textContent = format(available.reduce((a,b) => a+b, 0))
-  el('pending').hidden = counts[2] !== null
+  el('sum').textContent = format(counts.reduce((a,b) => a+b, 0))
   for (const [i, id] of ['mg','ci','an'].entries()) {
     el(id).textContent = format(counts[i])
-    el(id).classList.toggle('pending', counts[i] === null)
   }
   el('dates').textContent = rows[0][0] + ' – ' + rows.at(-1)[0] + ' UTC'
   chart(rows)
@@ -89,29 +85,6 @@ function render() {
   el('stats').hidden = false
 }
 
-async function get(url) {
-  const response = await fetch(url, {cache:'no-store', referrerPolicy:'no-referrer', credentials:'omit', signal:AbortSignal.timeout(12000)})
-  if (response.status === 404) return null
-  if (!response.ok) throw new Error('Data unavailable')
-  return response.json()
-}
-
-async function refresh() {
-  if (el('refresh').disabled) return
-  el('refresh').disabled = true
-  el('status').textContent = 'Checking daily downloads and all three totals…'
-  try {
-    const updated = await readWindow(windowEnd(), get)
-    data = checkUpdate(data, updated)
-    render()
-    el('status').textContent = 'Available counts verified with npm through ' + data.at(-1)[0] + ' UTC.'
-  } catch {
-    showFallback()
-  } finally {
-    el('refresh').disabled = false
-  }
-}
-
 for (const button of el('periods').children) button.onclick = () => {
   for (const node of el('periods').children) node.setAttribute('aria-pressed', String(node === button))
   days = Number(button.dataset.days)
@@ -125,24 +98,7 @@ el('csv').onclick = () => {
   link.click()
   setTimeout(() => URL.revokeObjectURL(link.href), 1000)
 }
-el('refresh').onclick = refresh
-// Start both reads immediately. A late fallback must never replace live data.
-async function fallback() {
-  try {
-    const snapshot = await get('./downloads.json')
-    if (data.length) return
-    data = validate(daysEnding(snapshot[0][0].end), snapshot)
-    render()
-    if (!el('refresh').disabled) showFallback()
-  } catch {
-    // A missing snapshot does not prevent a live refresh.
-  }
-}
-
-function showFallback() {
-  el('status').textContent = 'Refresh unavailable. ' + (data.length
-    ? 'Keeping verified data through ' + data.at(-1)[0] + ' UTC.' : 'Use the source links below or retry.')
-}
-
-fallback()
-watchDownloads(refresh)
+watchDownloads(rows => {
+  data = rows
+  render()
+}, el('status'), el('refresh'))

@@ -8,7 +8,7 @@ export const source = (name, dates, kind) =>
   'https://api.npmjs.org/downloads/' + kind + '/' + dates[0] + ':' + dates.at(-1) + '/' + name
 
 export function validate(dates, responses) {
-  if (responses.length !== packages.length || dates.length !== 35) throw new Error('Missing series')
+  if (!Array.isArray(responses) || responses.length !== packages.length || dates.length !== 35) throw new Error('Missing series')
   const series = responses.map(([range, point], i) => {
     // A new package may exist in the registry before npm indexes its downloads.
     if (packages[i] === '@mangeshraut712/actions-nurse' && range === null && point === null) {
@@ -19,24 +19,39 @@ export function validate(dates, responses) {
         throw new Error('Wrong package or dates')
       }
     }
-    if (range.downloads.length !== dates.length) throw new Error('Incomplete series')
+    if (!Array.isArray(range.downloads) || range.downloads.length !== dates.length) throw new Error('Incomplete series')
     const counts = range.downloads.map(({day, downloads}, index) => {
       if (day !== dates[index] || !Number.isSafeInteger(downloads) || downloads < 0) {
         throw new Error('Invalid daily count')
       }
       return downloads
     })
-    if (counts.reduce((a,b) => a+b, 0) !== point.downloads) throw new Error('Totals disagree')
+    if (!Number.isSafeInteger(point.downloads) || counts.reduce((a,b) => a+b, 0) !== point.downloads) throw new Error('Totals disagree')
     return counts
   })
   return dates.map((date, i) => [date, ...series.map(values => values[i])])
 }
 
-export async function readWindow(end, get) {
+// All three packages now have reports. An absent pair is an outage, even
+// though validate() can still read historical, pre-launch snapshots.
+export function completeReport(snapshot, end) {
+  const rows = validate(daysEnding(end), snapshot)
+  if (rows[0].includes(null)) throw new Error('Missing npm report')
+  return rows
+}
+
+export async function readReport(end, get, pause = () => new Promise(resolve => setTimeout(resolve, 500))) {
   const dates = daysEnding(end)
-  const results = await Promise.all(packages.map(name =>
-    Promise.all(['range','point'].map(kind => get(source(name, dates, kind))))))
-  return validate(dates, results)
+  const snapshot = []
+  // Limit bursts to one package at a time. Wait for both responses before
+  // starting the next pair, and stop on a network or rate-limit failure.
+  for (const name of packages) {
+    if (snapshot.length) await pause()
+    const pair = await Promise.all(['range','point'].map(kind => get(source(name, dates, kind))))
+    if (pair.includes(null)) throw new Error('Missing npm report')
+    snapshot.push(pair)
+  }
+  return {snapshot, rows:completeReport(snapshot, end)}
 }
 
 export const totals = rows => packages.map((_, i) =>
@@ -56,24 +71,4 @@ export function checkUpdate(previous, next) {
     throw new Error('New report is older or missing a verified package')
   }
   return next
-}
-
-// Only the open page refreshes. Hidden tabs catch up when they become visible.
-export function watchDownloads(refresh) {
-  const interval = 30 * 60 * 1000
-  let lastCheck = 0
-  let timer
-  function check(force = false) {
-    const now = Date.now()
-    if (!force && (document.hidden ||
-        (now - lastCheck < interval && dateKey(now) === dateKey(lastCheck)))) return
-    lastCheck = now
-    window.clearTimeout(timer)
-    timer = window.setTimeout(() => check(), interval)
-    return refresh()
-  }
-  document.addEventListener('visibilitychange', () => check())
-  window.addEventListener('pageshow', event => { if (event.persisted) check(true) })
-  window.addEventListener('online', () => { if (!document.hidden) check(true) })
-  check(true)
 }

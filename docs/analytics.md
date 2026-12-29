@@ -1,7 +1,10 @@
 # Adoption analytics
 
-[Compare all three skills on the public dashboard](https://mangeshraut712.github.io/mangeshs-merge-guide/analytics/). Select a period, inspect daily counts or download a CSV. The homepage and dashboard check on load and every 30 minutes while visible. Your browser requests data for all three packages directly from npm for the same 35 complete UTC days. The dated snapshot stays visible if the request fails. Until the first report, a 404 from both Actions Nurse endpoints shows Pending and excludes that series from totals. If both endpoints later return 404, an open page keeps its last verified counts. A verified zero is displayed as 0. No private GitHub traffic or skill activity is included.
+[Compare all three skills on the public dashboard](https://mangeshraut712.github.io/mangeshs-merge-guide/analytics/). Select a period, inspect daily counts or download a CSV. The homepage shows 30 days. The dashboard supports 7, 14, 30 and 35 days. All three packages use the same UTC cutoff. We sum daily counts from npm and check the 35-day total against a second dated response for each package. A missing or inconsistent report never becomes a zero.
 
+The first visible page checks npm, one package at a time. Both pages reuse the last verified public responses in browser storage for up to 30 minutes. They recheck while visible, catch up when a hidden tab returns and refresh when connectivity returns. The dashboard’s refresh button checks immediately. Browser storage is optional.
+
+During an outage, the pages retain verified counts with their cutoff date. They retry after one minute, then five minutes, then every 30 minutes while visible, honoring longer retry intervals reported by npm. A bundled snapshot covers first visits when live data is unavailable. No private GitHub traffic or skill activity is included.
 
 ## Reproduce the November 17 – December 16, 2026 count
 
@@ -54,4 +57,4 @@ The metrics do not establish better contribution acceptance rates, model accurac
 
 ## Update the website snapshot
 
-The dashboard loads the verified snapshot alongside the live requests. The refresh button retries them without reloading the page. To update the checked-in snapshot, run `npm run metrics:dashboard` with Node.js 20 or later. To choose a particular cutoff, use `npm run metrics:dashboard -- 2026-12-16`. Review the 35 days in `docs/analytics/downloads.json` and run `npm test` before publishing. There is no scheduled refresh.
+The dashboard loads the verified snapshot alongside the live requests. The refresh button retries them without reloading the page. To update the checked-in snapshot, run `npm run metrics:dashboard` with Node.js 20 or later. To choose a particular cutoff, use `npm run metrics:dashboard -- 2026-12-28`. Review the 35 days in `docs/analytics/downloads.json` and run `npm test` before publishing. Browser updates run independently of this checked-in fallback. No background job is installed.
