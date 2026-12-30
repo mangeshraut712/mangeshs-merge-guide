@@ -13,7 +13,7 @@
 <link rel="icon" href="../branch.svg?v=7" type="image/svg+xml">
 <script type="module" src="./insights.js?v=9"></script>
 <script type="module" src="../setup.js"></script>
-<link rel="stylesheet" href="../replay.css?v=1">
+<link rel="stylesheet" href="../replay.css?v=2">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -61,9 +61,43 @@
 <a href="https://github.com/mangeshraut712/codex-insights/actions/runs/50054464874">191 unit tests passed ↗</a>
 <a href="https://github.com/mangeshraut712/codex-insights/blob/main/docs/examples.md">Try a synthetic report ↗</a></div></section>
 
-<section class="pair" id="benchmark" aria-labelledby="token-title">
+<section id="benchmark" class="pair" aria-labelledby="published-title">
  <div>
-  <span class="kicker">04 / Tokens · v0.9.0 → v0.9.1</span>
+  <span class="kicker">Published npm packages · v0.9.0 → v0.9.1</span>
+  <h2 id="published-title">A private report for two sessions</h2>
+  <p>In this pair, v0.9.1 used <b>19.45% fewer tokens</b> for uncached input plus output, including startup. Cached input fell 58.65%. Counting all input and output, the total fell 49.82%.</p>
+  <p>Both chats used the local-only wrapper and verified two of two synthetic sessions. The sample contained 3,000 historical tokens, including 1,800 cached. The table measures the chats that generated and checked the report.</p>
+  <p>The current chat used three model calls instead of five. Startup was 453 tokens lower. A single pair cannot show how much of the difference came from the skill itself.</p>
+ </div>
+ <div class="replay-data">
+  <table>
+   <caption>One fresh chat per release</caption>
+   <thead><tr><th scope="col">Metric</th><th scope="col">v0.9.0</th><th scope="col">v0.9.1</th></tr></thead>
+   <tbody>
+    <tr><th scope="row">Startup input</th><td>9,714</td><td>9,261</td></tr>
+    <tr><th scope="row">Later uncached input</th><td>3,599</td><td>1,519</td></tr>
+    <tr><th scope="row">Output</th><td>536</td><td>375</td></tr>
+    <tr class="subtotal"><th scope="row">Uncached + output</th><td>13,849</td><td>11,155</td></tr>
+    <tr><th scope="row">Cached input</th><td>47,629</td><td>19,694</td></tr>
+    <tr><th scope="row">Including cache</th><td>61,478</td><td>30,849</td></tr>
+    <tr><th scope="row">Model calls</th><td>5</td><td>3</td></tr>
+    <tr><th scope="row">Weekly meter change (pp)</th><td>0</td><td>0</td></tr>
+   </tbody>
+  </table>
+  <p>The shared weekly meter moved 0 percentage points (pp) in both runs. It displays whole percentages and cannot isolate the plan usage of one chat.</p>
+  <details>
+   <summary>How we measured</summary>
+   <p>On 29 Dec 2026 UTC we used the same task, prompt and model in fresh Codex CLI chats. We counted the first uncached input once as startup and included the final reply. Package setup and reporting are outside the measurement. One pair cannot establish typical savings.</p>
+   <p><a href="../published-benchmarks.csv" download>Download all six runs</a> · <a href="../published-calls.csv" download>Per-call CSV</a></p>
+  </details>
+  <a href="../#benchmarks">Compare the published skills ↑</a>
+ </div>
+</section>
+<details class="preview-archive">
+ <summary>Earlier preview measurements</summary>
+<section class="pair" id="preview" aria-labelledby="token-title">
+ <div>
+  <span class="kicker">Preview · v0.9.0 → v0.9.1</span>
   <h2 id="token-title">A private session report</h2>
   <p>The <a href="https://github.com/mangeshraut712/codex-insights/commit/993ece7e97e2a17894e3076d7dcbfeedadb2d41f">v0.9.1 preview at 993ece7</a> used <b>14.70% less uncached input plus output</b> including startup in this replay.</p>
   <p>Both chats ran the local wrapper against two synthetic sessions. Each found 3,000 historical tokens including 1,800 cached. The table measures what the agent used to generate and check the report.</p>
@@ -91,6 +125,7 @@
   <a href="../#benchmarks">Compare all three skills ↑</a>
  </div>
 </section>
+</details>
 <section id="support" class="pair"><div><h2>Support my work</h2>
 <p>All three skills are free under the MIT license. Sponsorship helps me test new releases and maintain the installers.</p></div>
 <div class="actions"><a class="primary" href="https://github.com/sponsors/mangeshraut712"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21C7 17 2 13 2 8a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 5-5 9-10 13Z"/></svg> GitHub Sponsors</a><a href="https://buymeacoffee.com/mangeshraut">Buy Me a Coffee ↗</a></div></section>

@@ -14,7 +14,7 @@
 
 
 <script type="module" src="../setup.js"></script>
-<link rel="stylesheet" href="../replay.css?v=1">
+<link rel="stylesheet" href="../replay.css?v=2">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -93,9 +93,43 @@
 <section class="pair" id="examples"><div><span class="kicker">03 / Evidence · Synthetic</span><h2>Two missing exports</h2><p>TS2305 identifies <code>ActiveBurnStreakSummary</code> and <code>estimateRouteBurn</code>. The change author can compare the named imports with the exports of <code>./types</code> and <code>./scoring</code>.</p></div>
 <div><span class="kicker">Historical · Unknown</span><h2>Docker smoke test</h2><p>The <a href="https://github.com/mangeshraut712/actions-nurse/actions/runs/40328653045/job/121591898621">failed job</a> reports exit code 7. The later green run cannot establish the cause. Ask the run owner for the first sanitized error near the health probe.</p></div></section>
 <section class="pair"><h2>Keep logs private</h2><p>The demo runs locally. A public URL triggers anonymous GitHub access. Remove secrets before sharing an excerpt with your assistant. The skill never needs credentials or reruns a job. <a href="https://github.com/mangeshraut712/actions-nurse/actions/runs/50128281089">173 Python tests passed ↗</a></p></section>
-<section class="pair" id="benchmark" aria-labelledby="token-title">
+<section id="benchmark" class="pair" aria-labelledby="published-title">
  <div>
-  <span class="kicker">04 / Tokens · v0.1.2 → v0.1.3</span>
+  <span class="kicker">Published npm packages · v0.1.2 → v0.1.3</span>
+  <h2 id="published-title">Two missing TypeScript exports</h2>
+  <p>In this pair, v0.1.3 used <b>6.02% fewer tokens</b> for uncached input plus output, including startup. Cached input fell 3.22%. Counting all input and output, the total fell 4.22%.</p>
+  <p>Both chats used local Rules on the same sanitized TS2305 excerpt. Each identified the two affected imports, cited lines 5 and 6 and suggested comparing the names with the module exports at the failing revision. Neither accessed a live workflow.</p>
+  <p>Startup and call count were unchanged. Later uncached input fell from 1,535 to 885 tokens. This test covers local excerpt analysis only.</p>
+ </div>
+ <div class="replay-data">
+  <table>
+   <caption>One fresh chat per release</caption>
+   <thead><tr><th scope="col">Metric</th><th scope="col">v0.1.2</th><th scope="col">v0.1.3</th></tr></thead>
+   <tbody>
+    <tr><th scope="row">Startup input</th><td>9,187</td><td>9,187</td></tr>
+    <tr><th scope="row">Later uncached input</th><td>1,535</td><td>885</td></tr>
+    <tr><th scope="row">Output</th><td>260</td><td>249</td></tr>
+    <tr class="subtotal"><th scope="row">Uncached + output</th><td>10,982</td><td>10,321</td></tr>
+    <tr><th scope="row">Cached input</th><td>19,723</td><td>19,087</td></tr>
+    <tr><th scope="row">Including cache</th><td>30,705</td><td>29,408</td></tr>
+    <tr><th scope="row">Model calls</th><td>3</td><td>3</td></tr>
+    <tr><th scope="row">Weekly meter change (pp)</th><td>0</td><td>0</td></tr>
+   </tbody>
+  </table>
+  <p>The shared weekly meter moved 0 percentage points (pp) in both runs. It displays whole percentages and cannot isolate the plan usage of one chat.</p>
+  <details>
+   <summary>How we measured</summary>
+   <p>On 29 Dec 2026 UTC we used the same task, prompt and model in fresh Codex CLI chats. We counted the first uncached input once as startup and included the final reply. Package setup and reporting are outside the measurement. One pair cannot establish typical savings.</p>
+   <p><a href="../published-benchmarks.csv" download>Download all six runs</a> · <a href="../published-calls.csv" download>Per-call CSV</a></p>
+  </details>
+  <a href="../#benchmarks">Compare the published skills ↑</a>
+ </div>
+</section>
+<details class="preview-archive">
+ <summary>Earlier preview measurements</summary>
+<section class="pair" id="preview" aria-labelledby="token-title">
+ <div>
+  <span class="kicker">Preview · v0.1.2 → v0.1.3</span>
   <h2 id="token-title">A typecheck failure</h2>
   <p>The <a href="https://github.com/mangeshraut712/actions-nurse/commit/e66c533c5ecea1591fb94525d9b4403e0bf593d7">v0.1.3 preview at e66c533</a> used <b>8.90% less uncached input plus output</b> including startup in this replay.</p>
   <p>Both chats ran local Rules against the same sanitized, synthetic TS2305 excerpt. Each cited both affected imports and recommended checking exports at the failing revision. Neither touched a live workflow.</p>
@@ -123,6 +157,7 @@
   <a href="../#benchmarks">Compare all three skills ↑</a>
  </div>
 </section>
+</details>
 <section id="support" class="pair"><div><h2>Support my work</h2>
 <p>All three skills are free under the MIT license. Sponsorship helps me test new releases and maintain the installers.</p></div>
 <div class="actions"><a class="primary" href="https://github.com/sponsors/mangeshraut712"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21C7 17 2 13 2 8a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 5-5 9-10 13Z"/></svg> GitHub Sponsors</a><a href="https://buymeacoffee.com/mangeshraut">Buy Me a Coffee ↗</a></div></section>

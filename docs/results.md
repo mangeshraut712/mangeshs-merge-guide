@@ -1,6 +1,24 @@
 # Validation results and limits
 
-## December 29, 2026 · [Three source previews](https://mangeshraut712.github.io/mangeshs-merge-guide/#benchmarks)
+## December 29, 2026 UTC · [Published packages](https://mangeshraut712.github.io/mangeshs-merge-guide/#benchmarks)
+
+We checked the SHA-512 integrity of six npm tarballs and used the skill bundled with each version. Each pair used the same task and prompt in two fresh Codex CLI chats. The budget counts the first uncached input once as startup, later uncached input and all output. The full total adds cached input. Every row reconciles with the individual model calls.
+
+| Skill and versions | Startup | Budget | Cached input | Including cache | Calls | Weekly change (percentage points) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Merge Guide v0.4.0 → v0.4.1 | 9,781 → 9,781 | 15,273 → 14,902 | 73,863 → 72,728 | 89,136 → 87,630 | 7 → 7 | 0 → 0 |
+| Codex Insights v0.9.0 → v0.9.1 | 9,714 → 9,261 | 13,849 → 11,155 | 47,629 → 19,694 | 61,478 → 30,849 | 5 → 3 | 0 → 0 |
+| Actions Nurse v0.1.2 → v0.1.3 | 9,187 → 9,187 | 10,982 → 10,321 | 19,723 → 19,087 | 30,705 → 29,408 | 3 → 3 | 0 → 0 |
+
+[Six run totals](published-benchmarks.csv) · [Per-call counters](published-calls.csv)
+
+- **Merge Guide** started from a two-file extract of [Intel Torch Tweak at 5734784](https://github.com/intel/torch-tweak/tree/5734784420edb2a4e50b543103ca30ec2e123f20). The brief supplied [issue #214](https://github.com/intel/torch-tweak/issues/214) as the only eligible case. Both chats reproduced the sink error, added a failing regression, fixed it, passed 38 isolated tests, reviewed the diff, drafted a PR and read a record of [the original approval and merge](https://github.com/intel/torch-tweak/pull/215). Independent checks found three failures in eight cases before the fixes and none afterward. No live PR, upstream CI or maintainer review occurred in the replay.
+- **Codex Insights** used the matching local-only wrapper and CLI with identical synthetic legacy data, separate writable caches and the same installed dependencies. Each verified both sessions and reported 3,000 historical tokens including 1,800 cached. The table counts the work to run and check the report.
+- **Actions Nurse** used local Rules on the same sanitized TypeScript excerpt. Both chats cited the two affected imports and suggested a read-only comparison with the exports. The test excluded live URL retrieval.
+
+We ran Actions Nurse 0.1.3 then 0.1.2, Merge Guide 0.4.0 then 0.4.1, and Insights 0.9.0 then 0.9.1. All chats used Codex CLI 0.180.0-alpha.5.1 with the same model at low reasoning effort, memory and subagents disabled. We excluded setup, independent checks, publication and reporting. The weekly display is shared and rounded. Zero visible movement cannot establish zero usage or per-chat subscription cost. One run per version cannot establish causality. Compare within a pair only. The earlier previews below used a separate setup.
+
+## December 29, 2026 · [Three source previews](https://mangeshraut712.github.io/mangeshs-merge-guide/#preview-cards)
 
 Each row compares one pair of fresh CLI chats on the same task. The budget includes the first uncached input, later uncached input and output. Cached input is separate. Model calls include the final response.
 
@@ -18,7 +36,7 @@ The 0.4.1 replay used the Intel setup below and passed 38 isolated tests. We sel
 
 [All 12 release jobs](https://github.com/mangeshraut712/mangeshs-merge-guide/actions/runs/52519025086) passed for [the release commit](https://github.com/mangeshraut712/mangeshs-merge-guide/commit/72a692071be4333a103502f7fbbc675af352b4b4). The [npm workflow](https://github.com/mangeshraut712/mangeshs-merge-guide/actions/runs/52519038396) published with provenance. The installer has three targets. ChatGPT dots and Grok instructions describe setup paths without end-to-end validation in those hosts.
 
-The [matched replay](https://mangeshraut712.github.io/mangeshs-merge-guide/merge-guide/#benchmark) used two fresh Codex CLI chats on [Intel Torch Tweak #214](https://github.com/intel/torch-tweak/issues/214). The same prompt, Intel shortlist, policy summary, [base revision](https://github.com/intel/torch-tweak/tree/5734784420edb2a4e50b543103ca30ec2e123f20), standalone test harness and historical evidence were supplied to both. Each chat reproduced the defect, added a failing regression, fixed it, passed 38 isolated timer tests, drafted a PR and checked the recorded outcome of [PR #215](https://github.com/intel/torch-tweak/pull/215). The original PR had seven successful checks. The replay patches did not run upstream CI or receive maintainer review.
+The [matched replay](https://mangeshraut712.github.io/mangeshs-merge-guide/merge-guide/#preview) used two fresh Codex CLI chats on [Intel Torch Tweak #214](https://github.com/intel/torch-tweak/issues/214). The same prompt, Intel shortlist, policy summary, [base revision](https://github.com/intel/torch-tweak/tree/5734784420edb2a4e50b543103ca30ec2e123f20), standalone test harness and historical evidence were supplied to both. Each chat reproduced the defect, added a failing regression, fixed it, passed 38 isolated timer tests, drafted a PR and checked the recorded outcome of [PR #215](https://github.com/intel/torch-tweak/pull/215). The original PR had seven successful checks. The replay patches did not run upstream CI or receive maintainer review.
 
 Each chat had eight model calls and 9,250 initial uncached input tokens. The v0.3.1 run used 15,510 uncached input tokens including startup, 1,259 output tokens and 86,129 cached input tokens. The v0.4.0 run used 15,924, 1,273 and 87,867 respectively. All eight increments reconciled to the CLI totals for each chat. The shared weekly meter showed no whole percentage point change during either run. Exact plan cost is unknown.
 
