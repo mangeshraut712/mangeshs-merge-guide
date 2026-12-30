@@ -169,6 +169,10 @@ test('benchmark table keeps startup inside the uncached total and separates tria
 test('archived preview totals count startup once and match the CLI counters and skill overview', () => {
   const home = readFileSync(new URL('../docs/index.html', import.meta.url), 'utf8')
   const overview = home.split('id="preview-overview"')[1].split('</section>')[0]
+  const history = readFileSync(new URL('../docs/results.md', import.meta.url), 'utf8')
+  assert.ok(home.includes('href="./merge-guide/#preview">Compare v0.3.1 and v0.4.0</a>'))
+  assert.ok(history.includes('[matched replay](https://mangeshraut712.github.io/mangeshs-merge-guide/merge-guide/#preview)'))
+  assert.ok(history.includes('/mangeshs-merge-guide/#preview-cards)') && overview.includes('id="preview-cards"'))
   const runs = {
     // First uncached input, all input, cached input, output
     'merge-guide': [[9250, 101639, 86129, 1259], [9250, 103791, 87867, 1273], [9274, 103204, 89851, 1198]],
