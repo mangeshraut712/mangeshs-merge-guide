@@ -212,7 +212,7 @@ test('upgrade links, install commands and GitHub releases agree on the current v
   const home = readFileSync(new URL('../docs/index.html', import.meta.url), 'utf8')
   const cards = home.split('id="install"')[1].split('</section>')[0]
   const upgrades = home.split('id="upgrade"')[1].split('</section>')[0]
-  const versions = [JSON.parse(readFileSync(new URL('../package.json', import.meta.url))).version, '0.9.1', '0.1.3']
+  const versions = [JSON.parse(readFileSync(new URL('../package.json', import.meta.url))).version, '0.9.2', '0.1.4']
   const repos = ['mangeshs-merge-guide', 'codex-insights', 'actions-nurse']
   for (const [i, slug] of ['merge-guide', 'insights', 'actions-nurse'].entries()) {
     const detail = readFileSync(new URL('../docs/' + slug + '/index.html', import.meta.url), 'utf8')
@@ -255,7 +255,10 @@ test('published benchmarks reconcile each chat with its model calls and website 
   assert.equal(runs.length, 6)
   assert.equal(calls.length, 28)
   for (const [index, slug] of ['merge-guide', 'insights', 'actions-nurse'].entries()) {
-    const section = read(slug + '/index.html').split('id="benchmark"')[1].split('</section>')[0]
+    const detail = read(slug + '/index.html')
+    const current = detail.match(/class="meta"[^>]*>[^<]*v(\d+\.\d+\.\d+)/)[1]
+    const section = detail.split('id="benchmark"')[1].split('</section>')[0]
+    assert.ok(section.includes('v' + current + ' updates the documentation'))
     const card = overview.split('href="./' + slug + '/#benchmark"')[1].split('</dl>')[0]
     const cells = [...section.matchAll(/<td>([\d,]+)<\/td>/g)].map(m => Number(m[1].replaceAll(',', '')))
     const pair = runs.slice(2 * index, 2 * index + 2).map(([name, version, ...metrics], i) => {

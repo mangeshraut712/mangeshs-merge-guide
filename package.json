@@ -1,6 +1,6 @@
 {
   "name": "@mangeshraut712/merge-guide",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "Choose an open-source project, test a fix and follow a GitHub pull request through maintainer review and merge.",
   "license": "MIT",
   "type": "module",

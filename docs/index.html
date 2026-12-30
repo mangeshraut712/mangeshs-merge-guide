@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mangesh’s Skills · Merge Guide, Codex Insights and Actions Nurse</title>
-<meta name="description" content="Three free skills by Mangesh Raut. Review a pull request, explore local Codex sessions or diagnose a failed GitHub Actions run.">
+<meta name="description" content="Avoid duplicate work, find repeated work in your Codex history and diagnose failed GitHub Actions runs. Try three free, open-source skills.">
 <meta name="theme-color" content="#090909">
 <meta property="og:title" content="Mangesh’s Skills · Merge Guide, Codex Insights and Actions Nurse">
-<meta property="og:description" content="Three free skills by Mangesh Raut. Review a pull request, explore local Codex sessions or diagnose a failed GitHub Actions run.">
+<meta property="og:description" content="Avoid duplicate work, find repeated work in your Codex history and diagnose failed GitHub Actions runs. Try three free, open-source skills.">
 <link rel="preload" href="./fonts/unbounded-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="./site.css?v=10">
 <link rel="icon" href="./branch.svg?v=7" type="image/svg+xml">
 <script type="module" src="./home.js?v=5"></script>
-<link rel="stylesheet" href="./home.css?v=12">
+<link rel="stylesheet" href="./home.css?v=13">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -24,14 +24,14 @@
 </nav></header>
 <main id="main" class="wrap">
 <div class="mast">
- <h1>Skills</h1>
- <p>Three open-source skills for GitHub and Codex. Try each one here before you install.</p>
+ <h1>Ship more.<br>Waste less.</h1>
+ <p>Three free, open-source skills for contributors. Pick a GitHub issue, track token use or diagnose a failed build. <a href="#benchmarks">See the benchmarks ↓</a></p>
 </div>
 <section class="flow" aria-label="Explore the skills">
  <div class="routes">
-  <a href="./merge-guide/"><h2>Merge Guide <span aria-hidden="true">↗</span></h2>From issue to merge</a>
-  <a href="./insights/"><h2>Codex Insights <span aria-hidden="true">↗</span></h2>Spot session patterns</a>
-  <a href="./actions-nurse/"><h2>Actions Nurse <span aria-hidden="true">↗</span></h2>Trace a CI failure</a>
+  <a href="./merge-guide/"><h2>Merge Guide <span aria-hidden="true">↗</span></h2>Avoid duplicate work</a>
+  <a href="./insights/"><h2>Codex Insights <span aria-hidden="true">↗</span></h2>Find costly retries</a>
+  <a href="./actions-nurse/"><h2>Actions Nurse <span aria-hidden="true">↗</span></h2>Trace CI failures</a>
  </div>
  <figure class="stream">
   <picture>
@@ -43,24 +43,24 @@
 </section>
 <section class="shelf" aria-label="Skills" id="install">
 <article class="skill merge">
- <h3><a href="./merge-guide/">Merge Guide</a> <span>v0.4.1</span></h3>
- <p>Choose a project, test a fix and follow your PR through maintainer review.</p>
+ <h3><a href="./merge-guide/">Merge Guide</a> <span>v0.4.2</span></h3>
+ <p>Check project rules and competing PRs before you code. Give maintainers a reproducible bug, a focused fix and the tests that prove it.</p>
  <a class="numbers" href="./analytics/"><div><strong id="guide-count">—</strong> npm downloads · 30 days</div><svg viewBox="0 0 120 42" aria-hidden="true" id="guide-bars"></svg></a>
  <div class="actions"><a class="primary" href="./merge-guide/#journey">Plan a PR →</a>
  <a href="./merge-guide/#install" aria-label="Set up Merge Guide">Set up ↓</a>
  <a href="./merge-guide/#benchmark" aria-label="Merge Guide token benchmark">Tokens</a></div>
 </article>
 <article class="skill trace">
- <h3><a href="./insights/">Codex Insights</a> <span>v0.9.1</span></h3>
- <p>Find recurring errors in local Codex sessions with a private HTML report.</p>
+ <h3><a href="./insights/">Codex Insights</a> <span>v0.9.2</span></h3>
+ <p>Find repeated failures and high-token sessions in a private report. Check coverage, then choose one change to try next week.</p>
  <a class="numbers" href="./analytics/"><div><strong id="insights-count">—</strong> npm downloads · 30 days</div><svg viewBox="0 0 120 42" aria-hidden="true" id="insights-bars"></svg></a>
  <div class="actions"><a class="primary" href="./insights/#example">Explore a report →</a>
  <a href="./insights/#install" aria-label="Set up Codex Insights">Set up ↓</a>
  <a href="./insights/#benchmark" aria-label="Codex Insights token benchmark">Tokens</a></div>
 </article>
 <article class="skill nurse">
- <h3><a href="./actions-nurse/">Actions Nurse</a> <span>v0.1.3</span></h3>
- <p>Trace a failed GitHub Actions step to the log line that explains it.</p>
+ <h3><a href="./actions-nurse/">Actions Nurse</a> <span>v0.1.4</span></h3>
+ <p>Skip the scroll through a failed build. Find the first meaningful error, the line that supports it and one check to make before a rerun.</p>
  <a class="numbers" href="./analytics/"><div><strong id="nurse-count">—</strong> npm downloads · 30 days</div><svg viewBox="0 0 120 42" aria-hidden="true" id="nurse-bars"></svg></a>
  <div class="actions"><a class="primary" href="./actions-nurse/#field-tests">Trace a failure →</a>
  <a href="./actions-nurse/#install" aria-label="Set up Actions Nurse">Set up ↓</a>
@@ -70,19 +70,19 @@
 <div class="note"><span id="fresh" role="status">Checking all three skills with npm…</span> <a href="#upgrade">Upgrade all three skills ↓</a> <a href="./analytics/">Compare downloads →</a></div>
 <section class="compare" id="compare"><h2>Which skill fits?</h2>
 <div class="comparison" aria-hidden="true"><span>Skill</span><span>Start with</span><span>Get back</span></div>
-<a class="comparison merge" href="./merge-guide/#helpers"><strong>Merge Guide</strong><span>A target organization, repository, issue or PR</span><span>A project shortlist, a tested fix or the next step in review</span></a>
-<a class="comparison trace" href="./insights/"><strong>Codex Insights</strong><span>Your local Codex history</span><span>A private HTML report with patterns to investigate</span></a>
-<a class="comparison nurse" href="./actions-nurse/"><strong>Actions Nurse</strong><span>A public run URL or sanitized excerpt</span><span>A cited diagnosis and one safe next check</span></a>
+<a class="comparison merge" href="./merge-guide/#helpers"><strong>Merge Guide</strong><span>A target organization, repository, issue or PR</span><span>A tested patch, a PR draft and the next review step</span></a>
+<a class="comparison trace" href="./insights/"><strong>Codex Insights</strong><span>Your local Codex history</span><span>A private HTML report with token counts, retries and coverage</span></a>
+<a class="comparison nurse" href="./actions-nurse/"><strong>Actions Nurse</strong><span>A public run URL or sanitized excerpt</span><span>The failing step, a quoted log line and one safe check</span></a>
 </section>
 <section class="results" id="benchmarks" aria-labelledby="benchmarks-title">
  <span class="kicker">Published npm packages · 29 Dec 2026 UTC</span>
  <h2 id="benchmarks-title">Tokens per task</h2>
- <p>Each new release finished below 15,000 tokens in its test. The bold totals include startup, later uncached input and output. Compare versions within each skill, since the tasks differ.</p>
+ <p>We ran six fresh chats, one per version. Each pair used the same task. The bold numbers count uncached input, including startup, plus output. Compare within each pair. The current documentation patches have no separate measurements.</p>
  <div class="shelf">
   <div>
    <h3><a href="./merge-guide/#benchmark">Merge Guide ↗</a></h3>
    <span class="kicker">v0.4.0 → v0.4.1</span>
-   <p>Intel timer regression<br><strong>15,273 → 14,902</strong><br>2.43% fewer tokens before counting cache</p>
+   <p>Intel timer replay · 38 tests<br><strong>15,273 → 14,902</strong><br>2.43% fewer uncached input and output tokens</p>
    <dl>
     <div><dt>Startup</dt><dd>9,781 → 9,781</dd></div>
     <div><dt>Cached input</dt><dd>73,863 → 72,728</dd></div>
@@ -92,7 +92,7 @@
   <div>
    <h3><a href="./insights/#benchmark">Codex Insights ↗</a></h3>
    <span class="kicker">v0.9.0 → v0.9.1</span>
-   <p>Two synthetic sessions<br><strong>13,849 → 11,155</strong><br>19.45% fewer tokens before counting cache</p>
+   <p>Two synthetic sessions<br><strong>13,849 → 11,155</strong><br>19.45% fewer uncached input and output tokens</p>
    <dl>
     <div><dt>Startup</dt><dd>9,714 → 9,261</dd></div>
     <div><dt>Cached input</dt><dd>47,629 → 19,694</dd></div>
@@ -102,7 +102,7 @@
   <div>
    <h3><a href="./actions-nurse/#benchmark">Actions Nurse ↗</a></h3>
    <span class="kicker">v0.1.2 → v0.1.3</span>
-   <p>Synthetic typecheck failure<br><strong>10,982 → 10,321</strong><br>6.02% fewer tokens before counting cache</p>
+   <p>Two missing TypeScript exports<br><strong>10,982 → 10,321</strong><br>6.02% fewer uncached input and output tokens</p>
    <dl>
     <div><dt>Startup</dt><dd>9,187 → 9,187</dd></div>
     <div><dt>Cached input</dt><dd>19,723 → 19,087</dd></div>
@@ -110,7 +110,7 @@
    </dl>
   </div>
  </div>
- <p>The shared weekly meter moved 0 percentage points in each chat. The display rounds usage across the account, so the exact cost of a chat is unknown.</p>
+ <p>The shared weekly meter read 79% before and after each chat. The display rounds usage across the account, so the exact cost of a chat is unknown.</p>
  <p><a href="./published-benchmarks.csv" download>Six runs (CSV)</a> · <a href="./published-calls.csv" download>Model calls (CSV)</a> · <a href="https://github.com/mangeshraut712/mangeshs-merge-guide/blob/main/docs/results.md">Method and limits ↗</a></p>
  <details id="preview-overview">
   <summary>Earlier preview results</summary>
@@ -138,17 +138,17 @@
  <span class="kicker">Lite releases</span>
  <h2 id="upgrade-title">Upgrade your skills</h2>
  <div class="shelf">
-  <div><h3>Merge Guide <span>v0.4.1</span></h3>
+  <div><h3>Merge Guide <span>v0.4.2</span></h3>
    <p>Choose your original target and scope. Preview the upgrade before applying it. Edited copies require a manual comparison.</p>
-   <p><a href="./merge-guide/#install">Upgrade Merge Guide →</a> · <a href="https://github.com/mangeshraut712/mangeshs-merge-guide/releases/tag/v0.4.1">Release notes</a></p>
+   <p><a href="./merge-guide/#install">Upgrade Merge Guide →</a> · <a href="https://github.com/mangeshraut712/mangeshs-merge-guide/releases/tag/v0.4.2">Release notes</a></p>
   </div>
-  <div><h3>Codex Insights <span>v0.9.1</span></h3>
+  <div><h3>Codex Insights <span>v0.9.2</span></h3>
    <p>Update the CLI and refresh the plugin separately if you use <code>$insights</code>. Open a new thread to load the changes.</p>
-   <p><a href="./insights/#install">Upgrade Insights →</a> · <a href="https://github.com/mangeshraut712/codex-insights/releases/tag/v0.9.1">Release notes</a></p>
+   <p><a href="./insights/#install">Upgrade Insights →</a> · <a href="https://github.com/mangeshraut712/codex-insights/releases/tag/v0.9.2">Release notes</a></p>
   </div>
-  <div><h3>Actions Nurse <span>v0.1.3</span></h3>
+  <div><h3>Actions Nurse <span>v0.1.4</span></h3>
    <p>Preview the install location. Back up the existing folder outside the skills directory before installing the new copy.</p>
-   <p><a href="./actions-nurse/#install">Upgrade Actions Nurse →</a> · <a href="https://github.com/mangeshraut712/actions-nurse/releases/tag/v0.1.3">Release notes</a></p>
+   <p><a href="./actions-nurse/#install">Upgrade Actions Nurse →</a> · <a href="https://github.com/mangeshraut712/actions-nurse/releases/tag/v0.1.4">Release notes</a></p>
   </div>
  </div>
 </section>
