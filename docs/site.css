@@ -56,9 +56,12 @@ nav [aria-current]{color:var(--azure)}
 .links{display:grid;justify-items:start;gap:10px}
 .links h3:not(:first-child){margin-top:18px}
 .links p{margin:0}
-#support{align-items:center}
+#support{align-items:center;row-gap:36px}
 #support p{margin-bottom:0}
 #support .actions{justify-content:end}
+#support .toolkit .actions{justify-content:start;margin-top:20px;font-size:14px}
+.toolkit-preview{display:grid;gap:10px;justify-self:end;width:min(100%,430px);color:var(--azure)}
+.toolkit-preview img{display:block;width:100%;height:auto;border-radius:7px}
 footer.wrap{border-top:1px solid var(--line);padding:38px 0 62px;display:grid;grid-template-columns:1.6fr repeat(3,1fr);gap:24px;font-size:14px}
 footer>div{display:grid;gap:9px;align-content:start;justify-items:start}
 footer p{max-width:37ch}
@@ -146,6 +149,7 @@ header nav{height:66px}
 .pair,.hero{grid-template-columns:100%;gap:30px;padding:36px 0}
 .cover img{margin:20px 0;max-height:105px}
 #support .actions{justify-content:start}
+.toolkit-preview{justify-self:start}
 .figures{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:18px}
 .figures,table,output{font-size:13px}
 .key{width:7px;height:7px;margin-right:4px}
