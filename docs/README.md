@@ -1,6 +1,6 @@
 # Documentation
 
-Start with the [project README](../README.md) for the [platform guide](../README.md#choose-your-platform), [example prompts](../README.md#use-the-skill) and [upgrade steps](../README.md#upgrade-to-lite) for **v0.4.1**.
+Start with the [project README](../README.md) for the [platform guide](../README.md#choose-your-platform), [example prompts](../README.md#use-the-skill) and [upgrade steps](../README.md#upgrade-to-lite) for **v0.4.2**.
 
 ## Try and install
 

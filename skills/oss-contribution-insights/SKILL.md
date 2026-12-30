@@ -3,7 +3,7 @@ name: oss-contribution-insights
 description: Manual GitHub workflow from organization to verified merge.
 ---
 
-# Merge Guide 0.4.1
+# Merge Guide 0.4.2
 
 Users must explicitly invoke. Lite by default. Never spawn subagents, nested chats or background jobs.
 

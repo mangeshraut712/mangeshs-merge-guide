@@ -1,5 +1,9 @@
 # Merge Guide releases
 
+## 0.4.2
+
+- Explain how to choose an issue, verify a fix and interpret the published token comparisons. No workflow changes.
+
 ## 0.4.1
 
 - Use a dedicated offline path for supplied evidence. Keep GitHub checks and permission requirements on the live path.

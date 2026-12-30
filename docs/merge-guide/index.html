@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mangesh’s Merge Guide · From organization to merged PR</title>
-<meta name="description" content="Explore a GitHub organization, choose an issue, test a fix and verify the merge. Build a prompt for your agent and install Merge Guide.">
+<meta name="description" content="Find a contribution worth your time. Start with a GitHub organization or issue, check for competing work, then take one tested fix through maintainer review.">
 <meta name="theme-color" content="#090909">
 <meta property="og:title" content="Mangesh’s Merge Guide · From organization to merged PR">
-<meta property="og:description" content="Explore a GitHub organization, choose an issue, test a fix and verify the merge. Build a prompt for your agent and install Merge Guide.">
+<meta property="og:description" content="Find a contribution worth your time. Start with a GitHub organization or issue, check for competing work, then take one tested fix through maintainer review.">
 <link rel="preload" href="../fonts/unbounded-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../site.css?v=10">
 <link rel="icon" href="../branch.svg?v=7" type="image/svg+xml">
@@ -30,11 +30,11 @@
 <nav class="guide-nav" aria-label="Guide sections"><a href="#journey">Plan</a><a href="#install">Set up</a><a href="#benchmark">Tokens</a><a href="#example">Review</a><a href="#helpers">Features</a><a href="#merged">Merge</a></nav>
 <section class="hero merge">
  <div class="intro"><div class="cover merge">
- <span class="meta">Skill 01 &nbsp; / &nbsp; v0.4.1</span>
+ <span class="meta">Skill 01 &nbsp; / &nbsp; v0.4.2</span>
  <h1>Merge Guide</h1>
  <img alt="" src="../merge.svg?v=10">
- </div><p>Start with an organization you care about. Find a project that fits, fix one issue and follow your pull request through maintainer review.</p><div class="actions"><a class="primary" href="#install">Set up your agent</a>
- <a href="https://github.com/mangeshraut712/mangeshs-merge-guide" aria-label="Star Merge Guide on GitHub"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 3.1 6.4 7 1-5 5 1.1 7-6.2-3.3-6.2 3.3 1.1-7-5-5 7-1z"/></svg> Star on GitHub</a></div></div>
+ </div><p>Find a contribution worth your time. Start with a GitHub organization or issue, check for competing work, then take one tested fix through maintainer review.</p><div class="actions"><a class="primary" href="#install">Set up your agent</a>
+ <a href="https://github.com/mangeshraut712/mangeshs-merge-guide" aria-label="Star Merge Guide on GitHub"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 3.1 6.4 7 1-5 5 1.1 7-6.2-3.3-6.2 3.3 1.1-7-5-5 7-1z"/></svg> Star on GitHub</a><a href="#benchmark">Benchmark ↓</a></div></div>
  <article class="demo planner" id="journey">
   <div class="between"><h2>Plan a contribution</h2><span id="position">1 / 7</span></div>
   <div id="track" aria-label="Contribution stage" role="group">
@@ -69,7 +69,7 @@
    </select>
   </label>
   <p id="instructions">Install on the computer with your repository. Open your dot’s profile and connect it under Computers. Confirm the skill appears under Skills.</p>
-  <a id="platform-doc" href="https://github.com/mangeshraut712/mangeshs-merge-guide#chatgpt-dots">Platform guide ↗</a> · <a href="https://github.com/mangeshraut712/mangeshs-merge-guide/releases/tag/v0.4.1">Release v0.4.1 ↗</a> · <a href="https://www.npmjs.com/package/@mangeshraut712/merge-guide">npm ↗</a>
+  <a id="platform-doc" href="https://github.com/mangeshraut712/mangeshs-merge-guide#chatgpt-dots">Platform guide ↗</a> · <a href="https://github.com/mangeshraut712/mangeshs-merge-guide/releases/tag/v0.4.2">Release v0.4.2 ↗</a> · <a href="https://www.npmjs.com/package/@mangeshraut712/merge-guide">npm ↗</a>
  </div>
  <div class="setup">
   <div id="terminal-options">
@@ -83,13 +83,13 @@
   </div>
   <div id="terminal" class="shell">
    <div class="between"><b id="where">Terminal · Node.js 20+</b><button id="copy" data-copy="command">Copy</button></div>
-   <code id="command" aria-live="polite">npx @mangeshraut712/merge-guide@0.4.1 install --target codex --dry-run</code>
+   <code id="command" aria-live="polite">npx @mangeshraut712/merge-guide@0.4.2 install --target codex --dry-run</code>
   </div>
   <small id="message" role="status">Preview the location. The codex target writes the shared local skills directory.</small>
   <div class="invocation"><div class="between"><b>In your chat</b><button data-copy="invoke">Copy</button></div>
    <p id="invoke">On my connected computer, use Mangesh’s Merge Guide (oss-contribution-insights). Confirm the skill is available before starting.</p>
   </div>
-  <a id="download" hidden href="https://github.com/mangeshraut712/mangeshs-merge-guide/releases/download/v0.4.1/Merge-Guide-Lite-0.4.1.zip">Download Lite ZIP ↗</a><a id="botguide" hidden href="https://github.com/mangeshraut712/mangeshs-merge-guide/blob/v0.4.1/skills/oss-contribution-insights/SKILL.md">Open the skill instructions ↗</a><small>Follow with your <a href="#journey">contribution prompt</a>. Installation and discovery depend on the host. <a href="https://github.com/mangeshraut712/mangeshs-merge-guide#upgrade-to-lite">Updates and notifications</a></small>
+  <a id="download" hidden href="https://github.com/mangeshraut712/mangeshs-merge-guide/releases/download/v0.4.2/Merge-Guide-Lite-0.4.2.zip">Download Lite ZIP ↗</a><a id="botguide" hidden href="https://github.com/mangeshraut712/mangeshs-merge-guide/blob/v0.4.2/skills/oss-contribution-insights/SKILL.md">Open the skill instructions ↗</a><small>Follow with your <a href="#journey">contribution prompt</a>. Installation and discovery depend on the host. <a href="https://github.com/mangeshraut712/mangeshs-merge-guide#upgrade-to-lite">Updates and notifications</a></small>
  </div>
 </section>
 <section id="benchmark" class="pair" aria-labelledby="published-title">
@@ -98,7 +98,8 @@
   <h2 id="published-title">One timer bug, two fixes</h2>
   <p>In this pair, v0.4.1 used <b>2.43% fewer tokens</b> for uncached input plus output, including startup. Cached input fell 1.54%. Counting all input and output, the total fell 1.69%.</p>
   <p>Both chats reproduced <a href="https://github.com/intel/torch-tweak/issues/214">Intel’s timer bug #214</a>, added a failing regression test, fixed the bug and passed all 38 isolated tests. Each drafted a PR and checked the recorded approval and merge of <a href="https://github.com/intel/torch-tweak/pull/215">the original PR #215</a>. No new PR was submitted.</p>
-  <p>Startup and call count stayed the same. The new version finished 98 tokens under 15,000. The earlier preview used a different setup and prompt.</p>
+  <p>Startup and call count stayed the same. Version 0.4.1 finished 98 tokens under 15,000. The earlier preview used a different setup and prompt.</p>
+  <p>v0.4.2 updates the documentation. The comparison above covers v0.4.0 and v0.4.1.</p>
  </div>
  <div class="replay-data">
   <table>

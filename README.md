@@ -1,42 +1,55 @@
 # Mangesh’s Merge Guide
 
-Start with a GitHub organization you care about. Find a repository that fits your skills, choose a useful issue, test a fix and follow your pull request through maintainer review. When it lands, see who merged it and celebrate the change you made.
+**Find an issue worth your time and give maintainers a fix they can verify.**
 
-**[Release v0.4.1](https://github.com/mangeshraut712/mangeshs-merge-guide/releases/tag/v0.4.1)** · [Interactive setup](https://mangeshraut712.github.io/mangeshs-merge-guide/merge-guide/) · [npm](https://www.npmjs.com/package/@mangeshraut712/merge-guide) · [Download Lite ZIP](https://github.com/mangeshraut712/mangeshs-merge-guide/releases/download/v0.4.1/Merge-Guide-Lite-0.4.1.zip)
+Start with a GitHub organization, a repository or a PR. Merge Guide checks contribution rules, recent reviews and competing work before you spend time on a patch. Then it helps you reproduce the bug, add a regression test and respond to review. You decide what to publish. Maintainers decide what lands. When it does, [verify and celebrate the merge](#celebrate-a-verified-merge).
+
+[Plan a contribution](https://mangeshraut712.github.io/mangeshs-merge-guide/merge-guide/#journey) · [Setup](https://mangeshraut712.github.io/mangeshs-merge-guide/merge-guide/#install) · [Compare all three skills](https://mangeshraut712.github.io/mangeshs-merge-guide/#compare)
+
+## What the benchmark measured
+
+Both chats reproduced [Intel’s timer bug](https://github.com/intel/torch-tweak/issues/214), fixed it, passed 38 isolated tests and drafted a PR. They checked the [original maintainer merge](https://github.com/intel/torch-tweak/pull/215) from recorded evidence. The replay excluded live CI and review.
+
+| Tokens per fresh chat | v0.4.0 | v0.4.1 | Change |
+| --- | ---: | ---: | ---: |
+| Startup input | 9,781 | 9,781 | Unchanged |
+| **Uncached input + output** | 15,273 | 14,902 | 2.43% fewer |
+| Cached input | 73,863 | 72,728 | 1.54% fewer |
+| Total including cache | 89,136 | 87,630 | 1.69% fewer |
+
+One chat per version on the same task. Uncached input includes startup. The shared weekly meter stayed at 79% in both chats. Its rounded display cannot show exact usage per chat. **v0.4.2 is a documentation update** and was not benchmarked separately.
+
+[Full comparison](https://mangeshraut712.github.io/mangeshs-merge-guide/merge-guide/#benchmark) · [Per-call data](https://mangeshraut712.github.io/mangeshs-merge-guide/published-calls.csv)
+
+**[Release v0.4.2](https://github.com/mangeshraut712/mangeshs-merge-guide/releases/tag/v0.4.2)** · [Interactive setup](https://mangeshraut712.github.io/mangeshs-merge-guide/merge-guide/) · [npm](https://www.npmjs.com/package/@mangeshraut712/merge-guide) · [Download Lite ZIP](https://github.com/mangeshraut712/mangeshs-merge-guide/releases/download/v0.4.2/Merge-Guide-Lite-0.4.2.zip)
 
 [![Release checks](https://github.com/mangeshraut712/mangeshs-merge-guide/actions/workflows/ci.yml/badge.svg)](https://github.com/mangeshraut712/mangeshs-merge-guide/actions)
 [![npm version](https://img.shields.io/npm/v/@mangeshraut712/merge-guide)](https://www.npmjs.com/package/@mangeshraut712/merge-guide)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![npm downloads per week](https://img.shields.io/npm/dw/@mangeshraut712/merge-guide)](https://www.npmjs.com/package/@mangeshraut712/merge-guide)
 
-**[Build a contribution prompt](https://mangeshraut712.github.io/mangeshs-merge-guide/merge-guide/#journey)** · [Get installation commands](https://mangeshraut712.github.io/mangeshs-merge-guide/merge-guide/#install) · [See a real merge](#celebrate-a-verified-merge)
-
-**Start anywhere.** Give the skill an organization, repository, issue or pull request. It can skip the earlier steps. Lite works on one contribution at a time. You control edits and publication. The project decides whether to merge.
-
-**New in Lite 0.4.1** · The guide reads narrower source ranges, separates offline replays from live contributions and verifies the merged files before giving credit. [See the matched replay and its limits](https://mangeshraut712.github.io/mangeshs-merge-guide/merge-guide/#benchmark).
-
-### Install or upgrade
+## Install or upgrade
 
 For a new shared installation, preview the destination and run the install. Use Node.js 20+ and npm.
 
 ```sh
-npx @mangeshraut712/merge-guide@0.4.1 install --target codex --dry-run
-npx @mangeshraut712/merge-guide@0.4.1 install --target codex
+npx @mangeshraut712/merge-guide@0.4.2 install --target codex --dry-run
+npx @mangeshraut712/merge-guide@0.4.2 install --target codex
 ```
 
 For an existing installer-managed copy, use the same target and scope as before. Check the preview before applying the upgrade.
 
 ```sh
-npx @mangeshraut712/merge-guide@0.4.1 install --target codex --upgrade --dry-run
-npx @mangeshraut712/merge-guide@0.4.1 install --target codex --upgrade
-npx @mangeshraut712/merge-guide@0.4.1 status --target codex
+npx @mangeshraut712/merge-guide@0.4.2 install --target codex --upgrade --dry-run
+npx @mangeshraut712/merge-guide@0.4.2 install --target codex --upgrade
+npx @mangeshraut712/merge-guide@0.4.2 status --target codex
 ```
 
 Replace `codex` with `claude` or `cursor` when appropriate. For project installs, add `--scope project` in the original repository. The installer refuses edited and unmanaged copies. [Compare those manually](#upgrade-to-lite). Start a fresh chat and explicitly request Merge Guide.
 
 ## Table of contents
 
-1. [Start with an organization](#start-with-an-organization) · [Choose your platform](#choose-your-platform)
+1. [Benchmark](#what-the-benchmark-measured) · [Start with an organization](#start-with-an-organization) · [Choose your platform](#choose-your-platform)
 2. [Features](#features)
 3. [Install and invoke](#terminal-installer) · [ChatGPT dots](#chatgpt-dots) · [Grok Bot](#grok-bot) · [Grok Build and Cursor](#grok-build-and-cursor) · [Claude Code](#claude-code-plugin) · [Codex](#codex) · [Other agents](#other-agents-and-manual-installation)
 4. [Prompts for issues, fixes and reviews](#use-the-skill)
@@ -122,7 +135,7 @@ npx @mangeshraut712/merge-guide@latest install --target cursor
 ```
 
 - For one project, run both commands from its root with `--scope project`. Check the destination before committing project files.
-- To reproduce this release, replace `@latest` with `@0.4.1`. For existing copies, follow [upgrade instructions](#upgrade-to-lite).
+- To reproduce this release, replace `@latest` with `@0.4.2`. For existing copies, follow [upgrade instructions](#upgrade-to-lite).
 - Open a new agent session, locate the skill and try a [read-only request](#use-the-skill). The installer copies files. Your agent still needs access to the repository and any tools you want it to run.
 
 ### ChatGPT dots
@@ -137,7 +150,7 @@ For a desktop chat, type `@` and select the skill if it appears. GitHub app acce
 
 ### Grok Bot
 
-Start with a one-time request. Share the [pinned skill instructions](https://github.com/mangeshraut712/mangeshs-merge-guide/blob/v0.4.1/skills/oss-contribution-insights/SKILL.md) and an issue link the Bot can access. If it cannot open links, paste the relevant public text. This portable prompt also works for chat-only tools.
+Start with a one-time request. Share the [pinned skill instructions](https://github.com/mangeshraut712/mangeshs-merge-guide/blob/v0.4.2/skills/oss-contribution-insights/SKILL.md) and an issue link the Bot can access. If it cannot open links, paste the relevant public text. This portable prompt also works for chat-only tools.
 
 > Use the Merge Guide workflow for OWNER/REPO#123. Check the project rules, ownership and existing fixes. Give me reproduction steps, a minimal test plan and the next owner. Separate observations from proposed checks. If you cannot access the repository or execute commands, list what remains unverified. Do not publish anything.
 
@@ -180,7 +193,7 @@ $oss-contribution-insights Reproduce OWNER/REPO#123 locally and report the faili
 
 ### Other agents and manual installation
 
-Download the [Lite ZIP](https://github.com/mangeshraut712/mangeshs-merge-guide/releases/download/v0.4.1/Merge-Guide-Lite-0.4.1.zip) or use the [full source folder](skills/oss-contribution-insights). Review the files and import the complete `oss-contribution-insights` directory into the agent’s documented skills location. Keep `SKILL.md`, `scripts/`, `references/`, assets and the license together.
+Download the [Lite ZIP](https://github.com/mangeshraut712/mangeshs-merge-guide/releases/download/v0.4.2/Merge-Guide-Lite-0.4.2.zip) or use the [full source folder](skills/oss-contribution-insights). Review the files and import the complete `oss-contribution-insights` directory into the agent’s documented skills location. Keep `SKILL.md`, `scripts/`, `references/`, assets and the license together.
 
 For a custom destination, replace the example path with the exact new folder. Preview first, then remove `--dry-run` if correct. Use `--dest` on its own without `--target`.
 
