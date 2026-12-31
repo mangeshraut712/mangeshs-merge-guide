@@ -6,7 +6,7 @@ For [ChatGPT dots, Grok Bot and other platforms](../README.md#choose-your-platfo
 
 ## Current availability
 
-Use `@latest` for the published release. Use `@0.4.2` to pin this release. Use `npm view @mangeshraut712/merge-guide version` to see the current registry version. The installer’s `--version` reports its own version.
+Use `@latest` for the published release. Use `@0.4.3` to pin this release. Use `npm view @mangeshraut712/merge-guide version` to see the current registry version. The installer’s `--version` reports its own version.
 
 ```sh
 npx @mangeshraut712/merge-guide@latest install --target codex --dry-run
@@ -26,8 +26,8 @@ To test the real npm packaging locally (no registry publication):
 
 ```sh
 npm pack
-npx --package ./mangeshraut712-merge-guide-0.4.2.tgz merge-guide install --target codex --dry-run
-npx --package ./mangeshraut712-merge-guide-0.4.2.tgz merge-guide install --target codex
+npx --package ./mangeshraut712-merge-guide-0.4.3.tgz merge-guide install --target codex --dry-run
+npx --package ./mangeshraut712-merge-guide-0.4.3.tgz merge-guide install --target codex
 ```
 
 These commands use Node/npm, not POSIX-specific copy syntax; npm may ask for execution consent. Node 20+ and npm are prerequisites. A package name alone is not ownership proof; verify the npm owner and linked source repository.
