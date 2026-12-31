@@ -256,18 +256,24 @@ test('published benchmarks reconcile each chat with its model calls and website 
   const runs = parse('published-benchmarks.csv')
   const calls = parse('published-calls.csv')
   const overview = read('index.html').split('id="benchmarks"')[1].split('id="preview-overview"')[0]
-  assert.equal(runs.length, 6)
-  assert.equal(calls.length, 28)
+  assert.equal(runs.length, 12)
+  assert.equal(calls.length, 57)
   for (const [index, slug] of ['merge-guide', 'insights', 'actions-nurse'].entries()) {
     const detail = read(slug + '/index.html')
     const current = detail.match(/class="meta"[^>]*>[^<]*v(\d+\.\d+\.\d+)/)[1]
     const section = detail.split('id="benchmark"')[1].split('</section>')[0]
-    assert.ok(section.includes('v' + current + ' updates the documentation'))
+    assert.ok(section.includes('48% before and after both chats'))
     const card = overview.split('href="./' + slug + '/#benchmark"')[1].split('</dl>')[0]
-    const cells = [...section.matchAll(/<td>([\d,]+)<\/td>/g)].map(m => Number(m[1].replaceAll(',', '')))
-    const pair = runs.slice(2 * index, 2 * index + 2).map(([name, version, ...metrics], i) => {
-      assert.ok(card.includes(name) && card.includes('v' + version))
-      assert.ok(section.includes('v' + version))
+    const tables = section.split('<table>').slice(1).map(part => part.split('</table>')[0])
+    assert.equal(tables.length, 2)
+    const cells = [...tables.join('').matchAll(/<td>([\d,]+)<\/td>/g)].map(m => Number(m[1].replaceAll(',', '')))
+    const start = 2 * index
+    const versions = [...runs.slice(start + 6, start + 8), ...runs.slice(start, start + 2)]
+    assert.equal(versions[1][1], current)
+    assert.equal(cells.length, 32)
+    const pair = versions.map(([name, version, ...metrics], i) => {
+      if (i < 2) assert.ok(card.includes(name) && card.includes('v' + version))
+      assert.ok(tables[Math.floor(i / 2)].includes('v' + version))
       const chat = calls.filter(([skill, release]) => skill === name && release === version)
       const sum = field => chat.reduce((acc, row) => acc + Number(row[field]), 0)
       const first = Number(chat[0][3])
@@ -275,17 +281,20 @@ test('published benchmarks reconcile each chat with its model calls and website 
       assert.deepEqual(chat.map(row => Number(row[2])), chat.map((_, j) => j + 1))
       const values = [first, sum(3) - first, sum(5), budget, sum(4), budget + sum(4), chat.length, 0]
       assert.deepEqual(metrics.map(Number), values)
-      assert.deepEqual(cells.filter((_, j) => j % 2 === i), values)
+      assert.deepEqual(cells.slice(i < 2 ? 0 : 16, i < 2 ? 16 : 32).filter((_, j) => j % 2 === i % 2), values)
       return values
     })
     for (const field of [0, 3, 4, 5]) {
-      assert.ok(card.includes(pair.map(row => row[field].toLocaleString('en-US')).join(' → ')))
+      assert.ok(card.includes(pair.slice(0, 2).map(row => row[field].toLocaleString('en-US')).join(' → ')))
     }
     for (const field of [3, 4, 5]) {
-      const change = (100 * (1 - pair[1][field] / pair[0][field])).toFixed(2) + '%'
+      const diff = pair[1][field] - pair[0][field]
+      const amount = Math.abs(diff) === 1 ? 'one token' : (100 * Math.abs(diff) / pair[0][field]).toFixed(2) + '%'
+      const change = amount + (diff < 0 ? ' lower' : ' higher')
       assert.ok(section.includes(change))
       if (field === 3) assert.ok(card.includes(change))
     }
-    assert.ok(pair[1][3] < 15000)
+    assert.ok(pair[3][3] < 15000)
+    assert.equal(pair[1][3], [15152, 11142, 10342][index])
   }
 })

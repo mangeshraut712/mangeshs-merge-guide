@@ -63,14 +63,35 @@
 
 <section id="benchmark" class="pair" aria-labelledby="published-title">
  <div>
-  <span class="kicker">Published npm packages · v0.9.0 → v0.9.1</span>
+  <span class="kicker">31 Dec 2026 · v0.9.2 → v0.9.3</span>
   <h2 id="published-title">A private report for two sessions</h2>
-  <p>In this pair, v0.9.1 used <b>19.45% fewer tokens</b> for uncached input plus output, including startup. Cached input fell 58.65%. Counting all input and output, the total fell 49.82%.</p>
+  <p>In this replay, uncached input plus output was <b>4.07% lower</b> in v0.9.3. Cached input was 0.07% higher. Including cache, the total was 1.47% lower.</p>
   <p>Both chats used the local-only wrapper and verified two of two synthetic sessions. The sample contained 3,000 historical tokens, including 1,800 cached. The table measures the chats that generated and checked the report.</p>
-  <p>The v0.9.1 chat used three model calls instead of five. Startup was 453 tokens lower. A single pair cannot show how much of the difference came from the skill itself.</p>
-  <p>v0.9.3 updates the documentation. The comparison above covers v0.9.0 and v0.9.1.</p>
+  <p>Most of the difference came after startup. Later uncached input fell by 463 tokens, while cached input rose by 14.</p>
  </div>
  <div class="replay-data">
+  <table>
+   <caption>One fresh chat per release</caption>
+   <thead><tr><th scope="col">Metric</th><th scope="col">v0.9.2</th><th scope="col">v0.9.3</th></tr></thead>
+   <tbody>
+    <tr><th scope="row">Startup input</th><td>9,269</td><td>9,277</td></tr>
+    <tr><th scope="row">Later uncached input</th><td>1,982</td><td>1,519</td></tr>
+    <tr><th scope="row">Output</th><td>364</td><td>346</td></tr>
+    <tr class="subtotal"><th scope="row">Uncached + output</th><td>11,615</td><td>11,142</td></tr>
+    <tr><th scope="row">Cached input</th><td>19,713</td><td>19,727</td></tr>
+    <tr><th scope="row">Including cache</th><td>31,328</td><td>30,869</td></tr>
+    <tr><th scope="row">Model calls</th><td>3</td><td>3</td></tr>
+    <tr><th scope="row">Weekly meter change (pp)</th><td>0</td><td>0</td></tr>
+   </tbody>
+  </table>
+  <p>The shared weekly meter showed 48% before and after both chats. A change of zero percentage points (pp) does not reveal the exact usage of either chat.</p>
+  <details>
+   <summary>How we measured</summary>
+   <p>One fresh Codex CLI chat per release, with identical prompts, fixtures and model settings. Startup counts the first uncached input once. Output includes the final reply. Setup and independent checks are excluded. Run-to-run variation can affect every count.</p>
+   <p><a href="../published-benchmarks.csv" download>All 12 runs (CSV)</a> · <a href="../published-calls.csv" download>Per-call CSV</a></p>
+  </details>
+  <details>
+   <summary>Earlier published releases · 29 Dec 2026</summary>
   <table>
    <caption>One fresh chat per release</caption>
    <thead><tr><th scope="col">Metric</th><th scope="col">v0.9.0</th><th scope="col">v0.9.1</th></tr></thead>
@@ -85,11 +106,7 @@
     <tr><th scope="row">Weekly meter change (pp)</th><td>0</td><td>0</td></tr>
    </tbody>
   </table>
-  <p>The shared weekly meter moved 0 percentage points (pp) in both runs. It displays whole percentages and cannot isolate the plan usage of one chat.</p>
-  <details>
-   <summary>How we measured</summary>
-   <p>On 29 Dec 2026 UTC we used the same task, prompt and model in fresh Codex CLI chats. We counted the first uncached input once as startup and included the final reply. Package setup and reporting are outside the measurement. One pair cannot establish typical savings.</p>
-   <p><a href="../published-benchmarks.csv" download>Download all six runs</a> · <a href="../published-calls.csv" download>Per-call CSV</a></p>
+   <p>The same task ran once per version. The shared weekly meter read 79% before and after each chat.</p>
   </details>
   <a href="../#benchmarks">Compare the published skills ↑</a>
  </div>
