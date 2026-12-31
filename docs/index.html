@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="./site.css?v=11">
 <link rel="icon" href="./branch.svg?v=7" type="image/svg+xml">
 <script type="module" src="./home.js?v=5"></script>
-<link rel="stylesheet" href="./home.css?v=13">
+<link rel="stylesheet" href="./home.css?v=14">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -75,8 +75,51 @@
 <a class="comparison nurse" href="./actions-nurse/"><strong>Actions Nurse</strong><span>A public run URL or sanitized excerpt</span><span>The failing step, a quoted log line and one safe check</span></a>
 </section>
 <section class="results" id="benchmarks" aria-labelledby="benchmarks-title">
- <span class="kicker">Published npm packages · 31 Dec 2026 UTC</span>
- <h2 id="benchmarks-title">Tokens per task</h2>
+ <div id="compact">
+  <span class="kicker">Source preview · 31 Dec 2026</span>
+  <h2 id="benchmarks-title">Can a task fit in 10,000 tokens?</h2>
+  <p>Actions Nurse did. Codex Insights came within 377 tokens. Merge Guide needed more context to reproduce and fix a bug. Each comparison starts with the published npm run and ends with a fresh chat using compact settings and shorter skill instructions.</p>
+  <p>The <b>10,000-token target</b> includes startup, later uncached input and all output. The full total also counts cached input. The <a href="https://github.com/mangeshraut712/mangeshs-merge-guide/blob/main/docs/results.md#tested-source">preview source</a> is separate from the npm releases.</p>
+  <div class="shelf">
+   <div>
+    <h3><a href="./merge-guide/#compact">Merge Guide ↗</a></h3>
+    <span class="kicker">v0.4.3 → compact</span>
+    <p>Intel timer replay<br><strong>15,152 → 13,481</strong><br>11.03% lower · 3,481 over target</p>
+    <dl>
+     <div><dt>Startup</dt><dd>10,250 → 8,531</dd></div>
+     <div><dt>Cached input</dt><dd>75,077 → 76,293</dd></div>
+     <div><dt>With cache</dt><dd>90,229 → 89,774</dd></div>
+     <div><dt>Weekly meter</dt><dd>60% → 60%</dd></div>
+    </dl>
+   </div>
+   <div>
+    <h3><a href="./insights/#compact">Codex Insights ↗</a></h3>
+    <span class="kicker">v0.9.3 → compact</span>
+    <p>Private session report<br><strong>11,142 → 10,377</strong><br>6.87% lower · 377 over target</p>
+    <dl>
+     <div><dt>Startup</dt><dd>9,277 → 8,561</dd></div>
+     <div><dt>Cached input</dt><dd>19,727 → 18,162</dd></div>
+     <div><dt>With cache</dt><dd>30,869 → 28,539</dd></div>
+     <div><dt>Weekly meter</dt><dd>60% → 60%</dd></div>
+    </dl>
+   </div>
+   <div>
+    <h3><a href="./actions-nurse/#compact">Actions Nurse ↗</a></h3>
+    <span class="kicker">v0.1.5 → compact</span>
+    <p>CI excerpt triage<br><strong>10,342 → 9,720</strong><br>6.01% lower · 280 under target</p>
+    <dl>
+     <div><dt>Startup</dt><dd>9,203 → 8,557</dd></div>
+     <div><dt>Cached input</dt><dd>19,122 → 17,835</dd></div>
+     <div><dt>With cache</dt><dd>29,464 → 27,555</dd></div>
+     <div><dt>Weekly meter</dt><dd>59% → 60%</dd></div>
+    </dl>
+   </div>
+  </div>
+  <p>The weekly meter is shared across the account and rounded to whole percentages. It moved by one point during the Actions Nurse chat. Exact plan usage per chat is unknown.</p>
+  <p><a href="./compact-runs.csv" download>All 18 runs (CSV)</a> · <a href="./compact-calls.csv" download>Per-call CSV</a> · <a href="https://github.com/mangeshraut712/mangeshs-merge-guide/blob/main/docs/results.md">Method and limits ↗</a></p>
+ </div>
+ <details id="published-overview">
+  <summary>Published npm versions · December 2026</summary>
  <p>Each comparison uses the same prompt in two fresh chats. The bold totals include startup, later uncached input and output. The last row adds cached input. One run per version can show a difference, but cannot establish a trend.</p>
  <div class="shelf">
   <div>
@@ -112,6 +155,7 @@
  </div>
  <p>The shared weekly meter showed 48% before and after all six chats. It rounds account-wide usage to whole percentages. Exact usage per chat is unknown.</p>
  <p><a href="./published-benchmarks.csv" download>All 12 runs (CSV)</a> · <a href="./published-calls.csv" download>Model calls (CSV)</a> · <a href="https://github.com/mangeshraut712/mangeshs-merge-guide/blob/main/docs/results.md">Method and limits ↗</a></p>
+ </details>
  <details id="preview-overview">
   <summary>Earlier preview results</summary>
  <div class="shelf" id="preview-cards">
