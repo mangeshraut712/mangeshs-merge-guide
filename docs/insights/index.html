@@ -30,7 +30,7 @@
  <h1>Codex Insights</h1>
  <img alt="" src="../trace.svg?v=10">
  </div><p>See where your Codex tokens go. Turn local history into a private HTML report, spot repeated failures and choose one change to test next week.</p><div class="actions"><a class="primary" href="#install">Run locally ↓</a>
- <a href="https://github.com/mangeshraut712/codex-insights" aria-label="Star Codex Insights on GitHub"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 3.1 6.4 7 1-5 5 1.1 7-6.2-3.3-6.2 3.3 1.1-7-5-5 7-1z"/></svg> Star on GitHub</a><a href="#benchmark">Benchmark ↓</a></div></div>
+ <a href="https://github.com/mangeshraut712/codex-insights" aria-label="Star Codex Insights on GitHub"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 3.1 6.4 7 1-5 5 1.1 7-6.2-3.3-6.2 3.3 1.1-7-5-5 7-1z"/></svg> Star on GitHub</a><a href="#compact">Benchmark ↓</a></div></div>
  <article class="demo" id="example">
  <div class="between"><span class="kicker">Report preview</span><span class="tag">Synthetic data</span></div>
  <h2>Two sessions, one pattern</h2>
@@ -60,6 +60,35 @@
 <div class="links"><h3>What the results mean</h3><p>Both sessions were readable. The next run reused both. A Git command in a log cannot prove a push succeeded. Check the remote before declaring delivery.</p>
 <a href="https://github.com/mangeshraut712/codex-insights/actions/runs/50054464874">191 unit tests passed ↗</a>
 <a href="https://github.com/mangeshraut712/codex-insights/blob/main/docs/examples.md">Try a synthetic report ↗</a></div></section>
+
+<section id="compact" class="pair" aria-labelledby="compact-title">
+ <div>
+  <span class="kicker">Source preview · 31 Dec 2026</span>
+  <h2 id="compact-title">Private session report</h2>
+  <p>The compact run used <b>10,320 tokens</b> including startup, 320 over target. Uncached input plus output was 7.38% lower than in the v0.9.3 chat. Cached input was 7.85% lower.</p>
+  <p>Both local reports covered two synthetic sessions and counted 3,000 historical tokens, including 1,800 cached. The comparison measures the work to create and check the report.</p>
+  <p>These figures combine skill edits and runtime changes. One chat per setup cannot isolate their effects. The npm package is unchanged.</p>
+  <a href="../#compact">Compare all three skills ↑</a>
+ </div>
+ <div class="replay-data">
+  <table>
+   <caption>Published package and compact preview</caption>
+   <thead><tr><th scope="col">Metric</th><th scope="col">v0.9.3</th><th scope="col">Compact</th></tr></thead>
+   <tbody>
+    <tr><th scope="row">Startup</th><td>9,277</td><td>8,561</td></tr>
+    <tr><th scope="row">Later uncached input</th><td>1,519</td><td>1,412</td></tr>
+    <tr><th scope="row">Output</th><td>346</td><td>347</td></tr>
+    <tr class="subtotal"><th scope="row">Uncached + output</th><td>11,142</td><td>10,320</td></tr>
+    <tr><th scope="row">Cached input</th><td>19,727</td><td>18,178</td></tr>
+    <tr><th scope="row">Including cache</th><td>30,869</td><td>28,498</td></tr>
+    <tr><th scope="row">Model calls</th><td>3</td><td>3</td></tr>
+    <tr><th scope="row">Weekly change (pp)</th><td>0</td><td>0</td></tr>
+   </tbody>
+  </table>
+  <p>The shared weekly meter read 60% → 60% during the compact run. It rounds to whole percentages. The change in percentage points (pp) cannot identify one chat’s exact usage.</p>
+  <p><a href="../compact-runs.csv" download>All 22 runs</a> · <a href="../compact-calls.csv" download>Per-call CSV</a> · <a href="#benchmark">Published versions ↓</a></p>
+ </div>
+</section>
 
 <section id="benchmark" class="pair" aria-labelledby="published-title">
  <div>

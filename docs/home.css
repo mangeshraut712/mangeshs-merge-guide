@@ -75,3 +75,9 @@ a.comparison:hover{background:var(--tint)}
 #benchmarks dd{margin:0;font:13px/1.5 var(--mono);color:var(--ink)}
 #benchmarks>p+p{margin-top:14px}
 #benchmarks>details summary{font-weight:600}
+
+#compact > p {max-width:75ch;color:var(--sub)}
+#compact > p + p {margin-top:14px}
+#compact > p strong {font:inherit;font-weight:600;color:var(--ink)}
+#benchmarks > details {margin-top:20px}
+#published-overview[open] > summary {margin-bottom:18px}

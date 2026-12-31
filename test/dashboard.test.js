@@ -298,3 +298,43 @@ test('published benchmarks reconcile each chat with its model calls and website 
     assert.equal(pair[1][3], [15152, 11142, 10342][index])
   }
 })
+
+test('compact runs count startup once and reconcile all versions and meter readings', () => {
+  const read = path => readFileSync(new URL('../docs/' + path, import.meta.url), 'utf8')
+  const csv = path => read(path).trim().split(/\r?\n/).slice(1).map(line => line.split(','))
+  const runs = csv('compact-runs.csv')
+  const calls = csv('compact-calls.csv')
+  const home = read('index.html').split('id="compact"')[1].split('id="published-overview"')[0]
+  assert.equal(runs.length, 22)
+  assert.equal(calls.length, 106)
+  assert.deepEqual(runs.slice(0, 12).map(r => [...r.slice(0, 2), ...r.slice(3, 11)]), csv('published-benchmarks.csv'))
+  assert.deepEqual(calls.slice(0, 57).map(r => [...r.slice(0, 2), ...r.slice(3)]), csv('published-calls.csv'))
+  const key = row => row.slice(0, 3).join('/')
+  assert.equal(new Set(runs.map(key)).size, runs.length)
+  for (const row of runs) {
+    const chat = calls.filter(c => key(c) === key(row))
+    assert.deepEqual(chat.map(c => Number(c[3])), chat.map((_, i) => i + 1))
+    const sum = n => chat.reduce((t, c) => t + Number(c[n]), 0)
+    const first = Number(chat[0][4])
+    const budget = sum(4) + sum(6)
+    assert.deepEqual(row.slice(3, 11).map(Number), [
+      first, sum(4) - first, sum(6), budget, sum(5), budget + sum(5), chat.length, row[12] - row[11],
+    ])
+  }
+  for (const [i, slug] of ['merge-guide', 'insights', 'actions-nurse'].entries()) {
+    const row = runs.find(r => r[0] === runs[2 * i][0] && r[2] === 'compact')
+    const base = runs.find(r => r[0] === row[0] && r[1] === row[1] && r[2] === 'npm')
+    assert.equal(row[2], 'compact')
+    const page = read(slug + '/index.html').split('id="compact"')[1].split('</section>')[0]
+    const card = home.split('href="./' + slug + '/#compact"')[1].split('</dl>')[0]
+    const cells = [...page.matchAll(/<td>([\d,]+)<\/td>/g)].map(m => m[1].replaceAll(',', ''))
+    assert.deepEqual(cells, base.slice(3, 11).flatMap((v, j) => [v, row[j + 3]]))
+    for (const n of [3, 6, 7, 8]) {
+      assert.ok(card.includes([base, row].map(r => Number(r[n]).toLocaleString('en-US')).join(' → ')))
+    }
+    for (const html of [page, card]) {
+      assert.ok(html.includes(row[11] + '% → ' + row[12] + '%'))
+      assert.ok(html.includes(Math.abs(row[6] - 10000).toLocaleString('en-US') + (row[6] < 10000 ? ' under' : ' over') + ' target'))
+    }
+  }
+})
