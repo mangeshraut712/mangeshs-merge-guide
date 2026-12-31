@@ -1,8 +1,8 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html><html lang="en"><head><meta name="description" content="Try Actions Nurse on a sample CI failure, check for an existing fix with Merge Guide and review local Codex sessions with Codex Insights."><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>From a red build to a reviewable fix | Mangesh Raut</title>
 <style>
 body{overflow-wrap:anywhere;max-width:760px;margin:0 auto;padding:5vw;background:#faf9f3;color:#152f2e;font:17px/1.55 system-ui}h1,h2{font-family:Georgia,serif;font-weight:500;line-height:1.07}h1{font-size:clamp(40px,7vw,70px);margin:.4em 0}h2{font-size:32px}section{border-top:1px solid #afbfba;margin:2em 0}a,b,small{color:#036555}small{letter-spacing:.08em;font-weight:bold}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.55 monospace;color:#ecfff5;background:#103b37;padding:18px;border-radius:8px}button{display:block;border:1px solid #a9dbcb;background:transparent;color:white;padding:8px 14px;border-radius:5px;margin-top:12px;cursor:pointer}blockquote{border-left:3px solid #b5582c;padding-left:16px;margin:1em 0}footer{font-size:14px}
-</style>
+button{background:#103b37;margin:0 0 20px}pre{margin-bottom:4px}</style></head><body>
 <a href="../">← All skills</a><br><small>MANGESH RAUT &nbsp; / &nbsp; DEVELOPER TOOLS</small>
 <h1>What broke the build?</h1>
 <p>The last line says “exit code 2.” The useful clue is two lines earlier. Try a <a href="https://mangeshraut712.github.io/mangeshs-merge-guide/toolkit-sample/">free three-question exercise</a> or follow along in your terminal.</p>
@@ -16,7 +16,7 @@ body{overflow-wrap:anywhere;max-width:760px;margin:0 auto;padding:5vw;background
 <p>To add the skill to Codex, preview the destination, then run the second command if it looks right.</p>
 <pre>npx @mangeshraut712/actions-nurse@latest install --target codex --dry-run</pre>
 <pre>npx @mangeshraut712/actions-nurse@latest install --target codex</pre>
-<p>In a fresh chat, try “$actions-nurse triage this sanitized log. Cite the first actionable line and one next check. Keep the repository unchanged.” Supply only a scrubbed excerpt.</p></section>
+<p>In a fresh chat, try this prompt.</p><blockquote>$actions-nurse triage this sanitized log. Cite the first actionable line and one next check. Keep the repository unchanged.</blockquote><p>Supply only a scrubbed excerpt.</p></section>
 <section id="issue"><h2>02 &nbsp; Check who’s already fixing it</h2>
 <p>Before starting a patch, use <a href="https://github.com/mangeshraut712/mangeshs-merge-guide">Merge Guide</a> to check for overlapping work. Preview before installing.</p>
 <pre>npx @mangeshraut712/merge-guide@latest install --target codex --dry-run</pre>
@@ -32,4 +32,34 @@ body{overflow-wrap:anywhere;max-width:760px;margin:0 auto;padding:5vw;background
 <p>All three tools are free. The optional <a href="https://buymeacoffee.com/mangeshraut/e/619357">$25 Contributor Toolkit</a> puts PR planning, token comparisons and CI triage into one offline download.</p>
 <p>Trying a tool? Tell Mangesh which version you used, what you checked and what still felt unclear. Keep private logs and repository details out of public feedback.</p></section>
 <footer>Already installed? See the linked repositories for upgrades. Keep local edits backed up. The commands above use the current npm releases.</footer>
-<script>for(const p of document.querySelectorAll('pre')){const t=p.textContent,b=document.createElement('button');b.textContent='Copy command';b.onclick=async()=>{try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch{const r=document.createRange();r.selectNodeContents(p.firstChild);getSelection().removeAllRanges();getSelection().addRange(r);b.textContent='Selected · copy manually'}};p.append(b)}</script></html>
+<script>
+const labels = [
+  'Actions Nurse demo', 'example handoff', 'Actions Nurse install preview',
+  'Actions Nurse install', 'CI triage prompt', 'Merge Guide install preview',
+  'Merge Guide install', 'issue check prompt', 'Codex Insights report command'
+]
+document.querySelectorAll('pre, blockquote').forEach((source, index) => {
+  const button = document.createElement('button')
+  const label = 'Copy ' + labels[index]
+  button.textContent = label
+  button.setAttribute('aria-live', 'polite')
+  let timer
+  button.onclick = async () => {
+    clearTimeout(timer)
+    try {
+      await navigator.clipboard.writeText(source.textContent)
+      button.textContent = 'Copied'
+    } catch {
+      const range = document.createRange()
+      range.selectNodeContents(source)
+      const selection = window.getSelection()
+      selection.removeAllRanges()
+      selection.addRange(range)
+      button.textContent = 'Selected · copy manually'
+    }
+    timer = setTimeout(() => { button.textContent = label }, 2200)
+  }
+  source.after(button)
+})
+</script>
+</body></html>
