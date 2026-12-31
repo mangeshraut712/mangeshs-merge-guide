@@ -6,6 +6,8 @@ Start with a GitHub organization, a repository or a PR. Merge Guide checks contr
 
 [Plan a contribution](https://mangeshraut712.github.io/mangeshs-merge-guide/merge-guide/#journey) · [Setup](https://mangeshraut712.github.io/mangeshs-merge-guide/merge-guide/#install) · [Compare all three skills](https://mangeshraut712.github.io/mangeshs-merge-guide/#compare)
 
+**[Get started with the three free tools](https://mangeshraut712.github.io/mangeshs-merge-guide/start/#issue)** · Check a real issue for an existing fix.
+
 ## What the benchmark measured
 
 Both chats reproduced [Intel’s timer bug](https://github.com/intel/torch-tweak/issues/214), fixed it, passed 38 isolated tests and drafted a PR. They checked the [original maintainer merge](https://github.com/intel/torch-tweak/pull/215) from recorded evidence. The replay excluded live CI and review.
