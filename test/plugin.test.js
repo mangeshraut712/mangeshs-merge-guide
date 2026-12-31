@@ -48,11 +48,11 @@ test('online release notice and packaged skill match the installer version', () 
 test('Lite keeps live gates available without loading them for fixture replays', () => {
   const root = new URL('../skills/oss-contribution-insights/', import.meta.url);
   const entry = fs.readFileSync(new URL('SKILL.md', root), 'utf8');
-  assert.ok(Buffer.byteLength(entry) <= 950);
-  assert.match(entry, /Offline replay only/);
+  assert.ok(Buffer.byteLength(entry.replaceAll('\r\n', '\n')) <= 950);
+  assert.match(entry, /Offline replay:/);
   assert.match(entry, /all live work first read .*references\/lite\.md#live/);
   const guide = fs.readFileSync(new URL('references/lite.md', root), 'utf8');
-  const live = guide.split('\n## live\n')[1].split('\n## ')[0];
+  const live = guide.replaceAll('\r\n', '\n').split('\n## live\n')[1].split('\n## ')[0];
   for (const gate of ['ownership', '--overlap', 'authorization', 'approvals', 'unresolved threads',
     'Missing evidence blocks merge', 'Match tested head', 'closure and attribution']) {
     assert.ok(live.includes(gate), gate);
