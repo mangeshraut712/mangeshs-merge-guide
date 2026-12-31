@@ -112,8 +112,8 @@ test('every published page links all three skills, support and download data', (
     }
     if (skills.includes(dir)) {
       const pkg = packages[skills.indexOf(dir)]
-      const version = page.match(/class="meta"[^>]*>[^<]*v(\d+\.\d+\.\d+)/)[1]
-      assert.ok(page.includes('npx ' + pkg + '@' + version + ' '))
+      assert.match(page, /class="meta"[^>]*>[^<]*v(\d+\.\d+\.\d+)/)
+      assert.ok(page.includes('npx ' + pkg + '@latest '))
       assert.ok(ids.includes('install') && ids.includes('command') && ids.includes('copy'))
     }
   }
@@ -221,7 +221,11 @@ test('upgrade links, install commands and GitHub releases agree on the current v
     assert.ok(card.includes('<span>v' + version + '</span>'))
     assert.ok(upgrades.includes('href="./' + slug + '/#install"'))
     assert.ok(upgrades.includes('https://github.com/mangeshraut712/' + repos[i] + '/releases/tag/v' + version))
-    assert.ok(detail.split('id="command"')[1].split('</code>')[0].includes(packages[i] + '@' + version + ' '))
+    assert.ok(detail.includes(' / &nbsp; v' + version + '</span>'))
+    assert.ok(detail.split('id="command"')[1].split('</code>')[0].includes(packages[i] + '@latest '))
+    for (const [, command] of detail.matchAll(/<code[^>]*>((?:npx |npm install )[^<]*)<\/code>/g)) {
+      if (command.includes(packages[i])) assert.ok((command + ' ').includes(packages[i] + '@latest '), command)
+    }
   }
 })
 
