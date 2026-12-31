@@ -212,7 +212,7 @@ test('upgrade links, install commands and GitHub releases agree on the current v
   const home = readFileSync(new URL('../docs/index.html', import.meta.url), 'utf8')
   const cards = home.split('id="install"')[1].split('</section>')[0]
   const upgrades = home.split('id="upgrade"')[1].split('</section>')[0]
-  const versions = [JSON.parse(readFileSync(new URL('../package.json', import.meta.url))).version, '0.9.2', '0.1.4']
+  const versions = [JSON.parse(readFileSync(new URL('../package.json', import.meta.url))).version, '0.9.3', '0.1.5']
   const repos = ['mangeshs-merge-guide', 'codex-insights', 'actions-nurse']
   for (const [i, slug] of ['merge-guide', 'insights', 'actions-nurse'].entries()) {
     const detail = readFileSync(new URL('../docs/' + slug + '/index.html', import.meta.url), 'utf8')
