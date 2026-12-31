@@ -78,14 +78,14 @@
 <div class="setup">
  <div id="targets" class="choices" role="group" aria-label="Agent"><button data-target="codex" aria-pressed="true">Codex</button><button data-target="claude" aria-pressed="false">Claude Code</button><button data-target="cursor" aria-pressed="false">Cursor</button></div>
  <div class="shell"><div class="between"><div class="choices" id="mode" role="group" aria-label="Command"><button aria-pressed="true">Preview</button><button aria-pressed="false">Install</button></div><button id="copy">Copy</button></div>
- <code id="command" aria-live="polite">npx @mangeshraut712/actions-nurse@0.1.4 install --target codex --dry-run</code></div>
+ <code id="command" aria-live="polite">npx @mangeshraut712/actions-nurse@latest install --target codex --dry-run</code></div>
  <small id="message" role="status">Preview lists the destination without installing the skill.</small>
  </div>
 </section>
 <section class="pair"><div><span class="kicker">02 / First task</span><h2>Investigate a failed run</h2>
 <p>In a new session, paste a public run URL after <code>$actions-nurse summary</code> for a three-line report. Omit <code>summary</code> for the full report with source links when available.</p>
 <h3>Check a sanitized log</h3><p>Run the CLI without installing the skill. The first use downloads the npm package.</p>
-<code>npx --yes @mangeshraut712/actions-nurse@0.1.4 triage &lt; sanitized.log</code></div>
+<code>npx --yes @mangeshraut712/actions-nurse@latest triage &lt; sanitized.log</code></div>
 <div><h3>Replay offline</h3><p>From the extracted ZIP’s parent directory, run the Python demo.</p>
 <code>python3 -I actions-nurse/scripts/replay_ci_case.py</code>
 <p>For the downloaded npm tarball, run this from its folder on macOS or Linux.</p>

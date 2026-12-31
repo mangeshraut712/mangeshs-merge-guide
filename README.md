@@ -33,16 +33,16 @@ One chat per version on the same task. Uncached input includes startup. The shar
 For a new shared installation, preview the destination and run the install. Use Node.js 20+ and npm.
 
 ```sh
-npx @mangeshraut712/merge-guide@0.4.2 install --target codex --dry-run
-npx @mangeshraut712/merge-guide@0.4.2 install --target codex
+npx @mangeshraut712/merge-guide@latest install --target codex --dry-run
+npx @mangeshraut712/merge-guide@latest install --target codex
 ```
 
 For an existing installer-managed copy, use the same target and scope as before. Check the preview before applying the upgrade.
 
 ```sh
-npx @mangeshraut712/merge-guide@0.4.2 install --target codex --upgrade --dry-run
-npx @mangeshraut712/merge-guide@0.4.2 install --target codex --upgrade
-npx @mangeshraut712/merge-guide@0.4.2 status --target codex
+npx @mangeshraut712/merge-guide@latest install --target codex --upgrade --dry-run
+npx @mangeshraut712/merge-guide@latest install --target codex --upgrade
+npx @mangeshraut712/merge-guide@latest status --target codex
 ```
 
 Replace `codex` with `claude` or `cursor` when appropriate. For project installs, add `--scope project` in the original repository. The installer refuses edited and unmanaged copies. [Compare those manually](#upgrade-to-lite). Start a fresh chat and explicitly request Merge Guide.
