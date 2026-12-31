@@ -305,8 +305,8 @@ test('compact runs count startup once and reconcile all versions and meter readi
   const runs = csv('compact-runs.csv')
   const calls = csv('compact-calls.csv')
   const home = read('index.html').split('id="compact"')[1].split('id="published-overview"')[0]
-  assert.equal(runs.length, 18)
-  assert.equal(calls.length, 85)
+  assert.equal(runs.length, 21)
+  assert.equal(calls.length, 98)
   assert.deepEqual(runs.slice(0, 12).map(r => [...r.slice(0, 2), ...r.slice(3, 11)]), csv('published-benchmarks.csv'))
   assert.deepEqual(calls.slice(0, 57).map(r => [...r.slice(0, 2), ...r.slice(3)]), csv('published-calls.csv'))
   const key = row => row.slice(0, 3).join('/')
@@ -322,7 +322,7 @@ test('compact runs count startup once and reconcile all versions and meter readi
     ])
   }
   for (const [i, slug] of ['merge-guide', 'insights', 'actions-nurse'].entries()) {
-    const row = runs[13 + 2 * i]
+    const row = runs[18 + i]
     const base = runs.find(r => r[0] === row[0] && r[1] === row[1] && r[2] === 'npm')
     assert.equal(row[2], 'compact')
     const page = read(slug + '/index.html').split('id="compact"')[1].split('</section>')[0]

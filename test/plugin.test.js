@@ -53,7 +53,7 @@ test('Lite keeps live gates available without loading them for fixture replays',
   assert.match(entry, /all live work first read .*references\/lite\.md#live/);
   const guide = fs.readFileSync(new URL('references/lite.md', root), 'utf8');
   const live = guide.replaceAll('\r\n', '\n').split('\n## live\n')[1].split('\n## ')[0];
-  for (const gate of ['ownership', '--overlap', 'authorization', 'approvals', 'unresolved threads',
+  for (const gate of ['filenames for caller search', 'No directory, symbol or log dumps', 'ownership', '--overlap', 'authorization', 'approvals', 'unresolved threads',
     'Missing evidence blocks merge', 'Match tested head', 'closure and attribution']) {
     assert.ok(live.includes(gate), gate);
   }

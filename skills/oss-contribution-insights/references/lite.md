@@ -2,7 +2,7 @@
 
 ## live
 
-Read mandatory rules once. Batch scope and issue checks. Target 800 characters per optional read. Inspect changed lines and one nearby test. Expand missing evidence. Scripts are under `scripts/`.
+Read mandatory rules once. Batch scope and issue checks. Target 800 characters per optional read. Use filenames for caller search and narrow source ranges without repeated path prefixes. Inspect changed lines and one nearby test. No directory, symbol or log dumps. Expand missing evidence. Scripts are under `scripts/`.
 
 - Check ownership, AI rules, claims and `pr_brief.py OWNER/REPO start`. Relay updates privately once. Without an issue use `focus.py guide discover`. Recommend one fit.
 - Reproduce, fix, test regression and neighbor. Before costly checks and publication inspect `pr_brief.py OWNER/REPO ISSUE --overlap TERM` and linked work. Review diff, identity, signoffs, template.

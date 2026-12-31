@@ -2,7 +2,7 @@
 
 ## Compact source preview · 31 December 2026 UTC
 
-The [compact comparison](https://mangeshraut712.github.io/mangeshs-merge-guide/#compact) measures one chat per condition. The same prompts and fixtures were used for four published versions per skill, a pilot and the final compact run. Earlier development previews used different tasks or settings and remain separate below. The [18 runs](compact-runs.csv) and [individual model calls](compact-calls.csv) identify the npm base and mode. Only the npm rows describe the published packages.
+The [compact comparison](https://mangeshraut712.github.io/mangeshs-merge-guide/#compact) measures one chat per condition. The same prompts and fixtures were used for four published versions per skill, a pilot, a draft and the final compact run. Earlier development previews used different tasks or settings and remain separate below. The [21 runs](compact-runs.csv) and [individual model calls](compact-calls.csv) identify the npm base and mode. Only the npm rows describe the published packages.
 
 | Skill | Base | Mode | Startup | Uncached + output | Cached | Full total | Calls | Weekly meter |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
@@ -11,31 +11,34 @@ The [compact comparison](https://mangeshraut712.github.io/mangeshs-merge-guide/#
 | Merge Guide | 0.4.2 | npm | 9,797 | 15,180 | 110,481 | 125,661 | 10 | 48% → 48% |
 | Merge Guide | 0.4.3 | npm | 10,250 | 15,152 | 75,077 | 90,229 | 7 | 48% → 48% |
 | Merge Guide | 0.4.3 | pilot | 9,805 | 15,318 | 87,504 | 102,822 | 8 | 59% → 59% |
-| Merge Guide | 0.4.3 | compact | 8,531 | 13,481 | 76,293 | 89,774 | 8 | 60% → 60% |
+| Merge Guide | 0.4.3 | draft | 8,531 | 13,481 | 76,293 | 89,774 | 8 | 60% → 60% |
+| Merge Guide | 0.4.3 | compact | 8,531 | 13,738 | 64,479 | 78,217 | 7 | 60% → 60% |
 | Codex Insights | 0.9.0 | npm | 9,714 | 13,849 | 47,629 | 61,478 | 5 | 79% → 79% |
 | Codex Insights | 0.9.1 | npm | 9,261 | 11,155 | 19,694 | 30,849 | 3 | 79% → 79% |
 | Codex Insights | 0.9.2 | npm | 9,269 | 11,615 | 19,713 | 31,328 | 3 | 48% → 48% |
 | Codex Insights | 0.9.3 | npm | 9,277 | 11,142 | 19,727 | 30,869 | 3 | 48% → 48% |
 | Codex Insights | 0.9.3 | pilot | 9,285 | 10,506 | 19,074 | 29,580 | 3 | 59% → 59% |
-| Codex Insights | 0.9.3 | compact | 8,561 | 10,377 | 18,162 | 28,539 | 3 | 60% → 60% |
+| Codex Insights | 0.9.3 | draft | 8,561 | 10,377 | 18,162 | 28,539 | 3 | 60% → 60% |
+| Codex Insights | 0.9.3 | compact | 8,561 | 10,320 | 18,178 | 28,498 | 3 | 60% → 60% |
 | Actions Nurse | 0.1.2 | npm | 9,187 | 10,982 | 19,723 | 30,705 | 3 | 79% → 79% |
 | Actions Nurse | 0.1.3 | npm | 9,187 | 10,321 | 19,087 | 29,408 | 3 | 79% → 79% |
 | Actions Nurse | 0.1.4 | npm | 9,203 | 10,354 | 19,123 | 29,477 | 3 | 48% → 48% |
 | Actions Nurse | 0.1.5 | npm | 9,203 | 10,342 | 19,122 | 29,464 | 3 | 48% → 48% |
 | Actions Nurse | 0.1.5 | pilot | 9,664 | 10,714 | 19,961 | 30,675 | 3 | 59% → 59% |
-| Actions Nurse | 0.1.5 | compact | 8,557 | 9,720 | 17,835 | 27,555 | 3 | 59% → 60% |
+| Actions Nurse | 0.1.5 | draft | 8,557 | 9,720 | 17,835 | 27,555 | 3 | 59% → 60% |
+| Actions Nurse | 0.1.5 | compact | 8,557 | 9,596 | 17,751 | 27,347 | 3 | 60% → 60% |
 
 ### Tested source
 
-- [Merge Guide](https://github.com/mangeshraut712/mangeshs-merge-guide/tree/f8595189a168ebfd01c9fa3c046a0b4320dcd586/skills/oss-contribution-insights) keeps the full live review gates in the bundled Lite reference. The offline path loads the short entry alone.
-- [Codex Insights](https://github.com/mangeshraut712/codex-insights/tree/5cb44a86c525e82b43c628092904b417ff8582c3/plugin/codex-insights) uses the published CLI with a shorter local report workflow.
-- [Actions Nurse](https://github.com/mangeshraut712/actions-nurse/tree/783f2ccb38702f650171a4470ba08de808f4193c/skills/actions-nurse) groups numbered diagnostics with the local Rules run.
+- [Merge Guide](https://github.com/mangeshraut712/mangeshs-merge-guide/tree/2753b5d77478fc9ca1e81b3ed8b79fb3c0ce00d4/skills/oss-contribution-insights) keeps the full live review gates in the bundled Lite reference. The offline path loads the short entry alone. The live reference later regained its narrow source-reading rules. No live commands were benchmarked.
+- [Codex Insights](https://github.com/mangeshraut712/codex-insights/tree/e71160cc7d5f85dae53e035eea5a656a9de36674/plugin/codex-insights) uses the published CLI with a shorter local report workflow.
+- [Actions Nurse](https://github.com/mangeshraut712/actions-nurse/tree/17e40512d839cdd2504eb5d3359226e0b0dc02d1/skills/actions-nurse) groups numbered diagnostics with the local Rules run.
 
 ### What changed
 
 The compact runs used Codex CLI 0.180.0-alpha.5.1 at low effort with the same model as the published comparisons. We counted all output through the final reply and counted the first uncached input once. Setup, validation outside the chats and reporting are excluded. Input already includes cached tokens, so only add them to uncached input plus output. Each run reconciles with its per-call counters.
 
-We kept the same tasks and offline limits. The pilot added the experimental compact filesystem context and skip host skill discovery flags and disabled unified exec. It still loaded a second Merge Guide copy. We retained the pilot in the data. Both rounds ran Actions Nurse, Codex Insights and Merge Guide in that order.
+We kept the same tasks and offline limits. The pilot added the experimental compact filesystem context and skip host skill discovery flags and disabled unified exec. It still loaded a second Merge Guide copy. We retained the pilot in the data. The pilot and draft ran Actions Nurse, Codex Insights and Merge Guide in that order. The draft used the compact settings before review. After restoring explicit live checks, evidence requirements and command restrictions, we repeated all three tasks in reverse order. The compact rows show these last runs, regardless of which run used fewer tokens.
 
 The final runs used the original baseline switches below with `personality="none"`. For the sanitized excerpt we used a read-only sandbox. For the Intel fixture only, we excluded a duplicate installed skill from discovery for that process. The prompt still named the supplied local entry, and the chat read the mandatory local controls. Do not disable required rules or replace an existing skill configuration. These settings are optional, version-specific and do not change account defaults.
 
