@@ -217,6 +217,20 @@ Select the skill for your platform, then paste one request. Replace `OWNER/REPO`
 | Check readiness | “Check approvals, required CI, conflicts, branch rules and all review threads on OWNER/REPO#456. Report blockers. Do not merge.” |
 | Verify a merge | “Check whether PR #456 landed on main, compare the merged tree with the tested revision and confirm the status of issue #123.” |
 
+## Optional compact CLI run
+
+Use a trusted offline fixture with a writable working copy. Keep live checks for real contributions. If another installed copy has the same name, select only the intended local copy for the run. See the benchmark notes for the process-scoped setting.
+
+For a fresh Codex CLI chat, save your task in `task.txt` with the explicit path to the local skill. Run from the trusted task directory. These flags apply to this process only.
+
+```sh
+codex exec -c 'personality="none"' --verbosity low --effort low \
+  --no-read-memories --no-subagents --disable apps --disable plugins \
+  --web-search disabled --sandbox workspace-write - < task.txt
+```
+
+The [source preview measurements](https://mangeshraut712.github.io/mangeshs-merge-guide/#compact) include startup and use additional CLI instrumentation. The published npm version has its own results. Check CLI flag support before use.
+
 ## From issue to merge
 
 1. **Check scope.** Read the repository rules, including AI use, ownership and required signoffs. If another PR already fixes the issue, inspect it before starting a second implementation.
