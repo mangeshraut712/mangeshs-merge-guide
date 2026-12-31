@@ -1,5 +1,9 @@
 # Merge Guide releases
 
+## 0.4.3
+
+- Use the latest npm release for online installation and upgrade commands. Keep offline archives versioned.
+
 ## 0.4.2
 
 - Explain how to choose an issue, verify a fix and interpret the published token comparisons. No workflow changes.

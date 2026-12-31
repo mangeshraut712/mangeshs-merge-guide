@@ -1,6 +1,6 @@
 # Compatibility and validation
 
-Current package version: **0.4.2**. The historical notes below remain dated evidence from November 2026.
+Current package version: **0.4.3**. The historical notes below remain dated evidence from November 2026.
 
 ## Mangesh’s Merge Guide
 
