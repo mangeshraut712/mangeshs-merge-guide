@@ -1,5 +1,22 @@
 # Validation results and limits
 
+## December 31, 2026 UTC · [Published patch releases](https://mangeshraut712.github.io/mangeshs-merge-guide/#benchmarks)
+
+We ran six fresh Codex CLI chats with the December 29 prompts and fixtures. Each latest package ran first, in the order Merge Guide, Codex Insights, Actions Nurse. We then ran the preceding releases in the same order. Each package matched its npm SHA-512 digest. We used the same CLI version, model, low reasoning effort and measurement rules as on December 29. Setup, independent checks and publication are excluded.
+
+| Skill | Version | Startup | Later uncached | Output | Uncached + output | Cached | Including cache | Calls | Weekly meter |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| Merge Guide | 0.4.2 | 9,797 | 4,332 | 1,051 | 15,180 | 110,481 | 125,661 | 10 | 48% → 48% |
+| Merge Guide | 0.4.3 | 10,250 | 3,981 | 921 | 15,152 | 75,077 | 90,229 | 7 | 48% → 48% |
+| Codex Insights | 0.9.2 | 9,269 | 1,982 | 364 | 11,615 | 19,713 | 31,328 | 3 | 48% → 48% |
+| Codex Insights | 0.9.3 | 9,277 | 1,519 | 346 | 11,142 | 19,727 | 30,869 | 3 | 48% → 48% |
+| Actions Nurse | 0.1.4 | 9,203 | 894 | 257 | 10,354 | 19,123 | 29,477 | 3 | 48% → 48% |
+| Actions Nurse | 0.1.5 | 9,203 | 889 | 250 | 10,342 | 19,122 | 29,464 | 3 | 48% → 48% |
+
+Each run completed its task. Both timer fixes passed 38 isolated tests and eight additional checks using the recorded Intel case. Both reports covered two synthetic sessions with 3,000 historical tokens, including 1,800 cached. Both CI diagnoses identified the two missing exports on lines 5 and 6. The task descriptions below also apply to these runs.
+
+Counts reconcile with the [individual calls](published-calls.csv). The [totals CSV](published-benchmarks.csv) lists the December 29 runs first, followed by December 31. Startup is the first call’s uncached input. The shared weekly meter rounds to whole percentages. The exact subscription usage per chat is unknown. One run per release cannot isolate the effect of a documentation change.
+
 ## December 29, 2026 UTC · [Published packages](https://mangeshraut712.github.io/mangeshs-merge-guide/#benchmarks)
 
 We checked the SHA-512 integrity of six npm tarballs and used the skill bundled with each version. Each pair used the same task and prompt in two fresh Codex CLI chats. The budget counts the first uncached input once as startup, later uncached input and all output. The full total adds cached input. Every row reconciles with the individual model calls.
@@ -10,7 +27,7 @@ We checked the SHA-512 integrity of six npm tarballs and used the skill bundled 
 | Codex Insights v0.9.0 → v0.9.1 | 9,714 → 9,261 | 13,849 → 11,155 | 47,629 → 19,694 | 61,478 → 30,849 | 5 → 3 | 0 → 0 |
 | Actions Nurse v0.1.2 → v0.1.3 | 9,187 → 9,187 | 10,982 → 10,321 | 19,723 → 19,087 | 30,705 → 29,408 | 3 → 3 | 0 → 0 |
 
-[Six run totals](published-benchmarks.csv) · [Per-call counters](published-calls.csv)
+[All run totals](published-benchmarks.csv) · [Per-call counters](published-calls.csv)
 
 - **Merge Guide** started from a two-file extract of [Intel Torch Tweak at 5734784](https://github.com/intel/torch-tweak/tree/5734784420edb2a4e50b543103ca30ec2e123f20). The brief supplied [issue #214](https://github.com/intel/torch-tweak/issues/214) as the only eligible case. Both chats reproduced the sink error, added a failing regression, fixed it, passed 38 isolated tests, reviewed the diff, drafted a PR and read a record of [the original approval and merge](https://github.com/intel/torch-tweak/pull/215). Independent checks found three failures in eight cases before the fixes and none afterward. No live PR, upstream CI or maintainer review occurred in the replay.
 - **Codex Insights** used the matching local-only wrapper and CLI with identical synthetic legacy data, separate writable caches and the same installed dependencies. Each verified both sessions and reported 3,000 historical tokens including 1,800 cached. The table counts the work to run and check the report.

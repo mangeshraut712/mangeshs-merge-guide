@@ -96,14 +96,35 @@
 <section class="pair"><h2>Keep logs private</h2><p>The demo runs locally. A public URL triggers anonymous GitHub access. Remove secrets before sharing an excerpt with your assistant. The skill never needs credentials or reruns a job. <a href="https://github.com/mangeshraut712/actions-nurse/actions/runs/50128281089">173 Python tests passed ↗</a></p></section>
 <section id="benchmark" class="pair" aria-labelledby="published-title">
  <div>
-  <span class="kicker">Published npm packages · v0.1.2 → v0.1.3</span>
+  <span class="kicker">31 Dec 2026 · v0.1.4 → v0.1.5</span>
   <h2 id="published-title">Two missing TypeScript exports</h2>
-  <p>In this pair, v0.1.3 used <b>6.02% fewer tokens</b> for uncached input plus output, including startup. Cached input fell 3.22%. Counting all input and output, the total fell 4.22%.</p>
+  <p>In this replay, uncached input plus output was <b>0.12% lower</b> in v0.1.5. Cached input was one token lower. Including cache, the total was 0.04% lower.</p>
   <p>Both chats used local Rules on the same sanitized TS2305 excerpt. Each identified the two affected imports, cited lines 5 and 6 and suggested comparing the names with the module exports at the failing revision. Neither accessed a live workflow.</p>
-  <p>Startup and call count were unchanged. Later uncached input fell from 1,535 to 885 tokens. This test covers local excerpt analysis only.</p>
-  <p>v0.1.5 updates the documentation. The comparison above covers v0.1.2 and v0.1.3.</p>
+  <p>The two runs differed by just 12 uncached input and output tokens. Both took three model calls.</p>
  </div>
  <div class="replay-data">
+  <table>
+   <caption>One fresh chat per release</caption>
+   <thead><tr><th scope="col">Metric</th><th scope="col">v0.1.4</th><th scope="col">v0.1.5</th></tr></thead>
+   <tbody>
+    <tr><th scope="row">Startup input</th><td>9,203</td><td>9,203</td></tr>
+    <tr><th scope="row">Later uncached input</th><td>894</td><td>889</td></tr>
+    <tr><th scope="row">Output</th><td>257</td><td>250</td></tr>
+    <tr class="subtotal"><th scope="row">Uncached + output</th><td>10,354</td><td>10,342</td></tr>
+    <tr><th scope="row">Cached input</th><td>19,123</td><td>19,122</td></tr>
+    <tr><th scope="row">Including cache</th><td>29,477</td><td>29,464</td></tr>
+    <tr><th scope="row">Model calls</th><td>3</td><td>3</td></tr>
+    <tr><th scope="row">Weekly meter change (pp)</th><td>0</td><td>0</td></tr>
+   </tbody>
+  </table>
+  <p>The shared weekly meter showed 48% before and after both chats. A change of zero percentage points (pp) does not reveal the exact usage of either chat.</p>
+  <details>
+   <summary>How we measured</summary>
+   <p>One fresh Codex CLI chat per release, with identical prompts, fixtures and model settings. Startup counts the first uncached input once. Output includes the final reply. Setup and independent checks are excluded. Run-to-run variation can affect every count.</p>
+   <p><a href="../published-benchmarks.csv" download>All 12 runs (CSV)</a> · <a href="../published-calls.csv" download>Per-call CSV</a></p>
+  </details>
+  <details>
+   <summary>Earlier published releases · 29 Dec 2026</summary>
   <table>
    <caption>One fresh chat per release</caption>
    <thead><tr><th scope="col">Metric</th><th scope="col">v0.1.2</th><th scope="col">v0.1.3</th></tr></thead>
@@ -118,11 +139,7 @@
     <tr><th scope="row">Weekly meter change (pp)</th><td>0</td><td>0</td></tr>
    </tbody>
   </table>
-  <p>The shared weekly meter moved 0 percentage points (pp) in both runs. It displays whole percentages and cannot isolate the plan usage of one chat.</p>
-  <details>
-   <summary>How we measured</summary>
-   <p>On 29 Dec 2026 UTC we used the same task, prompt and model in fresh Codex CLI chats. We counted the first uncached input once as startup and included the final reply. Package setup and reporting are outside the measurement. One pair cannot establish typical savings.</p>
-   <p><a href="../published-benchmarks.csv" download>Download all six runs</a> · <a href="../published-calls.csv" download>Per-call CSV</a></p>
+   <p>The same task ran once per version. The shared weekly meter read 79% before and after each chat.</p>
   </details>
   <a href="../#benchmarks">Compare the published skills ↑</a>
  </div>
